@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+# Enables /api/auth/dev/login?username=alice on localhost only.
+DEV_LOGIN=1
+PUBLIC_ORIGIN=http://localhost:8788
+# Optional: real OAuth apps for local testing (redirect URI
+# http://localhost:8788/api/auth/google/callback etc.)
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
+# GITHUB_CLIENT_ID=
+# GITHUB_CLIENT_SECRET=

@@ -1,12 +1,42 @@
 {
-  "name": "sealscripts-signals",
-  "private": true,
-  "description": "Root tooling for Sealscripts Signals: unit tests for pb_hooks/scoring.js. The web app lives in web/.",
-  "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "devDependencies": {
-    "vitest": "^5.1.2"
-  }
+	"name": "sealscripts-signals",
+	"private": true,
+	"version": "0.2.0",
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.server.json",
+		"test": "vitest run",
+		"db:migrate:local": "wrangler d1 migrations apply signals-db --local --persist-to .wrangler/state",
+		"db:seed:local": "node scripts/seed.ts > .wrangler/seed.sql && wrangler d1 execute signals-db --local --persist-to .wrangler/state --file .wrangler/seed.sql",
+		"pages:dev": "wrangler pages dev build --persist-to .wrangler/state --port 8788",
+		"cron:dev": "wrangler dev -c cron/wrangler.toml --persist-to .wrangler/state --port 8789 --test-scheduled",
+		"deploy": "npm run build && wrangler pages deploy build",
+		"deploy:cron": "wrangler deploy -c cron/wrangler.toml"
+	},
+	"dependencies": {
+		"arctic": "^3.7.0",
+		"dompurify": "^3.5.2",
+		"hono": "^5.0.3",
+		"marked": "^18.4.2",
+		"uplot": "^1.6.32",
+		"valibot": "^1.6.0"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.13.0",
+		"@cloudflare/workers-types": "^5.20261217.1",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.1",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2",
+		"wrangler": "^4.176.0"
+	}
 }
