@@ -211,8 +211,8 @@ a:hover {
 }
 /* Editorial page head: big headline over a hairline. */
 .page-head {
-	padding: var(--s7) 0 var(--s6);
-	margin-bottom: var(--s7);
+	padding-bottom: var(--s6);
+	margin-bottom: var(--s6);
 	border-bottom: 1px solid var(--line);
 }
 .page-head h1 {
@@ -220,11 +220,33 @@ a:hover {
 	max-width: 22ch;
 }
 .page-head .lede {
-	max-width: 44rem;
-	font-size: var(--fs-lg);
-	line-height: 1.35;
+	max-width: 42rem;
+	font-size: var(--fs-md);
+	line-height: 1.55;
 	color: var(--text-muted);
 	margin: 0;
+}
+.page-head .lede + .lede {
+	margin-top: var(--s3);
+}
+/* Row that holds a page title and its main action. */
+.page-head.split {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: var(--s4);
+	flex-wrap: wrap;
+}
+.page-head.split h1 {
+	margin-bottom: 0;
+}
+/* Space between stacked sections inside a page. */
+.stack > * + * {
+	margin-top: var(--s6);
+}
+.section-title {
+	font-size: var(--fs-lg);
+	margin: 0 0 var(--s4);
 }
 .dim {
 	color: var(--text-dim);

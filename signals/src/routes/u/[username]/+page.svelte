@@ -105,7 +105,7 @@
 {:else if !profile}
 	<p class="muted">Loading…</p>
 {:else}
-	<header class="head">
+	<header class="head page-head">
 		{#if avatar}
 			<img class="avatar" src={avatar} alt="" width="72" height="72" referrerpolicy="no-referrer" />
 		{:else}
@@ -151,7 +151,7 @@
 
 	<div class="grid">
 		<section class="panel" aria-labelledby="calib-h">
-			<h2 id="calib-h">Calibration</h2>
+			<h2 id="calib-h" class="label still">Calibration</h2>
 			{#if stats.resolved}
 				<p class="small muted">
 					Of the questions forecast at a given probability, how many happened. A well-calibrated forecaster sits on the dotted line.
@@ -164,7 +164,7 @@
 		</section>
 
 		<section aria-labelledby="hist-h">
-			<h2 id="hist-h">Resolved questions</h2>
+			<h2 id="hist-h" class="label still">Resolved questions</h2>
 			{#if profile.scores.length}
 				<div class="table-wrap panel tight">
 					<table>
@@ -189,7 +189,7 @@
 			{/if}
 
 			{#if profile.awaiting.length}
-				<h2 class="awaiting-h">Closed, awaiting resolution</h2>
+				<h2 class="awaiting-h label still">Closed, awaiting resolution</h2>
 				<div class="table-wrap panel tight">
 					<table>
 						<thead><tr><th>Question</th><th class="num">Final forecast</th></tr></thead>
@@ -209,11 +209,16 @@
 <style>
 	.head {
 		display: flex;
-		gap: var(--s4);
-		align-items: flex-start;
-		margin-bottom: var(--s5);
+		gap: var(--s5);
+		align-items: center;
 	}
 	.head h1 {
+		margin-bottom: var(--s2);
+	}
+	.head p {
+		margin: 0 0 var(--s2);
+	}
+	.head p:last-child {
 		margin-bottom: 0;
 	}
 	.avatar {
@@ -238,32 +243,31 @@
 	}
 	.stats {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
 		gap: var(--s3);
-		margin-bottom: var(--s6);
-	}
-	.stats > div {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-lg);
-		
-		padding: var(--s4) !important;
+		margin-bottom: var(--s7);
 	}
 	.stats > div {
 		display: flex;
 		flex-direction: column;
-		padding: var(--s4) var(--s3) var(--s4) 0;
+		gap: var(--s2);
+		background: var(--surface);
+		border-radius: var(--radius-lg);
+		padding: var(--s5);
 	}
 	.stat-label {
-		font-size: var(--fs-xs);
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.16em;
 		color: var(--text-muted);
 	}
 	.v {
-		font-size: 1.9rem;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+		font-size: 2.75rem;
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.05em;
+		color: #fff;
 	}
 	.grid {
 		display: grid;
@@ -278,6 +282,14 @@
 	}
 	.awaiting-h {
 		margin-top: var(--s6);
+	}
+	@media (max-width: 640px) {
+		.stats > div {
+			padding: var(--s4);
+		}
+		.v {
+			font-size: 2.25rem;
+		}
 	}
 	@media (max-width: 860px) {
 		.grid {

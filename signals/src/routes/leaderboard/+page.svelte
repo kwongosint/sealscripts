@@ -43,22 +43,24 @@
 
 <svelte:head><title>Leaderboard — Sealscripts Signals</title></svelte:head>
 
+<header class="page-head">
 <h1>Leaderboard</h1>
-<p class="muted small intro">
+<p class="lede">
 	Ranked by how much forecasters beat the community (mean Brier improvement) multiplied by how much of each question's window they
 	covered. Minimum {minResolved} resolved questions. Updated within about 10 minutes of each resolution. <a href="/about#scoring">How scoring works</a>
 </p>
+</header>
 
 <form class="filters" onsubmit={(e) => e.preventDefault()} aria-label="Filter leaderboard">
 	<div>
-		<label for="lb-region">Region</label>
+		<label for="lb-region" class="visually-hidden">Region</label>
 		<select id="lb-region" bind:value={region}>
 			<option value="">All regions</option>
 			{#each Object.entries(REGIONS) as [v, l]}<option value={v}>{l}</option>{/each}
 		</select>
 	</div>
 	<div>
-		<label for="lb-cat">Category</label>
+		<label for="lb-cat" class="visually-hidden">Category</label>
 		<select id="lb-cat" bind:value={category}>
 			<option value="">All categories</option>
 			{#each Object.entries(CATEGORIES) as [v, l]}<option value={v}>{l}</option>{/each}
@@ -71,7 +73,7 @@
 {:else if loading && !entries.length}
 	<p class="muted">Loading…</p>
 {:else if !entries.length}
-	<p class="muted">Nobody has {minResolved} resolved questions in this view yet.</p>
+	<p class="panel empty muted">Nobody has {minResolved} resolved questions in this view yet. Rankings appear once forecasters have enough scored questions.</p>
 {:else}
 	<div class="table-wrap panel board" aria-busy={loading}>
 		<table>
@@ -105,18 +107,27 @@
 {/if}
 
 <style>
-	.intro {
-		max-width: 44rem;
-	}
 	.filters {
 		display: flex;
-		gap: var(--s3);
+		gap: var(--s2);
 		flex-wrap: wrap;
-		margin: var(--s5) 0;
+		margin: 0 0 var(--s5);
 	}
 	.filters select {
 		width: auto;
-		min-width: 10rem;
+		min-width: 11rem;
+	}
+	.empty {
+		margin: 0;
+	}
+	@media (max-width: 640px) {
+		.filters > div {
+			flex: 1;
+		}
+		.filters select {
+			width: 100%;
+			min-width: 0;
+		}
 	}
 	.board {
 		padding: var(--s2) var(--s4);

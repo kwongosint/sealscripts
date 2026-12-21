@@ -1,7 +1,9 @@
 <svelte:head><title>Terms — Sealscripts Signals</title></svelte:head>
 
 <article class="doc">
+	<header class="page-head">
 	<h1>Terms of use</h1>
+	</header>
 	<p class="placeholder">
 		<strong>Placeholder — the site owner must replace this page with reviewed terms before launch.</strong>
 	</p>

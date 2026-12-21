@@ -575,8 +575,11 @@
 			row-gap: var(--s7);
 		}
 		.tile {
-			min-height: 26rem;
+			min-height: 0;
 			padding: var(--s6) var(--s5);
+		}
+		.tile.dark .tile-big:first-of-type {
+			margin-top: var(--s6);
 		}
 		.tile.red {
 			padding-bottom: var(--s8);
@@ -584,8 +587,28 @@
 	}
 	@media (max-width: 640px) {
 		.hero {
-			min-height: calc(100svh - var(--header-h) - 5rem);
-			padding-bottom: var(--s5);
+			min-height: 0;
+			margin-top: calc(-1 * var(--s6));
+			padding: var(--s4) var(--gutter) var(--s5);
+			gap: var(--s6);
+		}
+		.hero-main {
+			padding: var(--s4) 0;
+		}
+		.questions {
+			padding-top: var(--s7);
+		}
+		.toolbar {
+			margin-bottom: var(--s6);
+		}
+		.scoring {
+			padding-top: var(--s8);
+		}
+		.statement {
+			margin-bottom: var(--s6);
+		}
+		.list-head {
+			margin-bottom: var(--s4);
 		}
 		.giant {
 			font-size: min(44vw, 38svh);

@@ -1,7 +1,9 @@
 <svelte:head><title>Privacy — Sealscripts Signals</title></svelte:head>
 
 <article class="doc">
+	<header class="page-head">
 	<h1>Privacy policy</h1>
+	</header>
 	<p class="placeholder">
 		<strong>Placeholder — the site owner must replace this page with a reviewed privacy policy before launch.</strong>
 	</p>
