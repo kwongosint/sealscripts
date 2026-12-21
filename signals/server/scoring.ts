@@ -1,7 +1,7 @@
 // Sealscripts Signals — pure scoring functions.
 //
 // No Cloudflare APIs, no Node APIs, no I/O. Used by the API (functions/),
-// the cron Worker (cron/), the browser (calibration) and the unit tests.
+// the cron Worker (cron/), the local seed script and the unit tests.
 // All times are integer Unix seconds (UTC). Probabilities are in [0, 1].
 
 export const MIN_FORECASTERS = 3; // below this the community prediction is null

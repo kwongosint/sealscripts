@@ -305,7 +305,8 @@ app.get('/api/users/:username', (c) =>
 				)
 			]);
 			// Note: `awaiting` shows the latest forecast, which is the final one because forecasts stop at close.
-			return c.json({ user, scores, awaiting });
+			const cal = scores as { final_p: number; outcome: number }[];
+			return c.json({ user, scores, awaiting, calibration: S.calibration(cal), calibration_error: S.calibrationError(cal) });
 		},
 		waitUntil(c)
 	)

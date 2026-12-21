@@ -1,0 +1,418 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { api, errorMessage, type Question, type Status } from '#lib/api.ts';
+	import { auth, refreshAuth } from '#lib/auth.svelte.ts';
+	import { REGIONS, CATEGORIES, STATUS_LABEL, pct, fmtDate, toLocalInput, fromLocalInput } from '#lib/format.ts';
+
+	type Row = Pick<
+		Question,
+		'id' | 'slug' | 'title' | 'status' | 'resolution' | 'region' | 'category' | 'open_time' | 'close_time' | 'resolve_by' | 'featured' | 'n_forecasters' | 'community_p' | 'scored'
+	>;
+	type Usage = {
+		day: string;
+		rows_read: number;
+		rows_written: number;
+		queries: number;
+		db_size_bytes: number | null;
+		limits: { rows_read: number; rows_written: number; db_size_bytes: number };
+		note: string;
+	};
+
+	let rows = $state<Row[]>([]);
+	let usage = $state<Usage | null>(null);
+	let filter = $state<'all' | Status>('all');
+	let error = $state('');
+	let notice = $state('');
+
+	// Editor: null = closed, '' = new question, id = editing
+	let editingId = $state<string | null>(null);
+	let editingStatus = $state<Status>('draft');
+	let form = $state(blank());
+	let saving = $state(false);
+	let formError = $state('');
+
+	// Resolve dialog
+	let resolving = $state<Row | null>(null);
+	let res = $state({ resolution: 'yes' as 'yes' | 'no', resolution_note: '', resolution_link: '' });
+	let resError = $state('');
+
+	function blank() {
+		const t = Math.floor(Date.now() / 1000);
+		const day = 86400;
+		return {
+			title: '',
+			slug: '',
+			body: '',
+			resolution_criteria: '',
+			resolution_source: '',
+			region: 'CN',
+			category: 'trade',
+			open: toLocalInput(t),
+			close: toLocalInput(t + 30 * day),
+			resolve: toLocalInput(t + 45 * day),
+			featured: false
+		};
+	}
+
+	async function load() {
+		error = '';
+		try {
+			const [q, u] = await Promise.all([api<{ items: Row[] }>('/api/admin/questions'), api<Usage>('/api/admin/usage')]);
+			rows = q.items;
+			usage = u;
+		} catch (e) {
+			error = errorMessage(e);
+		}
+	}
+
+	onMount(async () => {
+		const me = auth.loaded ? auth.user : await refreshAuth();
+		if (me?.is_admin) load();
+	});
+
+	const shown = $derived(filter === 'all' ? rows : rows.filter((r) => r.status === filter));
+	const pending = $derived(rows.filter((r) => r.status === 'resolved' && !r.scored).length);
+
+	function newQuestion() {
+		form = blank();
+		editingId = '';
+		editingStatus = 'draft';
+		formError = '';
+	}
+
+	async function edit(r: Row) {
+		formError = '';
+		try {
+			const q = await api<Question>(`/api/admin/questions/${r.id}`);
+			form = {
+				title: q.title,
+				slug: q.slug,
+				body: q.body,
+				resolution_criteria: q.resolution_criteria,
+				resolution_source: q.resolution_source,
+				region: q.region,
+				category: q.category,
+				open: toLocalInput(q.open_time),
+				close: toLocalInput(q.close_time),
+				resolve: toLocalInput(q.resolve_by),
+				featured: !!q.featured
+			};
+			editingId = q.id;
+			editingStatus = q.status;
+		} catch (e) {
+			error = errorMessage(e);
+		}
+	}
+
+	async function save(e: SubmitEvent) {
+		e.preventDefault();
+		saving = true;
+		formError = '';
+		const body: Record<string, unknown> = {
+			title: form.title,
+			body: form.body,
+			resolution_criteria: form.resolution_criteria,
+			resolution_source: form.resolution_source,
+			region: form.region,
+			category: form.category,
+			close_time: fromLocalInput(form.close),
+			resolve_by: fromLocalInput(form.resolve),
+			featured: form.featured
+		};
+		if (editingStatus === 'draft') {
+			body.open_time = fromLocalInput(form.open);
+			if (form.slug.trim()) body.slug = form.slug.trim();
+		}
+		if (editingStatus === 'resolved' || editingStatus === 'annulled') {
+			delete body.close_time;
+			delete body.resolve_by;
+		}
+		try {
+			if (editingId) await api(`/api/admin/questions/${editingId}`, { method: 'PATCH', body });
+			else await api('/api/admin/questions', { method: 'POST', body });
+			notice = editingId ? 'Saved.' : 'Draft created. Open it when it is ready.';
+			editingId = null;
+			await load();
+		} catch (err) {
+			formError = errorMessage(err);
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function setStatus(r: Row, action: 'open' | 'close' | 'annul') {
+		const verb = { open: 'Open', close: 'Close', annul: 'Annul' }[action];
+		const done = { open: 'Opened.', close: 'Closed. Scoring waits until you resolve it.', annul: 'Annulled. It will not be scored.' }[action];
+		if (!confirm(`${verb} “${r.title}”? This can't be undone.`)) return;
+		error = '';
+		try {
+			await api(`/api/admin/questions/${r.id}/status`, { method: 'POST', body: { action } });
+			notice = done;
+			await load();
+		} catch (e) {
+			error = errorMessage(e);
+		}
+	}
+
+	function startResolve(r: Row) {
+		resolving = r;
+		res = { resolution: 'yes', resolution_note: '', resolution_link: '' };
+		resError = '';
+	}
+
+	async function resolve(e: SubmitEvent) {
+		e.preventDefault();
+		if (!resolving) return;
+		resError = '';
+		try {
+			await api(`/api/admin/questions/${resolving.id}/status`, { method: 'POST', body: { action: 'resolve', ...res } });
+			notice = 'Resolved. Scores are written by the cron Worker within about 10–20 minutes.';
+			resolving = null;
+			await load();
+		} catch (err) {
+			resError = errorMessage(err);
+		}
+	}
+
+	const share = (n: number, of: number) => Math.min(100, (n / of) * 100);
+</script>
+
+<svelte:head><title>Admin — Sealscripts Signals</title></svelte:head>
+
+{#if !auth.loaded}
+	<p class="muted">Loading…</p>
+{:else if !auth.user}
+	<p>Please <a href="/login?next=/admin">sign in</a>.</p>
+{:else if !auth.user.is_admin}
+	<h1>Admins only</h1>
+	<p class="muted">Your account doesn't have admin access.</p>
+{:else}
+	<div class="head">
+		<h1>Admin</h1>
+		<button class="btn" onclick={newQuestion}>New question</button>
+	</div>
+	{#if error}<div class="alert error" role="alert">{error}</div>{/if}
+	{#if notice}<div class="alert success" role="status">{notice}</div>{/if}
+
+	{#if usage}
+		<section class="panel usage" aria-labelledby="usage-h">
+			<h2 id="usage-h">Free-tier usage today <span class="xs muted">({usage.day}, UTC)</span></h2>
+			<div class="meters">
+				{#each [{ label: 'D1 rows read', n: usage.rows_read, of: usage.limits.rows_read }, { label: 'D1 rows written', n: usage.rows_written, of: usage.limits.rows_written }] as m}
+					<div class="meter">
+						<div class="small"><strong>{m.label}</strong> <span class="num">{m.n.toLocaleString()} / {m.of.toLocaleString()}</span></div>
+						<div class="bar" role="meter" aria-valuemin="0" aria-valuemax={m.of} aria-valuenow={m.n} aria-label={m.label}>
+							<span class={{ warn: share(m.n, m.of) > 70 }} style="width: {share(m.n, m.of)}%"></span>
+						</div>
+					</div>
+				{/each}
+				{#if usage.db_size_bytes !== null}
+					<div class="meter">
+						<div class="small"><strong>Database size</strong> <span class="num">{(usage.db_size_bytes / 1048576).toFixed(1)} MB / 500 MB</span></div>
+						<div class="bar"><span style="width: {share(usage.db_size_bytes, usage.limits.db_size_bytes)}%"></span></div>
+					</div>
+				{/if}
+			</div>
+			<p class="xs muted">{usage.note} Questions waiting to be scored: {pending}.</p>
+		</section>
+	{/if}
+
+	{#if editingId !== null}
+		<form class="panel editor" onsubmit={save}>
+			<h2>{editingId ? 'Edit question' : 'New question'} {#if editingId}<span class="chip">{STATUS_LABEL[editingStatus]}</span>{/if}</h2>
+			<p class="xs muted">
+				Scope: business, trade, markets, economics, technology, consumer trends. No politics, leadership, military or elections. Every
+				question must name an official source that the admin will read by hand.
+			</p>
+			<div class="field">
+				<label for="f-title">Title</label>
+				<input id="f-title" bind:value={form.title} required minlength="5" maxlength="200" placeholder="Will …?" />
+			</div>
+			{#if editingStatus === 'draft'}
+				<div class="field">
+					<label for="f-slug">Slug <span class="muted">(optional; from the title if empty; fixed once opened)</span></label>
+					<input id="f-slug" bind:value={form.slug} maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
+				</div>
+			{/if}
+			<div class="field">
+				<label for="f-criteria">Resolution criteria (markdown)</label>
+				<textarea id="f-criteria" bind:value={form.resolution_criteria} required minlength="10" rows="4"></textarea>
+			</div>
+			<div class="field">
+				<label for="f-source">Official resolution source</label>
+				<input id="f-source" bind:value={form.resolution_source} required minlength="3" maxlength="300" placeholder="e.g. General Administration of Customs of China" />
+			</div>
+			<div class="field">
+				<label for="f-body">Background (markdown, optional)</label>
+				<textarea id="f-body" bind:value={form.body} rows="5"></textarea>
+			</div>
+			<div class="grid3">
+				<div class="field">
+					<label for="f-region">Region</label>
+					<select id="f-region" bind:value={form.region}>{#each Object.entries(REGIONS) as [v, l]}<option value={v}>{l}</option>{/each}</select>
+				</div>
+				<div class="field">
+					<label for="f-cat">Category</label>
+					<select id="f-cat" bind:value={form.category}>{#each Object.entries(CATEGORIES) as [v, l]}<option value={v}>{l}</option>{/each}</select>
+				</div>
+				<label class="check"><input type="checkbox" bind:checked={form.featured} /> Featured</label>
+			</div>
+			<div class="grid3">
+				<div class="field">
+					<label for="f-open">Opens (UTC)</label>
+					<input id="f-open" type="datetime-local" bind:value={form.open} disabled={editingStatus !== 'draft'} required />
+				</div>
+				<div class="field">
+					<label for="f-close">Closes (UTC)</label>
+					<input id="f-close" type="datetime-local" bind:value={form.close} disabled={editingStatus === 'resolved' || editingStatus === 'annulled'} required />
+				</div>
+				<div class="field">
+					<label for="f-resolve">Resolve by (UTC)</label>
+					<input id="f-resolve" type="datetime-local" bind:value={form.resolve} disabled={editingStatus === 'resolved' || editingStatus === 'annulled'} required />
+				</div>
+			</div>
+			{#if formError}<div class="alert error" role="alert">{formError}</div>{/if}
+			<button class="btn" type="submit" disabled={saving}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Create draft'}</button>
+			<button class="btn secondary" type="button" onclick={() => (editingId = null)}>Cancel</button>
+		</form>
+	{/if}
+
+	{#if resolving}
+		<form class="panel editor" onsubmit={resolve}>
+			<h2>Resolve: {resolving.title}</h2>
+			<p class="xs muted">Read the official source by hand. Resolution is final; scores are computed by the cron Worker.</p>
+			<fieldset class="field">
+				<legend>Outcome</legend>
+				<label class="check"><input type="radio" bind:group={res.resolution} value="yes" /> YES</label>
+				<label class="check"><input type="radio" bind:group={res.resolution} value="no" /> NO</label>
+			</fieldset>
+			<div class="field">
+				<label for="r-note">Resolution note (markdown)</label>
+				<textarea id="r-note" bind:value={res.resolution_note} required minlength="5" rows="3" placeholder="e.g. NBS reported 5.2% year on year on 15 July."></textarea>
+			</div>
+			<div class="field">
+				<label for="r-link">Link to the official source</label>
+				<input id="r-link" type="url" bind:value={res.resolution_link} required placeholder="https://" />
+			</div>
+			{#if resError}<div class="alert error" role="alert">{resError}</div>{/if}
+			<button class="btn" type="submit">Resolve {res.resolution.toUpperCase()}</button>
+			<button class="btn secondary" type="button" onclick={() => (resolving = null)}>Cancel</button>
+		</form>
+	{/if}
+
+	<section aria-labelledby="list-h">
+		<div class="list-head">
+			<h2 id="list-h">Questions</h2>
+			<label class="small">Show
+				<select bind:value={filter}>
+					<option value="all">All</option>
+					{#each ['draft', 'open', 'closed', 'resolved', 'annulled'] as s}<option value={s}>{STATUS_LABEL[s]}</option>{/each}
+				</select>
+			</label>
+		</div>
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr><th>Question</th><th>Status</th><th class="num">Forecasters</th><th class="num">Community</th><th>Closes</th><th>Actions</th></tr>
+				</thead>
+				<tbody>
+					{#each shown as r (r.id)}
+						<tr>
+							<td>
+								{#if r.status === 'draft'}{r.title}{:else}<a href="/q/{r.slug}">{r.title}</a>{/if}
+								<div class="xs muted">{REGIONS[r.region] ?? r.region} · {CATEGORIES[r.category] ?? r.category}{r.featured ? ' · featured' : ''}</div>
+							</td>
+							<td class="small">
+								{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}
+								{#if r.status === 'resolved' && !r.scored}<div class="xs muted">scoring…</div>{/if}
+							</td>
+							<td class="num">{r.n_forecasters}</td>
+							<td class="num">{pct(r.community_p)}</td>
+							<td class="small">{fmtDate(r.close_time)}</td>
+							<td class="actions">
+								<button class="link-btn small" onclick={() => edit(r)}>Edit</button>
+								{#if r.status === 'draft'}<button class="link-btn small" onclick={() => setStatus(r, 'open')}>Open</button>{/if}
+								{#if r.status === 'open'}<button class="link-btn small" onclick={() => setStatus(r, 'close')}>Close now</button>{/if}
+								{#if r.status === 'closed'}
+									<button class="link-btn small" onclick={() => startResolve(r)}>Resolve</button>
+									<button class="link-btn small" onclick={() => setStatus(r, 'annul')}>Annul</button>
+								{/if}
+							</td>
+						</tr>
+					{:else}
+						<tr><td colspan="6" class="muted">No questions.</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</section>
+{/if}
+
+<style>
+	.head,
+	.list-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--s4);
+		flex-wrap: wrap;
+	}
+	.usage,
+	.editor {
+		margin: var(--s5) 0;
+	}
+	.usage h2,
+	.editor h2 {
+		font-size: var(--fs-md);
+	}
+	.meters {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: var(--s4);
+	}
+	.bar {
+		height: 8px;
+		background: var(--bg-soft);
+		border: 1px solid var(--line);
+		border-radius: 4px;
+		overflow: hidden;
+		margin-top: var(--s1);
+	}
+	.bar span {
+		display: block;
+		height: 100%;
+		background: var(--yes);
+	}
+	.bar span.warn {
+		background: var(--accent);
+	}
+	.grid3 {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: var(--s3);
+		align-items: end;
+	}
+	.check {
+		display: inline-flex;
+		gap: var(--s2);
+		align-items: center;
+		margin-right: var(--s4);
+		min-height: 44px;
+	}
+	.check input {
+		width: auto;
+	}
+	fieldset {
+		border: 0;
+		padding: 0;
+	}
+	.list-head select {
+		width: auto;
+	}
+	.actions {
+		white-space: nowrap;
+	}
+	.actions button + button {
+		margin-left: var(--s2);
+	}
+</style>
