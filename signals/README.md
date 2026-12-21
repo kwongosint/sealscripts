@@ -105,7 +105,7 @@ You need a free Cloudflare account. No card is required for any step below. Run 
    npm run deploy
    ```
 
-   The first run asks you to create the Pages project; call it `signals`. Then add the OAuth credentials as secrets, one command each:
+   The first run asks you to create the Pages project; call it `signals`. The script always deploys to the production branch (`main`), whichever Git branch you have checked out, so your custom domain serves it. A custom domain only shows production deployments; a deploy labelled *Preview* in the dashboard shows "Nothing is here yet". Then add the OAuth credentials as secrets, one command each:
 
    ```bash
    npx wrangler pages secret put GOOGLE_CLIENT_ID --project-name signals
