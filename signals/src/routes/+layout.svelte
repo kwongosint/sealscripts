@@ -204,7 +204,7 @@
 	main {
 		min-height: 70vh;
 		padding-top: var(--s7);
-		padding-bottom: var(--s8);
+		padding-bottom: var(--s7);
 	}
 
 	/* Dock */
@@ -291,7 +291,7 @@
 	/* Footer */
 	.site-footer {
 		border-top: 1px solid #1a1a1a;
-		padding: var(--s9) 0 calc(var(--s8) + 4rem);
+		padding: var(--s8) 0 calc(var(--s6) + 5rem); /* room for the dock */
 	}
 	.foot-top {
 		display: flex;
@@ -301,7 +301,7 @@
 		flex-wrap: wrap;
 	}
 	.giant {
-		margin: 0 0 var(--s6);
+		margin: 0 0 var(--s5);
 		font-size: clamp(4.5rem, 14vw, 13rem);
 		font-weight: 900;
 		line-height: 0.82;
@@ -348,9 +348,9 @@
 		justify-content: space-between;
 		gap: var(--s4);
 		flex-wrap: wrap;
-		margin-top: var(--s8);
+		margin-top: var(--s7);
 		padding-top: var(--s5);
-		border-top: 1px solid #111;
+		border-top: 1px solid #161616;
 		font-family: var(--font-mono);
 		font-size: 0.625rem;
 		letter-spacing: 0.2em;
@@ -428,6 +428,22 @@
 		}
 		.who {
 			max-width: 9rem;
+		}
+		main {
+			padding-top: var(--s6);
+		}
+		.site-footer {
+			padding-top: var(--s7);
+		}
+		.foot-top {
+			gap: var(--s6);
+		}
+		.foot-nav {
+			grid-auto-flow: column;
+			gap: var(--s5);
+		}
+		.foot-nav a {
+			font-size: var(--fs-md);
 		}
 	}
 </style>

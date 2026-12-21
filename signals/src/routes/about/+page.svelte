@@ -1,12 +1,14 @@
 <svelte:head><title>How it works — Sealscripts Signals</title></svelte:head>
 
 <article class="doc">
+	<header class="page-head">
 	<h1>How Sealscripts Signals works</h1>
 	<p class="lede">
 		Signals is a forecasting platform for business, trade and economic questions about China and Southeast Asia. You give a
 		probability that something will happen; when the official figure comes out, the question resolves and everyone's forecasts are
 		scored. Over time you build a public track record.
 	</p>
+	</header>
 
 	<h2>Forecasting</h2>
 	<ul>
@@ -77,14 +79,8 @@
 	.doc {
 		max-width: 44rem;
 	}
-	.lede {
-		font-size: var(--fs-lg);
-		line-height: 1.35;
-		color: var(--text-muted);
-		margin-bottom: var(--s7);
-	}
 	h2 {
-		margin-top: var(--s8);
+		margin-top: var(--s7);
 		padding-top: var(--s5);
 		border-top: 1px solid var(--line);
 		font-size: clamp(1.75rem, 3.2vw, 2.5rem);

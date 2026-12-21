@@ -192,7 +192,7 @@
 	<h1>Admins only</h1>
 	<p class="muted">Your account doesn't have admin access.</p>
 {:else}
-	<div class="head">
+	<div class="head page-head split">
 		<h1>Admin</h1>
 		<button class="btn" onclick={newQuestion}>New question</button>
 	</div>
@@ -395,8 +395,8 @@
 		margin: var(--s5) 0;
 	}
 	.guide {
-		margin-top: var(--s4);
-		border-left: 4px solid var(--brand);
+		margin-top: 0;
+		border: 1px solid var(--line-strong);
 	}
 	.guide summary {
 		cursor: pointer;
@@ -422,7 +422,8 @@
 	.meters {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-		gap: var(--s4);
+		gap: var(--s5);
+		margin: var(--s4) 0 var(--s5);
 	}
 	.bar {
 		height: 8px;
@@ -430,7 +431,7 @@
 		border: 1px solid var(--line);
 		border-radius: 4px;
 		overflow: hidden;
-		margin-top: var(--s1);
+		margin-top: var(--s2);
 	}
 	.bar span {
 		display: block;
