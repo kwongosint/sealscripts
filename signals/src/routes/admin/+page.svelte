@@ -23,6 +23,11 @@
 	let filter = $state<'all' | Status>('all');
 	let error = $state('');
 	let notice = $state('');
+	// The guide starts open until the admin closes it once.
+	let guideOpen = $state(typeof localStorage === 'undefined' || localStorage.getItem('admin-guide') !== 'closed');
+	$effect(() => {
+		localStorage.setItem('admin-guide', guideOpen ? 'open' : 'closed');
+	});
 
 	// Editor: null = closed, '' = new question, id = editing
 	let editingId = $state<string | null>(null);
@@ -191,6 +196,34 @@
 		<h1>Admin</h1>
 		<button class="btn" onclick={newQuestion}>New question</button>
 	</div>
+	<details class="panel guide" bind:open={guideOpen}>
+		<summary><strong>How to run a question</strong> <span class="muted small">— the full lifecycle in 5 steps</span></summary>
+		<ol>
+			<li>
+				<strong>Create a draft.</strong> Click <em>New question</em>. Write a yes/no title, exact resolution criteria and the official
+				source you will check (e.g. a statistics office). Drafts are invisible to the public, so you can edit freely.
+			</li>
+			<li><strong>Open it.</strong> Click <em>Open</em>. It appears on the home page and people can forecast until the close time.</li>
+			<li>
+				<strong>Let it close.</strong> The cron Worker closes it automatically at the close time (or click <em>Close now</em> to end it
+				early). Forecasts become public once it closes.
+			</li>
+			<li>
+				<strong>Resolve it.</strong> When the official figure is published, read it yourself, click <em>Resolve</em>, pick YES or NO,
+				and add a short note plus a link to the source. If the source never publishes or the question turns out ambiguous, click
+				<em>Annul</em> instead (nobody is scored).
+			</li>
+			<li>
+				<strong>Scores appear.</strong> The cron Worker scores everyone within about 10–20 minutes and updates the leaderboard. Nothing
+				else to do.
+			</li>
+		</ol>
+		<p class="small muted">
+			Rules: business, trade, markets, economics, tech and consumer questions only — no politics, leadership, military or elections.
+			No prizes or money on outcomes. Status only moves forward (draft → open → closed → resolved/annulled) and can't be undone.
+		</p>
+	</details>
+
 	{#if error}<div class="alert error" role="alert">{error}</div>{/if}
 	{#if notice}<div class="alert success" role="status">{notice}</div>{/if}
 
@@ -360,6 +393,27 @@
 	.usage,
 	.editor {
 		margin: var(--s5) 0;
+	}
+	.guide {
+		margin-top: var(--s4);
+		border-left: 4px solid var(--brand);
+	}
+	.guide summary {
+		cursor: pointer;
+	}
+	.guide ol {
+		margin: var(--s4) 0;
+		padding-left: 1.25rem;
+	}
+	.guide li {
+		margin-bottom: var(--s2);
+	}
+	.table-wrap {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
+		padding: 0 var(--s3);
 	}
 	.usage h2,
 	.editor h2 {

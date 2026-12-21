@@ -73,7 +73,7 @@
 {:else if !entries.length}
 	<p class="muted">Nobody has {minResolved} resolved questions in this view yet.</p>
 {:else}
-	<div class="table-wrap" aria-busy={loading}>
+	<div class="table-wrap panel board" aria-busy={loading}>
 		<table>
 			<caption class="visually-hidden">Forecaster rankings</caption>
 			<thead>
@@ -81,7 +81,7 @@
 					<th class="num" scope="col">#</th>
 					<th scope="col">Forecaster</th>
 					<th class="num" scope="col">Score</th>
-					<th class="num" scope="col">vs. crowd</th>
+					<th class="num hide-sm" scope="col">vs. crowd</th>
 					<th class="num hide-sm" scope="col">Coverage</th>
 					<th class="num hide-sm" scope="col">Mean Brier</th>
 					<th class="num" scope="col">Resolved</th>
@@ -90,10 +90,10 @@
 			<tbody>
 				{#each entries as e, i (e.user_id)}
 					<tr>
-						<td class="num rank">{i + 1}</td>
+						<td class="num rank"><span class="badge r{i + 1}">{i + 1}</span></td>
 						<td><a href="/u/{e.username}">{e.display_name || e.username}</a> <span class="xs muted hide-sm">@{e.username}</span></td>
 						<td class="num strong">{num(e.rank_score, 4)}</td>
-						<td class="num {e.mean_relative > 0 ? 'pos' : e.mean_relative < 0 ? 'neg' : ''}">{signed(e.mean_relative)}</td>
+						<td class="num hide-sm {e.mean_relative > 0 ? 'pos' : e.mean_relative < 0 ? 'neg' : ''}">{signed(e.mean_relative)}</td>
 						<td class="num hide-sm">{pct(e.mean_coverage)}</td>
 						<td class="num hide-sm">{num(e.mean_brier)}</td>
 						<td class="num">{e.n_resolved}</td>
@@ -118,14 +118,42 @@
 		width: auto;
 		min-width: 10rem;
 	}
+	.board {
+		padding: var(--s2) var(--s4);
+	}
+	.board tbody tr:last-child td {
+		border-bottom: 0;
+	}
+	.board tbody tr:hover {
+		background: var(--bg-soft);
+	}
 	.rank {
+		width: 3rem;
+	}
+	.badge {
+		display: inline-grid;
+		place-items: center;
+		min-width: 1.8rem;
+		height: 1.8rem;
+		border-radius: 50%;
+		font-size: var(--fs-xs);
+		font-weight: 700;
 		color: var(--text-muted);
-		width: 2.5rem;
+	}
+	.badge.r1 {
+		background: var(--brand);
+		color: #fff;
+	}
+	.badge.r2 {
+		background: var(--ink);
+		color: #fff;
+	}
+	.badge.r3 {
+		background: #e9e3d6;
+		color: var(--text);
 	}
 	.strong {
 		font-weight: 650;
 	}
-	thead {
-		border-top: 2px solid var(--text);
-	}
+
 </style>

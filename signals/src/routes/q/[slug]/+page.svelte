@@ -153,7 +153,7 @@
 		{/if}
 
 		<div class="layout">
-			<section class="community" aria-labelledby="community-h">
+			<section class="community panel" aria-labelledby="community-h">
 					<h2 id="community-h" class="visually-hidden">Community forecast</h2>
 					<div class="headline">
 						{#if q.community_p !== null}
@@ -373,8 +373,11 @@
 		margin-bottom: var(--s6);
 	}
 	.criteria {
-		border: 2px solid var(--text);
-		border-radius: var(--radius);
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-left: 4px solid var(--ink);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
 		padding: var(--s5);
 		margin-bottom: var(--s6);
 	}
@@ -418,10 +421,23 @@
 	}
 	.side-col {
 		position: sticky;
-		top: var(--s4);
+		top: calc(64px + var(--s4));
+	}
+	.forecast-panel {
+		border-top: 4px solid var(--brand);
+		box-shadow: var(--shadow);
 	}
 	.forecast-panel h2 {
 		font-size: var(--fs-md);
+	}
+	.public-forecasts ul {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		padding: 0 var(--s4) !important;
+	}
+	.public-forecasts li:last-child {
+		border-bottom: 0;
 	}
 	.prob-display {
 		font-size: 2.75rem;

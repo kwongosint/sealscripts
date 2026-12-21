@@ -2,12 +2,17 @@
 
 :root {
 	/* Colour */
-	--bg: #ffffff;
-	--bg-soft: #f7f6f3; /* off-white panels */
+	--bg: #f4f1ea; /* warm paper page background */
+	--surface: #ffffff; /* cards and panels */
+	--bg-soft: #f8f6f1; /* soft fills inside cards */
+	--ink: #17171c; /* header, footer, hero */
+	--ink-2: #24242b;
+	--ink-text: #f4f1ea;
+	--ink-muted: #a9a7b0;
 	--text: #16161a; /* near-black */
 	--text-muted: #5b5b66; /* 6.6:1 on white */
-	--line: #e4e2dc; /* thin dividers */
-	--line-strong: #cfccc4;
+	--line: #e6e1d6; /* thin dividers */
+	--line-strong: #cdc7ba;
 	--brand: #ff3131; /* the Sealscripts asterisk: logo, chart lines, decoration */
 	--accent: #d61f1f; /* brand red, darkened so white text on it passes WCAG AA (5.1:1) */
 	--accent-hover: #b51818;
@@ -37,7 +42,11 @@
 	--s6: 2rem;
 	--s7: 3rem;
 
-	--radius: 6px;
+	--radius: 8px;
+	--radius-lg: 14px;
+	--shadow-sm: 0 1px 2px rgb(23 23 28 / 0.05), 0 1px 3px rgb(23 23 28 / 0.04);
+	--shadow: 0 1px 2px rgb(23 23 28 / 0.04), 0 6px 18px rgb(23 23 28 / 0.07);
+	--shadow-lift: 0 2px 4px rgb(23 23 28 / 0.05), 0 12px 28px rgb(23 23 28 / 0.1);
 	--maxw: 72rem;
 }
 
@@ -49,10 +58,12 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	overflow-x: clip;
 }
 
 body {
 	margin: 0;
+	overflow-x: clip; /* full-bleed bands and the hero watermark never cause sideways scrolling */
 	background: var(--bg);
 	color: var(--text);
 	font-family: var(--font);
@@ -147,9 +158,10 @@ hr,
 	gap: var(--s2);
 	min-height: 44px;
 	padding: 0 var(--s5);
-	border-radius: var(--radius);
+	border-radius: 999px;
 	border: 1px solid var(--accent);
 	background: var(--accent);
+	transition: background 0.15s, border-color 0.15s, transform 0.15s;
 	color: #fff;
 	font: inherit;
 	font-weight: 600;
@@ -166,7 +178,7 @@ hr,
 	cursor: not-allowed;
 }
 .btn.secondary {
-	background: var(--bg);
+	background: var(--surface);
 	color: var(--text);
 	border-color: var(--line-strong);
 }
@@ -207,9 +219,16 @@ textarea {
 	padding: var(--s2) var(--s3);
 	border: 1px solid var(--line-strong);
 	border-radius: var(--radius);
-	background: var(--bg);
+	background: var(--surface);
 	color: var(--text);
 	font: inherit;
+}
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--text);
+	outline: none;
+	box-shadow: 0 0 0 3px rgb(23 23 28 / 0.08);
 }
 textarea {
 	min-height: 6rem;
@@ -255,9 +274,45 @@ textarea {
 
 .panel {
 	border: 1px solid var(--line);
-	border-radius: var(--radius);
+	border-radius: var(--radius-lg);
 	padding: var(--s5);
-	background: var(--bg);
+	background: var(--surface);
+	box-shadow: var(--shadow-sm);
+}
+/* Full-bleed dark band (no horizontal scroll): paints the ink colour edge to edge. */
+.band {
+	background: var(--ink);
+	color: var(--ink-text);
+	box-shadow: 0 0 0 100vmax var(--ink);
+	clip-path: inset(0 -100vmax);
+}
+/* Segmented control (status tabs). */
+.tabs {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	background: #ebe6db;
+	border-radius: 999px;
+}
+.tabs button {
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: var(--fs-sm);
+	font-weight: 600;
+	color: var(--text-muted);
+	padding: 0.45rem 1rem;
+	min-height: 38px;
+	border-radius: 999px;
+	cursor: pointer;
+}
+.tabs button:hover {
+	color: var(--text);
+}
+.tabs button[aria-pressed='true'] {
+	background: var(--surface);
+	color: var(--text);
+	box-shadow: var(--shadow-sm);
 }
 .panel.soft {
 	background: var(--bg-soft);

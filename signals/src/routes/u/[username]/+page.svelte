@@ -150,7 +150,7 @@
 	</section>
 
 	<div class="grid">
-		<section aria-labelledby="calib-h">
+		<section class="panel" aria-labelledby="calib-h">
 			<h2 id="calib-h">Calibration</h2>
 			{#if stats.resolved}
 				<p class="small muted">
@@ -166,7 +166,7 @@
 		<section aria-labelledby="hist-h">
 			<h2 id="hist-h">Resolved questions</h2>
 			{#if profile.scores.length}
-				<div class="table-wrap">
+				<div class="table-wrap panel tight">
 					<table>
 						<thead>
 							<tr><th>Question</th><th>Result</th><th class="num">Final</th><th class="num hide-sm">Brier</th><th class="num">vs. crowd</th></tr>
@@ -190,7 +190,7 @@
 
 			{#if profile.awaiting.length}
 				<h2 class="awaiting-h">Closed, awaiting resolution</h2>
-				<div class="table-wrap">
+				<div class="table-wrap panel tight">
 					<table>
 						<thead><tr><th>Question</th><th class="num">Final forecast</th></tr></thead>
 						<tbody>
@@ -239,9 +239,15 @@
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-		border-top: 2px solid var(--text);
-		border-bottom: 1px solid var(--line);
+		gap: var(--s3);
 		margin-bottom: var(--s6);
+	}
+	.stats > div {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
+		padding: var(--s4) !important;
 	}
 	.stats > div {
 		display: flex;
@@ -263,6 +269,12 @@
 		display: grid;
 		grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
 		gap: var(--s6);
+	}
+	.tight {
+		padding: var(--s1) var(--s3);
+	}
+	.tight tbody tr:last-child td {
+		border-bottom: 0;
 	}
 	.awaiting-h {
 		margin-top: var(--s6);
