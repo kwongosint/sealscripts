@@ -17,7 +17,8 @@
 		"pages:dev": "wrangler pages dev build --persist-to .wrangler/state --port 8788",
 		"cron:dev": "wrangler dev -c cron/wrangler.toml --persist-to .wrangler/state --port 8789 --inspector-port 9231 --test-scheduled",
 		"deploy": "npm run build && wrangler pages deploy build --branch main",
-		"deploy:cron": "wrangler deploy -c cron/wrangler.toml"
+		"deploy:cron": "wrangler deploy -c cron/wrangler.toml",
+		"setup:github": "node scripts/setup-github.ts"
 	},
 	"dependencies": {
 		"@fontsource-variable/martian-mono": "^5.3.1",
