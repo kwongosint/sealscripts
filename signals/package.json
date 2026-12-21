@@ -16,7 +16,7 @@
 		"db:seed:local:history": "node scripts/seed.ts --history --out .wrangler/seed.sql && wrangler d1 execute signals-db --local --persist-to .wrangler/state --file .wrangler/seed.sql",
 		"pages:dev": "wrangler pages dev build --persist-to .wrangler/state --port 8788",
 		"cron:dev": "wrangler dev -c cron/wrangler.toml --persist-to .wrangler/state --port 8789 --inspector-port 9231 --test-scheduled",
-		"deploy": "npm run build && wrangler pages deploy build",
+		"deploy": "npm run build && wrangler pages deploy build --branch main",
 		"deploy:cron": "wrangler deploy -c cron/wrangler.toml"
 	},
 	"dependencies": {
