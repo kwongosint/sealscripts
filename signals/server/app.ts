@@ -616,7 +616,7 @@ app.get('/api/admin/questions', async (c) => {
 	const items = await all(
 		c.env.DB,
 		`SELECT id, slug, title, status, resolution, region, category, open_time, close_time, resolve_by, featured, n_forecasters, community_p, scored
-		   FROM questions ORDER BY created_at DESC LIMIT 500`
+		   FROM questions ORDER BY created_at DESC LIMIT 3000`
 	);
 	return c.json({ items });
 });
@@ -660,6 +660,77 @@ app.post('/api/admin/questions', async (c) => {
 		throw err;
 	}
 	return c.json(await first(c.env.DB, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, id), 201);
+});
+
+// Bulk import from the question library (a CSV that the admin page parses).
+// Every row becomes a draft. A row whose title is already on the site is
+// skipped, so importing the same file twice adds nothing. D1 allows 100 bound
+// parameters a query, hence at most 50 rows a request.
+const ImportSchema = v.object({ items: v.pipe(v.array(v.unknown()), v.minLength(1), v.maxLength(50)) });
+
+app.post('/api/admin/questions/import', async (c) => {
+	requireAdmin(c);
+	const { items } = await parse(c, ImportSchema);
+	const errors: { index: number; message: string }[] = [];
+	const valid: { index: number; q: v.InferOutput<typeof CreateQuestionSchema> }[] = [];
+	items.forEach((item, index) => {
+		const r = v.safeParse(CreateQuestionSchema, item);
+		if (!r.success) {
+			const issue = r.issues[0];
+			const key = issue.path?.map((p) => String(p.key)).join('.');
+			errors.push({ index, message: key ? `${key}: ${issue.message}` : issue.message });
+		} else if (r.output.close_time <= r.output.open_time) errors.push({ index, message: 'Close date must be after the open date.' });
+		else if (r.output.resolve_by < r.output.close_time) errors.push({ index, message: 'Resolve-by date must be on or after the close date.' });
+		else valid.push({ index, q: r.output });
+	});
+
+	const titles = valid.map((x) => x.q.title);
+	const taken = new Set<string>();
+	if (titles.length) {
+		const rows = await all<{ title: string }>(c.env.DB, `SELECT title FROM questions WHERE title IN (${titles.map(() => '?').join(',')})`, ...titles);
+		for (const r of rows) taken.add(r.title);
+	}
+	// Also drops a title repeated within this batch.
+	const fresh = valid.filter((x) => {
+		if (taken.has(x.q.title)) return false;
+		taken.add(x.q.title);
+		return true;
+	});
+	const skipped = valid.length - fresh.length;
+
+	const slugs = fresh.map((x) => x.q.slug || slugify(x.q.title) || 'question');
+	const used = new Set<string>();
+	if (slugs.length) {
+		const rows = await all<{ slug: string }>(c.env.DB, `SELECT slug FROM questions WHERE slug IN (${slugs.map(() => '?').join(',')})`, ...slugs);
+		for (const r of rows) used.add(r.slug);
+	}
+	const t = now();
+	const writes = fresh.map(({ q }, i) => {
+		let slug = slugs[i];
+		// Long titles can cut to the same slug; give a clash a short unique ending.
+		while (used.has(slug)) slug = `${slugs[i].slice(0, 72)}-${newId().slice(-6).toLowerCase()}`;
+		used.add(slug);
+		return stmt(
+			c.env.DB,
+			`INSERT INTO questions (id, slug, title, body, resolution_criteria, resolution_source, region, category, type,
+			   open_time, close_time, resolve_by, status, featured, created_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'binary', ?, ?, ?, 'draft', 0, ?)`,
+			newId(),
+			slug,
+			q.title,
+			q.body ?? '',
+			q.resolution_criteria,
+			q.resolution_source,
+			q.region,
+			q.category,
+			q.open_time,
+			q.close_time,
+			q.resolve_by,
+			t
+		);
+	});
+	if (writes.length) await batch(c.env.DB, writes);
+	return c.json({ created: writes.length, skipped, errors });
 });
 
 app.patch('/api/admin/questions/:id', async (c) => {
@@ -722,6 +793,7 @@ app.post('/api/admin/questions/:id/status', async (c) => {
 
 	if (body.action === 'open') {
 		// The scoring window starts when the question actually opens.
+		if (/\[X\]/i.test(`${cur.title} ${cur.resolution_criteria}`)) fail(400, 'Replace [X] in the title and resolution criteria with a real number before opening.');
 		const openTime = Math.max(cur.open_time, t);
 		if (cur.close_time <= openTime) fail(400, 'close_time must be in the future to open a question.');
 		await run(c.env.DB, "UPDATE questions SET status = 'open', open_time = ? WHERE id = ? AND status = 'draft'", openTime, cur.id);
