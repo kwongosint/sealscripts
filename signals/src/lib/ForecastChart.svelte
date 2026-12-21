@@ -19,6 +19,7 @@
 	let el: HTMLDivElement;
 	let chart: uPlot | null = null;
 	let ro: ResizeObserver | null = null;
+	let readout = $state('');
 
 	function buildData(): uPlot.AlignedData {
 		const xs = new Set<number>();
@@ -41,7 +42,7 @@
 			const m = mine.filter((f) => f.t === t);
 			me.push(m.length ? m[m.length - 1].p * 100 : null);
 		}
-		return [x.map((t) => t / 1000), comm, me];
+		return mine.length ? [x.map((t) => t / 1000), comm, me] : [x.map((t) => t / 1000), comm];
 	}
 
 	function render() {
@@ -49,7 +50,7 @@
 		const width = el.clientWidth || 600;
 		const height = Math.max(200, Math.min(300, Math.round(width * 0.45)));
 		const css = getComputedStyle(document.documentElement);
-		const accent = css.getPropertyValue('--accent').trim() || '#c8102e';
+		const accent = css.getPropertyValue('--brand').trim() || '#ff3131';
 		const text = css.getPropertyValue('--text').trim() || '#16161a';
 		const muted = css.getPropertyValue('--text-muted').trim() || '#5b5b66';
 		const line = css.getPropertyValue('--line').trim() || '#e4e2dc';
@@ -58,7 +59,8 @@
 		const opts: uPlot.Options = {
 			width,
 			height,
-			legend: { show: true, live: true },
+			// Static legend (labels only); exact values show in the hover readout below.
+			legend: { show: true, live: false },
 			cursor: { drag: { x: false, y: false }, points: { size: 7 } },
 			scales: { x: { time: true }, y: { range: [0, 100] } },
 			axes: [
@@ -75,16 +77,29 @@
 					points: { show: false },
 					value: (_u, v) => (v == null ? '—' : `${Math.round(v)}%`)
 				},
-				{
-					label: 'You',
+				...(mine.length ? [{
+					label: 'Your forecasts',
 					stroke: text,
 					fill: text,
 					width: 0,
 					paths: () => null,
 					points: { show: true, size: 8, stroke: text, fill: '#fff', width: 2 },
-					value: (_u, v) => (v == null ? '—' : `${Math.round(v)}%`)
-				}
-			]
+					value: (_u: uPlot, v: number | null) => (v == null ? '—' : `${Math.round(v)}%`)
+				} as uPlot.Series] : [])
+			],
+			hooks: {
+				setCursor: [
+					(u) => {
+						const i = u.cursor.idx;
+						if (i == null) return (readout = '');
+						const t = u.data[0][i];
+						const c = u.data[1][i];
+						const m = u.data[2]?.[i];
+						const when = new Date(t * 1000).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+						readout = `${when} · community ${c == null ? '—' : Math.round(c) + '%'}${m == null ? '' : ` · you ${Math.round(m)}%`}`;
+					}
+				]
+			}
 		};
 		chart?.destroy();
 		chart = new uPlot(opts, buildData(), el);
@@ -121,6 +136,7 @@
 
 <figure class="chart" aria-label={summary}>
 	<div bind:this={el} class="plot"></div>
+	<p class="readout xs muted" aria-hidden="true">{readout || 'Hover or tap the chart to see values.'}</p>
 	<figcaption class="visually-hidden">{summary}</figcaption>
 </figure>
 
@@ -136,6 +152,20 @@
 		font-size: var(--fs-xs);
 		text-align: left;
 		margin-top: var(--s2);
+		width: auto;
+	}
+	.plot :global(.u-legend th),
+	.plot :global(.u-legend td) {
+		border: 0;
+		padding: 0 var(--s3) 0 0;
+		text-transform: none;
+		letter-spacing: 0;
+		font-weight: 500;
+		color: var(--text-muted);
+	}
+	.readout {
+		margin: var(--s1) 0 0;
+		min-height: 1.4em;
 	}
 	.plot :global(.u-legend .u-marker) {
 		border-radius: 50%;

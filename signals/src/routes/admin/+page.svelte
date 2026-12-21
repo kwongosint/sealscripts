@@ -313,7 +313,7 @@
 		<div class="table-wrap">
 			<table>
 				<thead>
-					<tr><th>Question</th><th>Status</th><th class="num">Forecasters</th><th class="num">Community</th><th>Closes</th><th>Actions</th></tr>
+					<tr><th>Question</th><th>Status</th><th class="num hide-sm">Forecasters</th><th class="num hide-sm">Community</th><th class="hide-sm">Closes</th><th>Actions</th></tr>
 				</thead>
 				<tbody>
 					{#each shown as r (r.id)}
@@ -326,9 +326,9 @@
 								{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}
 								{#if r.status === 'resolved' && !r.scored}<div class="xs muted">scoring…</div>{/if}
 							</td>
-							<td class="num">{r.n_forecasters}</td>
-							<td class="num">{pct(r.community_p)}</td>
-							<td class="small">{fmtDate(r.close_time)}</td>
+							<td class="num hide-sm">{r.n_forecasters}</td>
+							<td class="num hide-sm">{pct(r.community_p)}</td>
+							<td class="small hide-sm">{fmtDate(r.close_time)}</td>
 							<td class="actions">
 								<button class="link-btn small" onclick={() => edit(r)}>Edit</button>
 								{#if r.status === 'draft'}<button class="link-btn small" onclick={() => setStatus(r, 'open')}>Open</button>{/if}
@@ -414,5 +414,19 @@
 	}
 	.actions button + button {
 		margin-left: var(--s2);
+	}
+	@media (max-width: 640px) {
+		/* Stack the action links so the title column keeps its width. */
+		.actions {
+			white-space: normal;
+		}
+		.actions button {
+			display: block;
+			min-height: 32px;
+			white-space: nowrap;
+		}
+		.actions button + button {
+			margin-left: 0;
+		}
 	}
 </style>

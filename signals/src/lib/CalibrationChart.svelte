@@ -14,7 +14,7 @@
 		if (!el) return;
 		const width = Math.min(el.clientWidth || 360, 420);
 		const css = getComputedStyle(document.documentElement);
-		const accent = css.getPropertyValue('--accent').trim() || '#c8102e';
+		const accent = css.getPropertyValue('--brand').trim() || '#ff3131';
 		const muted = css.getPropertyValue('--text-muted').trim() || '#5b5b66';
 		const line = css.getPropertyValue('--line').trim() || '#e4e2dc';
 		const axis = { stroke: muted, grid: { stroke: line, width: 1 }, ticks: { stroke: line, width: 1 }, font: '12px system-ui, sans-serif' };
@@ -35,7 +35,7 @@
 			{
 				width,
 				height: width,
-				legend: { show: true },
+				legend: { show: true, live: false },
 				cursor: { drag: { x: false, y: false } },
 				scales: { x: { time: false, range: [0, 100] }, y: { range: [0, 100] } },
 				axes: [
@@ -44,9 +44,9 @@
 				],
 				series: [
 					{ label: 'Forecast', value: (_u, v) => (v == null ? '—' : `${v}%`) },
-					{ label: 'Perfect', stroke: muted, width: 1, dash: [4, 4], points: { show: false } },
+					{ label: 'Perfect calibration', stroke: muted, width: 1, dash: [4, 4], points: { show: false } },
 					{
-						label: 'You',
+						label: 'Your forecasts',
 						stroke: accent,
 						width: 0,
 						paths: () => null,
@@ -69,7 +69,7 @@
 
 <figure class="calib" aria-label="Calibration chart: how often events happened compared with the forecast probability.">
 	<div bind:this={el} class="plot"></div>
-	<table class="visually-hidden">
+	<div class="visually-hidden"><table>
 		<caption>Calibration by forecast bucket</caption>
 		<thead><tr><th>Bucket</th><th>Forecasts</th><th>Average forecast</th><th>Happened</th></tr></thead>
 		<tbody>
@@ -82,7 +82,7 @@
 				</tr>
 			{/each}
 		</tbody>
-	</table>
+	</table></div>
 </figure>
 
 <style>
@@ -90,8 +90,21 @@
 		margin: 0;
 		max-width: 420px;
 	}
+	.calib {
+		position: relative;
+	}
 	.plot :global(.u-legend) {
 		font-size: var(--fs-xs);
 		text-align: left;
+		width: auto;
+	}
+	.plot :global(.u-legend th),
+	.plot :global(.u-legend td) {
+		border: 0;
+		padding: 0 var(--s3) 0 0;
+		text-transform: none;
+		letter-spacing: 0;
+		font-weight: 500;
+		color: var(--text-muted);
 	}
 </style>

@@ -169,7 +169,7 @@
 				<div class="table-wrap">
 					<table>
 						<thead>
-							<tr><th>Question</th><th>Result</th><th class="num">Final</th><th class="num">Brier</th><th class="num">vs. crowd</th></tr>
+							<tr><th>Question</th><th>Result</th><th class="num">Final</th><th class="num hide-sm">Brier</th><th class="num">vs. crowd</th></tr>
 						</thead>
 						<tbody>
 							{#each profile.scores as s (s.question_id)}
@@ -177,7 +177,7 @@
 									<td><a href="/q/{s.slug}">{s.title}</a></td>
 									<td class={s.outcome === 1 ? 'outcome-yes' : 'outcome-no'}>{s.outcome === 1 ? '✓ Yes' : '✗ No'}</td>
 									<td class="num">{pct(s.final_p)}</td>
-									<td class="num">{num(s.brier)}</td>
+									<td class="num hide-sm">{num(s.brier)}</td>
 									<td class="num {s.relative > 0 ? 'pos' : s.relative < 0 ? 'neg' : ''}">{signed(s.relative)}</td>
 								</tr>
 							{/each}

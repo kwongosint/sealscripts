@@ -8,9 +8,10 @@
 	--text-muted: #5b5b66; /* 6.6:1 on white */
 	--line: #e4e2dc; /* thin dividers */
 	--line-strong: #cfccc4;
-	--accent: #c8102e; /* Sealscripts red asterisk — adjust to the exact brand red */
-	--accent-hover: #a20d25;
-	--accent-soft: #fbeaec;
+	--brand: #ff3131; /* the Sealscripts asterisk: logo, chart lines, decoration */
+	--accent: #d61f1f; /* brand red, darkened so white text on it passes WCAG AA (5.1:1) */
+	--accent-hover: #b51818;
+	--accent-soft: #fdecec;
 	--yes: #2f6f4f; /* muted green, 6.2:1 on white */
 	--yes-soft: #e8f2ec;
 	--no: #a3333d; /* muted red, 6.6:1 on white */
@@ -117,9 +118,18 @@ a:hover {
 	position: absolute !important;
 	width: 1px;
 	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
 	overflow: hidden;
 	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
 	white-space: nowrap;
+}
+@media (max-width: 640px) {
+	.hide-sm {
+		display: none;
+	}
 }
 
 hr,
@@ -182,10 +192,14 @@ label {
 	font-size: var(--fs-sm);
 	margin-bottom: var(--s1);
 }
+input:not([type]),
 input[type='text'],
 input[type='email'],
 input[type='password'],
 input[type='number'],
+input[type='url'],
+input[type='search'],
+input[type='datetime-local'],
 select,
 textarea {
 	width: 100%;
@@ -274,6 +288,12 @@ th.num {
 }
 .table-wrap {
 	overflow-x: auto;
+}
+@media (max-width: 640px) {
+	th,
+	td {
+		padding: var(--s2);
+	}
 }
 
 /* Markdown output */

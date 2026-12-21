@@ -4,6 +4,7 @@
 	import { REGIONS, CATEGORIES } from '#lib/format.ts';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
+	import { onMount, untrack } from 'svelte';
 
 	const STATUSES: Record<string, string> = { open: 'Open', closed: 'Closed', resolved: 'Resolved', all: 'All' };
 	type Page = { items: Card[]; next_cursor: string | null };
@@ -20,19 +21,26 @@
 	let error = $state('');
 	let seq = 0;
 
-	async function load() {
+	// Featured questions: loaded once, independent of the filters.
+	onMount(async () => {
+		try {
+			featured = (await api<Page>('/api/questions?featured=1&status=open')).items.slice(0, 3);
+		} catch {
+			featured = [];
+		}
+	});
+
+	// Called from the effect below with plain values, so the effect depends only on
+	// the filters (reading `questions`/`featured` in it would re-run it forever).
+	async function load(f: { status: string; region: string; category: string }) {
 		const mine = ++seq;
 		loading = true;
 		error = '';
 		try {
-			const [list, feat] = await Promise.all([
-				api<Page>(`/api/questions${qs({ status, region, category })}`),
-				featured.length ? Promise.resolve({ items: featured, next_cursor: null }) : api<Page>('/api/questions?featured=1&status=open')
-			]);
+			const list = await api<Page>(`/api/questions${qs(f)}`);
 			if (mine !== seq) return;
 			questions = list.items;
 			cursor = list.next_cursor;
-			featured = feat.items.slice(0, 3);
 		} catch (e) {
 			if (mine === seq) error = errorMessage(e);
 		} finally {
@@ -55,17 +63,26 @@
 	}
 
 	$effect(() => {
+		const f = { status, region, category };
 		const params = new URLSearchParams();
-		if (region) params.set('region', region);
-		if (category) params.set('category', category);
-		if (status !== 'open') params.set('status', status);
+		if (f.region) params.set('region', f.region);
+		if (f.category) params.set('category', f.category);
+		if (f.status !== 'open') params.set('status', f.status);
 		const q = params.toString();
 		const target = q ? `/?${q}` : '/';
-		if (target !== location.pathname + location.search) replaceState(target, {});
-		load();
+		untrack(() => {
+			if (target !== location.pathname + location.search) replaceState(target, {});
+			load(f);
+		});
 	});
 
 	const showFeatured = $derived(featured.length > 0 && !region && !category && status === 'open');
+	// Don't list featured questions twice.
+	const listed = $derived.by(() => {
+		if (!showFeatured) return questions;
+		const ids = new Set(featured.map((q) => q.id));
+		return questions.filter((q) => !ids.has(q.id));
+	});
 </script>
 
 <svelte:head>
@@ -93,7 +110,7 @@
 
 <section aria-labelledby="list-h">
 	<div class="list-head">
-		<h2 id="list-h" class="section-h">{STATUSES[status] ?? 'All'} questions</h2>
+		<h2 id="list-h" class="section-h">{showFeatured ? 'More open questions' : `${STATUSES[status] ?? 'All'} questions`}</h2>
 		<form class="filters" onsubmit={(e) => e.preventDefault()} aria-label="Filter questions">
 			<div>
 				<label for="f-status" class="visually-hidden">Status</label>
@@ -122,11 +139,11 @@
 		<div class="alert error" role="alert">{error}</div>
 	{:else if loading && questions.length === 0}
 		<p class="muted">Loading questions…</p>
-	{:else if questions.length === 0}
-		<p class="muted">No questions match these filters yet.</p>
+	{:else if listed.length === 0}
+		<p class="muted">{questions.length ? 'All open questions are featured above.' : 'No questions match these filters yet.'}</p>
 	{:else}
 		<div class="list" aria-busy={loading}>
-			{#each questions as q (q.id)}
+			{#each listed as q (q.id)}
 				<QuestionCard {q} />
 			{/each}
 		</div>

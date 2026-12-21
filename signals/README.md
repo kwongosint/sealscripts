@@ -21,7 +21,7 @@ signals/
 
 ## Local development
 
-Needs Node 22+.
+Needs Node 22.18 or later (Node 24 LTS is fine). Run every command from the `signals` folder, not from `C:\Windows\system32` or another system folder. On Windows, use a normal (not Administrator) terminal.
 
 ```bash
 npm install
@@ -31,15 +31,17 @@ npm install
 cp .dev.vars.example .dev.vars
 ```
 
+On Windows, use `copy` instead of `cp`.
+
 ```bash
 npm run db:migrate:local
 ```
 
 ```bash
-SEED_HISTORY=1 npm run db:seed:local
+npm run db:seed:local:history
 ```
 
-The seed adds 10 fake users, an `admin` user and 5 questions (one resolved, still unscored). With `SEED_HISTORY=1` it also adds 5 past resolved questions, so the leaderboard has data.
+The seed adds 10 fake users, an `admin` user and 5 questions (one resolved, still unscored). The `:history` version also adds 5 past resolved questions, so the leaderboard has data. Use `npm run db:seed:local` for the 5 questions only. To start over, delete the `.wrangler` folder and run the migrate and seed steps again.
 
 Run the site and the cron Worker in two terminals:
 
@@ -52,7 +54,7 @@ npm run cron:dev
 ```
 
 - Open <http://localhost:8788>. On the login page, **Dev sign-in** signs you in as any username. Use `admin` for the admin page. Dev sign-in only works when `DEV_LOGIN=1` *and* the host is `localhost`/`127.0.0.1`. Never set it in production.
-- Run the cron Worker once: `curl "http://localhost:8789/__scheduled?cron=*/10+*+*+*+*"`. It closes due questions, writes snapshots and scores resolved questions.
+- Run the cron Worker once by opening <http://localhost:8789/__scheduled?cron=*/10+*+*+*+*> in your browser. It closes due questions, writes snapshots and scores resolved questions.
 - For live front-end reload, run `npm run dev` (Vite on :5173). It forwards `/api` and `/embed` to `pages:dev` on :8788.
 
 Checks:

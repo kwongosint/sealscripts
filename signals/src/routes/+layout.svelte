@@ -29,7 +29,8 @@
 <header class="site-header">
 	<div class="container bar">
 		<a class="brand" href="/" aria-label="Sealscripts Signals home">
-			<span class="word">seal scripts</span><span class="star" aria-hidden="true">*</span>
+			<img class="mark" src="/logo.svg" alt="" width="30" height="25" />
+			<span class="word">Sealscripts</span>
 			<span class="product">Signals</span>
 		</a>
 		<button class="menu-btn link-btn" aria-expanded={menuOpen} aria-controls="site-nav" onclick={() => (menuOpen = !menuOpen)}>
@@ -41,7 +42,7 @@
 			{/each}
 			<span class="sep" aria-hidden="true"></span>
 			{#if auth.user}
-				{#if auth.user.is_admin}<a href="/admin" aria-current={page.url.pathname.startsWith('/admin') ? 'page' : undefined}>Admin</a>{/if}
+				{#if auth.user.is_admin}<a href="/admin" aria-current={page.url.pathname.startsWith('/admin') ? 'page' : undefined}>Manage</a>{/if}
 				<a href="/u/{auth.user.username}" aria-current={page.url.pathname === `/u/${auth.user.username}` ? 'page' : undefined}
 					>{auth.user.display_name || auth.user.username}</a
 				>
@@ -99,25 +100,24 @@
 	.brand {
 		text-decoration: none;
 		display: inline-flex;
-		align-items: baseline;
-		gap: 0.15rem;
+		align-items: center;
+		gap: var(--s2);
 		color: var(--text);
 	}
-	.word {
-		font-family: var(--font-serif);
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.01em;
+	.mark {
+		display: block;
+		width: 30px;
+		height: auto;
 	}
-	.star {
-		color: var(--accent);
-		font-family: var(--font-serif);
-		font-size: 1.5rem;
-		font-weight: 700;
-		line-height: 1;
+	.word {
+		font-size: 1.25rem;
+		font-weight: 750;
+		letter-spacing: -0.02em;
 	}
 	.product {
-		margin-left: var(--s2);
+		padding-left: var(--s2);
+		border-left: 1px solid var(--line-strong);
+		line-height: 1.2;
 		font-size: var(--fs-sm);
 		font-weight: 600;
 		text-transform: uppercase;

@@ -82,8 +82,8 @@
 					<th scope="col">Forecaster</th>
 					<th class="num" scope="col">Score</th>
 					<th class="num" scope="col">vs. crowd</th>
-					<th class="num" scope="col">Coverage</th>
-					<th class="num" scope="col">Mean Brier</th>
+					<th class="num hide-sm" scope="col">Coverage</th>
+					<th class="num hide-sm" scope="col">Mean Brier</th>
 					<th class="num" scope="col">Resolved</th>
 				</tr>
 			</thead>
@@ -91,11 +91,11 @@
 				{#each entries as e, i (e.user_id)}
 					<tr>
 						<td class="num rank">{i + 1}</td>
-						<td><a href="/u/{e.username}">{e.display_name || e.username}</a> <span class="xs muted">@{e.username}</span></td>
+						<td><a href="/u/{e.username}">{e.display_name || e.username}</a> <span class="xs muted hide-sm">@{e.username}</span></td>
 						<td class="num strong">{num(e.rank_score, 4)}</td>
 						<td class="num {e.mean_relative > 0 ? 'pos' : e.mean_relative < 0 ? 'neg' : ''}">{signed(e.mean_relative)}</td>
-						<td class="num">{pct(e.mean_coverage)}</td>
-						<td class="num">{num(e.mean_brier)}</td>
+						<td class="num hide-sm">{pct(e.mean_coverage)}</td>
+						<td class="num hide-sm">{num(e.mean_brier)}</td>
 						<td class="num">{e.n_resolved}</td>
 					</tr>
 				{/each}

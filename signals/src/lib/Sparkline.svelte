@@ -22,6 +22,6 @@
 <svg {width} {height} viewBox="0 0 {width} {height}" aria-hidden="true" focusable="false">
 	<line x1="0" x2={width} y1={height / 2} y2={height / 2} stroke="var(--line)" stroke-dasharray="2 3" />
 	{#if path}
-		<path d={path} fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round" />
+		<path d={path} fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linejoin="round" />
 	{/if}
 </svg>

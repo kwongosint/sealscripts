@@ -12,9 +12,10 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.server.json",
 		"test": "vitest run",
 		"db:migrate:local": "wrangler d1 migrations apply signals-db --local --persist-to .wrangler/state",
-		"db:seed:local": "node scripts/seed.ts > .wrangler/seed.sql && wrangler d1 execute signals-db --local --persist-to .wrangler/state --file .wrangler/seed.sql",
+		"db:seed:local": "node scripts/seed.ts --out .wrangler/seed.sql && wrangler d1 execute signals-db --local --persist-to .wrangler/state --file .wrangler/seed.sql",
+		"db:seed:local:history": "node scripts/seed.ts --history --out .wrangler/seed.sql && wrangler d1 execute signals-db --local --persist-to .wrangler/state --file .wrangler/seed.sql",
 		"pages:dev": "wrangler pages dev build --persist-to .wrangler/state --port 8788",
-		"cron:dev": "wrangler dev -c cron/wrangler.toml --persist-to .wrangler/state --port 8789 --test-scheduled",
+		"cron:dev": "wrangler dev -c cron/wrangler.toml --persist-to .wrangler/state --port 8789 --inspector-port 9231 --test-scheduled",
 		"deploy": "npm run build && wrangler pages deploy build",
 		"deploy:cron": "wrangler deploy -c cron/wrangler.toml"
 	},
@@ -38,5 +39,8 @@
 		"vite": "^8.4.4",
 		"vitest": "^5.1.2",
 		"wrangler": "^4.176.0"
+	},
+	"engines": {
+		"node": ">=22.18"
 	}
 }
