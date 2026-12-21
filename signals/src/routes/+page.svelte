@@ -92,16 +92,15 @@
 </script>
 
 <svelte:head>
-	<title>Sealscripts Signals — forecasts on China and Southeast Asia</title>
+	<title>Sealscripts Signals</title>
 </svelte:head>
 
-<h1 class="visually-hidden">Sealscripts Signals: forecasts on business, trade and economics in China and Southeast Asia</h1>
+<h1 class="visually-hidden">Sealscripts Signals</h1>
 
 <section class="hero" aria-label="Featured forecast" aria-live="polite">
 	<div class="glow" aria-hidden="true"></div>
 
 	<div class="hero-top">
-		<p class="label">{h ? (h.featured ? 'Featured question' : 'Most forecast') : 'Signals'}</p>
 		{#if hero.length > 1}
 			<div class="pager">
 				<button onclick={() => step(-1)} aria-label="Previous question"><Icon name="arrow-left" size={18} /></button>
@@ -129,7 +128,6 @@
 			{/key}
 		{:else if heroReady}
 			<p class="giant wordmark" aria-hidden="true">/signals</p>
-			<p class="meta-caps hero-meta">No open questions right now — check back soon.</p>
 		{/if}
 	</div>
 
@@ -173,8 +171,8 @@
 		<p class="muted">Loading questions…</p>
 	{:else if questions.length === 0}
 		<div class="empty">
-			<p class="empty-big">Nothing here<span class="dim"> yet.</span></p>
-			<p class="muted">No {status === 'all' ? '' : STATUSES[status]?.toLowerCase() + ' '}questions match these filters.</p>
+			<p class="empty-big">No {status === 'all' ? '' : STATUSES[status]?.toLowerCase() + ' '}questions</p>
+			{#if filtered}<p class="muted">None match these filters.</p>{/if}
 			{#if filtered}<button class="btn secondary" onclick={() => ((region = ''), (category = ''))}>Clear filters</button>{/if}
 		</div>
 	{:else}
@@ -190,21 +188,18 @@
 </section>
 
 <section class="scoring" aria-labelledby="scoring-h">
-	<p class="label">Reputation only · no money on outcomes</p>
-	<h2 id="scoring-h" class="statement">
-		Put a number on trade, markets and tech in China and Southeast Asia.
-		<span class="dim">When the official figure lands, the Brier score says who saw it coming.</span>
-	</h2>
+	<div class="list-head">
+		<h2 id="scoring-h" class="kicker">How scoring works</h2>
+	</div>
 
 	<div class="pair">
 		<div class="tile dark">
-			<span class="chip">The rule</span>
+			<span class="chip">Brier score</span>
 			<div>
-				<p class="tile-big">Lower is better.</p>
-				<p class="tile-big ghost">Zero is perfect.</p>
+				<p class="tile-big num">(p − o)²</p>
 				<p class="tile-note">
-					Your score is the squared distance between your forecast and what happened, averaged over the whole time the question
-					was open. Forecast early and stay right to score best.
+					<strong>p</strong> is your forecast, <strong>o</strong> is the outcome (1 for YES, 0 for NO). Lower is better; 0 is a
+					perfect score. It is averaged over the whole time the question was open, so early forecasts count.
 				</p>
 			</div>
 		</div>
@@ -262,8 +257,9 @@
 		gap: var(--s4);
 		flex-wrap: wrap;
 	}
-	.hero-top .label {
-		margin: 0;
+	.hero-top {
+		justify-content: flex-end;
+		min-height: 40px;
 	}
 	.pager {
 		display: flex;
@@ -312,8 +308,9 @@
 	}
 	.giant.wordmark {
 		font-size: min(15vw, 13rem);
-		line-height: 0.9;
+		line-height: 1;
 		letter-spacing: -0.05em;
+		padding-bottom: 0.22em; /* room for the g descender */
 	}
 	.hero-q {
 		font-size: clamp(1.35rem, 2.6vw, 2.25rem);
@@ -421,13 +418,8 @@
 	.scoring {
 		padding-top: var(--s9);
 	}
-	.statement {
-		font-size: clamp(2rem, 4.6vw, 4rem);
-		font-weight: 500;
-		line-height: 1.04;
-		letter-spacing: -0.045em;
-		max-width: 24ch;
-		margin: 0 0 var(--s8);
+	.scoring .list-head {
+		margin-bottom: var(--s6);
 	}
 	.pair {
 		display: grid;
@@ -463,13 +455,6 @@
 		line-height: 1;
 		letter-spacing: -0.055em;
 		color: #fff;
-	}
-	.tile-big.ghost {
-		color: var(--text-ghost);
-		transition: color 0.4s;
-	}
-	.tile.dark:hover .ghost {
-		color: var(--text-dim);
 	}
 	.tile-note {
 		margin: var(--s5) 0 0;
@@ -604,10 +589,7 @@
 		.scoring {
 			padding-top: var(--s8);
 		}
-		.statement {
-			margin-bottom: var(--s6);
-		}
-		.list-head {
+			.list-head {
 			margin-bottom: var(--s4);
 		}
 		.giant {
