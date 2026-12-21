@@ -1,0 +1,12 @@
+{
+  "name": "sealscripts-signals",
+  "private": true,
+  "description": "Root tooling for Sealscripts Signals: unit tests for pb_hooks/scoring.js. The web app lives in web/.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
