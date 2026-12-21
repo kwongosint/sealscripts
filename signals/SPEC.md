@@ -1,4 +1,4 @@
-# Sealscripts Signals — Build Spec
+# Sealscripts Signals — Build Spec (Cloudflare, $0)
 
 A lightweight forecasting platform (Metaculus-style) for business, trade and economic questions about China and Southeast Asia. Users forecast probabilities, questions resolve against named official sources, and forecasters build public track records.
 
@@ -8,245 +8,350 @@ This file is the source of truth for Claude Code. Read it fully before writing c
 
 ## 1. Hard constraints (read first)
 
-- **Keep the infrastructure tiny.** One server process, one SQLite database, one small VPS. Target running cost: under $10/month.
-- **Do NOT add:** Docker, Kubernetes, Postgres, Redis, message queues, microservices, a separate API server, an ORM, server-side rendering, or any paid SaaS dependency unless this spec names it.
-- **Open source wherever possible.** Every core component below is open source.
+- **$0/month.** Everything must fit inside Cloudflare's free Workers plan. No paid services, no credit-card-only services.
+- **All code and libraries open source** (MIT/Apache/BSD). Hosting is Cloudflare's service; the runtime it uses (`workerd`) is open source, so the app is not trapped there.
+- **Keep it tiny.** One Cloudflare Pages project (static site + API functions), one D1 database, one small cron Worker. Nothing else.
+- **Do NOT add:** Docker, servers/VPS, Postgres, Redis, KV, Durable Objects, Queues, R2, an ORM, server-side rendering, an email-sending service, or any paid SaaS.
 - **No scraping, ever.** The app never fetches third-party pages. All data is entered by users or by the admin. Questions are resolved by the admin reading an official source by hand.
-- **No money on outcomes, ever.** No cash prizes for accuracy, no buying/selling positions, no tokens, no points convertible to anything of value. Points and scores are reputation only. (Real-money prediction markets are regulated by the CFTC and state gambling laws.)
+- **No money on outcomes, ever.** No cash prizes for accuracy, no buying/selling positions, no tokens, no points convertible to anything of value. Scores are reputation only. (Real-money prediction markets are regulated by the CFTC and state gambling laws.)
 - **Question scope:** business, trade, markets, economics, technology, consumer trends. No questions about Chinese (or any) politics, leadership, military or elections.
 
 ---
 
-## 2. Stack
+## 2. Free-tier budget (design around these)
 
-| Layer | Choice | Why |
+Verify current numbers in Cloudflare's docs before building; they change.
+
+| Limit (Workers Free plan) | Value | What it means for us |
 |---|---|---|
-| Backend + DB + auth + admin UI | **PocketBase** (Go single binary, embedded SQLite, MIT license) | One file to deploy. Built-in auth, email verification, REST API, realtime, cron, admin dashboard, S3 backups. |
-| Server logic | PocketBase **JS hooks** (`pb_hooks/*.pb.js`) | Validation, scoring, snapshots, closing questions. No separate server. |
-| Frontend | **SvelteKit** with `adapter-static` (MIT) | Builds to plain static files served by PocketBase from `pb_public/`. Small bundles. |
-| Charts | **uPlot** (MIT, ~45 KB) | Forecast-over-time line chart, calibration chart. |
-| Markdown | **marked** + **DOMPurify** | Question bodies and comments. Always sanitize. |
-| Styling | Plain CSS with design tokens (no Tailwind) | Fewer deps. See §9. |
-| HTTPS | PocketBase built-in Let's Encrypt (`serve <domain>`) | No Caddy/Nginx needed. |
-| Backups | PocketBase built-in backups → S3-compatible storage (Cloudflare R2 or Backblaze B2 free tier) | Daily cron, keep 14. |
-| Email | Any free-tier SMTP provider (e.g. Brevo, Resend) via PocketBase SMTP settings | Verification, password reset, weekly digest. |
-| Analytics (optional) | **GoatCounter** (open source, hosted free for small sites) | Cookie-free; no consent banner needed. |
-| Hosting | One small VPS (1 vCPU / 1–2 GB RAM; Hetzner, DigitalOcean or similar) | ~$4–6/month. |
-| Domain | Subdomain of the existing site: `signals.sealscripts.com` | A record in existing DNS. No new domain cost. |
+| Workers / Pages Functions requests | 100,000 / day | Static files are free and don't count. Only `/api/*` calls count. |
+| CPU time per request | ~10 ms | Keep handlers small. Scoring runs in batches (see §6). |
+| D1 rows read | 5 million / day | Index every filter column. Never scan whole tables on page loads. |
+| D1 rows written | 100,000 / day | Forecasts + snapshots are tiny; fine. |
+| D1 database size | 500 MB | Years of forecasts at this scale. |
+| D1 queries per invocation | 50 | Use `db.batch()`; chunk scoring work. |
+| D1 Time Travel (point-in-time restore) | 7 days | Built-in backup. |
+| Cron triggers | a few per account | We use one. |
 
-Pin the PocketBase version in `README.md` and in the deploy script; PocketBase is pre-1.0 and its hooks API changes between minor versions. Check the current docs at pocketbase.io before writing hooks.
+**On the free plan, D1 queries fail (not bill) once a daily limit is hit, until midnight UTC.** So:
+- Cache all public GET responses with the Cache API (60 s for lists/question pages, 5 min for embeds and leaderboard).
+- Precompute everything expensive (community forecast, snapshots, leaderboard) — never compute on page view.
+- Admin page shows today's rows read/written (from D1 `meta`) so the owner sees if usage approaches limits. If it ever does, the fix is the $5/month Workers Paid plan — no code changes.
 
 ---
 
-## 3. Repo layout
+## 3. Stack (all open source)
+
+| Layer | Choice | License |
+|---|---|---|
+| Frontend | **SvelteKit** with `adapter-static` → plain static files on Cloudflare Pages | MIT |
+| API | **Hono** inside Pages Functions (`functions/api/[[route]].ts`) | MIT |
+| Database | **Cloudflare D1** (SQLite) with raw SQL + prepared statements; migrations via `wrangler d1 migrations` | — (SQLite is public domain) |
+| Validation | **Valibot** | MIT |
+| Auth | **Arctic** (OAuth helpers) for **Google + GitHub sign-in**; sessions stored in D1, HTTP-only cookie | MIT |
+| Charts | **uPlot** | MIT |
+| Markdown | **marked** + **DOMPurify** | MIT / Apache-2.0 |
+| Tests | **Vitest** + `@cloudflare/vitest-pool-workers` | MIT |
+| Tooling | **Wrangler** | MIT/Apache-2.0 |
+| Analytics (optional) | **Cloudflare Web Analytics** (free, cookie-free) or none | — |
+
+**Why OAuth only (no email/password):** no email-sending service needed ($0), no password storage, and Google/GitHub already verify emails. Add more providers later if wanted.
+
+**Why no email at all:** the weekly digest goes out through the existing Sealscripts newsletter (Substack) instead.
+
+---
+
+## 4. Repo layout
 
 ```
 signals/
-  SPEC.md                 # this file
-  README.md               # setup, dev, deploy
-  pocketbase/             # binary goes here (gitignored)
-  pb_hooks/
-    scoring.js            # PURE functions, CommonJS, no PocketBase APIs (unit-testable in Node)
-    forecasts.pb.js       # validation on forecast create
-    questions.pb.js       # status transitions, resolve → score
-    cron.pb.js            # close questions, hourly snapshots, weekly digest
-  pb_migrations/          # collection schemas as JS migrations (committed)
-  web/                    # SvelteKit app
-    src/lib/pb.ts         # PocketBase JS SDK client
-    src/routes/...
+  SPEC.md
+  README.md                 # setup, local dev, deploy, free-tier notes
+  wrangler.toml             # Pages project config + D1 binding
+  migrations/               # D1 SQL migrations (0001_init.sql, ...)
+  src/                      # SvelteKit app (static)
+    lib/api.ts              # fetch wrapper for /api
+    routes/...
+  functions/
+    api/[[route]].ts        # Hono app: all API routes
+  server/                   # shared server code (imported by functions and cron)
+    scoring.ts              # PURE functions, no Cloudflare APIs — unit-tested
+    db.ts                   # query helpers
+    auth.ts                 # Arctic + session helpers
+    cache.ts                # Cache API helpers
+  cron/
+    worker.ts               # scheduled() handler
+    wrangler.toml           # separate tiny Worker, binds the same D1
   tests/
-    scoring.test.js       # Node + vitest against pb_hooks/scoring.js
-  scripts/
-    deploy.sh             # build web → copy to pb_public → rsync to VPS → restart systemd
-    signals.service       # systemd unit
+    scoring.test.ts
+    api.test.ts
 ```
 
 ---
 
-## 4. Data model (PocketBase collections)
+## 5. Database schema (`migrations/0001_init.sql`)
 
-### `users` (auth collection)
-- `username` (unique, public), `display_name`, `bio` (short), `avatar` (file, optional)
-- `tier`: `free` | `pro` | `team` (default `free`; unused in MVP)
-- `is_analyst` (bool) — can post analyst notes
-- Email must be verified before forecasting.
+All timestamps are integer Unix seconds (UTC). Add the indexes listed.
 
-### `questions`
-- `title` (text, required), `slug` (unique)
-- `body` (markdown) — background and context
-- `resolution_criteria` (markdown, required) — exact YES/NO conditions
-- `resolution_source` (text, required) — named official source, e.g. "China General Administration of Customs monthly release"
-- `region`: `CN` | `SG` | `MY` | `ID` | `US-CN` | `US-SEA` | `MULTI`
-- `category`: `trade` | `tariffs` | `macro` | `ev-auto` | `consumer` | `tech` | `supply-chain` | `markets`
-- `type`: `binary` (MVP only; `numeric` and `date` in Phase 2)
-- `open_time`, `close_time`, `resolve_by` (datetimes)
-- `status`: `draft` | `open` | `closed` | `resolved` | `annulled`
-- `resolution`: `yes` | `no` | null
-- `resolution_note` (markdown) + `resolution_link` (url) — filled by admin at resolve time
-- `featured` (bool)
-- List/view rule: anyone can view non-draft questions. Only superusers create/update (via the PocketBase admin UI in MVP — no custom admin pages needed).
+```sql
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,              -- random id
+  username TEXT UNIQUE NOT NULL,
+  display_name TEXT,
+  bio TEXT,
+  avatar_url TEXT,                  -- from OAuth provider
+  email TEXT NOT NULL,              -- never shown publicly
+  tier TEXT NOT NULL DEFAULT 'free',-- free | pro | team (unused in MVP)
+  is_admin INTEGER NOT NULL DEFAULT 0,
+  is_analyst INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
 
-### `forecasts` (append-only)
-- `user` (relation), `question` (relation), `probability` (number, 0.01–0.99, step 0.01), `rationale` (text, optional, max 1,000 chars), `created`
-- Create rule: `@request.auth.id != "" && @request.auth.verified = true && user = @request.auth.id`
-- **No update, no delete** rules (empty/locked). A new forecast supersedes the old one; history is kept for scoring.
-- Hook validation (`forecasts.pb.js`): question status must be `open` and `now < close_time`; probability within bounds; rate limit 1 forecast per user per question per 60 seconds.
-- Visibility: a user's own forecasts are always visible to them. Other users' individual forecasts become public only after the question closes (prevents copying).
+CREATE TABLE oauth_accounts (
+  provider TEXT NOT NULL,           -- google | github
+  provider_user_id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  PRIMARY KEY (provider, provider_user_id)
+);
 
-### `snapshots`
-- `question`, `community_p` (number), `n_forecasters` (int), `created`
-- Written after each new forecast (debounced: at most one per question per 10 minutes) and hourly by cron for open questions. Powers the chart.
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY,              -- SHA-256 of the session token; raw token only in cookie
+  user_id TEXT NOT NULL REFERENCES users(id),
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX idx_sessions_user ON sessions(user_id);
 
-### `scores`
-- `user`, `question`, `brier` (number), `community_brier` (number), `relative` (number = community_brier − brier; positive = beat the crowd), `coverage` (0–1), `created`
-- Written only by the resolve hook. Read-only for everyone.
+CREATE TABLE questions (
+  id TEXT PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',            -- markdown
+  resolution_criteria TEXT NOT NULL,        -- markdown
+  resolution_source TEXT NOT NULL,          -- named official source
+  region TEXT NOT NULL,     -- CN | SG | MY | ID | US-CN | US-SEA | MULTI
+  category TEXT NOT NULL,   -- trade | tariffs | macro | ev-auto | consumer | tech | supply-chain | markets
+  type TEXT NOT NULL DEFAULT 'binary',
+  open_time INTEGER NOT NULL,
+  close_time INTEGER NOT NULL,
+  resolve_by INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft',     -- draft | open | closed | resolved | annulled
+  resolution TEXT,                          -- yes | no | NULL
+  resolution_note TEXT,
+  resolution_link TEXT,
+  featured INTEGER NOT NULL DEFAULT 0,
+  -- denormalized, updated by snapshots:
+  community_p REAL,
+  n_forecasters INTEGER NOT NULL DEFAULT 0,
+  scored INTEGER NOT NULL DEFAULT 0,        -- 1 once all scores written
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX idx_questions_status_close ON questions(status, close_time);
+CREATE INDEX idx_questions_region ON questions(region, status);
+CREATE INDEX idx_questions_category ON questions(category, status);
 
-### `comments` (Phase 2)
-- `question`, `user`, `body` (markdown, max 2,000 chars), `parent` (optional), `created`, `hidden` (bool, admin moderation)
+CREATE TABLE forecasts (               -- append-only: never UPDATE or DELETE
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  question_id TEXT NOT NULL REFERENCES questions(id),
+  probability REAL NOT NULL CHECK (probability >= 0.01 AND probability <= 0.99),
+  rationale TEXT,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX idx_forecasts_q_user_time ON forecasts(question_id, user_id, created_at);
+CREATE INDEX idx_forecasts_user_time ON forecasts(user_id, created_at);
 
-### `analyst_notes` (Phase 2)
-- `question`, `author` (must be `is_analyst`), `body`, `visibility`: `public` | `pro`
+CREATE TABLE latest_forecasts (        -- one row per (question, user); maintained on insert
+  question_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  probability REAL NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (question_id, user_id)
+);
 
-### `orgs`, `memberships` (Phase 3, team tier)
-- Private questions get an `org` relation; view/create rules restrict to members.
+CREATE TABLE snapshots (
+  question_id TEXT NOT NULL,
+  t INTEGER NOT NULL,
+  community_p REAL NOT NULL,
+  n_forecasters INTEGER NOT NULL,
+  PRIMARY KEY (question_id, t)
+);
+
+CREATE TABLE scores (
+  user_id TEXT NOT NULL,
+  question_id TEXT NOT NULL,
+  brier REAL NOT NULL,
+  community_brier REAL NOT NULL,
+  relative REAL NOT NULL,         -- community_brier - brier (positive = beat the crowd)
+  coverage REAL NOT NULL,         -- 0..1
+  final_p REAL NOT NULL,          -- standing forecast at close (for calibration)
+  outcome INTEGER NOT NULL,       -- 1 yes, 0 no
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, question_id)
+);
+CREATE INDEX idx_scores_question ON scores(question_id);
+
+CREATE TABLE leaderboard (            -- precomputed after each resolution
+  user_id TEXT PRIMARY KEY,
+  n_resolved INTEGER NOT NULL,
+  mean_brier REAL NOT NULL,
+  mean_relative REAL NOT NULL,
+  mean_coverage REAL NOT NULL,
+  rank_score REAL NOT NULL,       -- mean_relative * mean_coverage
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX idx_leaderboard_rank ON leaderboard(rank_score DESC);
+```
+
+Phase 2 tables (not in MVP): `comments`, `analyst_notes`. Phase 3: `orgs`, `memberships`, plus `org_id` on questions.
 
 ---
 
-## 5. Core logic (`pb_hooks/scoring.js`, pure + unit-tested)
+## 6. Core logic
 
-Write these as pure functions taking plain arrays/objects. No PocketBase calls inside this file.
+### `server/scoring.ts` — pure, unit-tested, no Cloudflare APIs
 
-### Community prediction
-- Take each user's **latest** forecast on the question.
-- Recency-weighted median: sort forecasters by when they last forecast; weight the i-th most recent as `w = exp(-i / (n/2))`, but use plain median when `n < 5`.
-- Return `null` when fewer than 3 forecasters (show "Not enough forecasts yet").
+**Community prediction**
+- Input: each user's latest forecast on the question.
+- Fewer than 3 forecasters → `null` ("Not enough forecasts yet").
+- 3–4 → plain median. 5+ → recency-weighted median: sort by `updated_at` descending; weight i-th most recent `w = exp(-i / (n/2))`.
 
-### Time-averaged Brier score (per user, per question)
-Discourages last-minute sniping.
-- Window = from the question's `open_time` to `close_time`.
-- For each moment in the window, the user's standing forecast is their most recent one at that time.
-- Before the user's first forecast, they have no standing forecast. Track `coverage` = fraction of the window during which they had one.
-- `brier = Σ over segments of (segment_length × (p − outcome)²) / covered_length`, where outcome is 1 for YES, 0 for NO.
-- Compute `community_brier` the same way using the snapshot series over the same covered segments.
+**Time-averaged Brier (per user, per question)** — discourages last-minute sniping
+- Window: `open_time` → `close_time`. A user's standing forecast at any moment is their latest one at that time.
+- `coverage` = fraction of the window after their first forecast.
+- `brier = Σ(segment_length × (p − outcome)²) / covered_length`, outcome 1 = YES, 0 = NO.
+- `community_brier` computed the same way from the snapshot series over the same covered time.
 - `relative = community_brier − brier`.
 
-### Leaderboard
-- Ranked by **mean `relative` × mean coverage**, minimum 5 resolved questions.
-- Also show: questions resolved, mean Brier, calibration (see below).
-- Filters: all-time, last 12 months, by region, by category.
+**Leaderboard**: users with ≥ 5 resolved questions, ranked by `mean_relative × mean_coverage`.
 
-### Calibration (profile page)
-- Bucket a user's final standing forecasts at close into 10 bins (0–10%, …, 90–100%); plot predicted vs actual YES rate with uPlot.
+**Calibration**: from `scores.final_p` and `scores.outcome`, 10 bins; computed in the browser from the user's scores (small payload).
 
-### Annulled questions
-- Status `annulled`: no scores written; forecasts kept but excluded from all stats.
+**Annulled**: no scores; excluded from all stats.
 
-### Unit tests (`tests/scoring.test.js`, vitest)
-Cover at minimum: single forecast held entire window; multiple updates; late first forecast (coverage < 1); forecast exactly at close_time (must be rejected by validation, ignored by scoring); median with < 3, 3–4 and ≥ 5 forecasters; annulled question; outcome YES vs NO symmetry.
+**Tests (`tests/scoring.test.ts`)**: one forecast held all window; multiple updates; late first forecast (coverage < 1); forecast at/after close ignored; median with <3, 3–4, ≥5 forecasters; annulled; YES/NO symmetry.
+
+### Forecast submission (`POST /api/questions/:slug/forecast`)
+1. Require session.
+2. Validate with Valibot: probability 0.01–0.99 (2 decimals), rationale ≤ 1,000 chars.
+3. Question must be `open` and `now < close_time`.
+4. Rate limit: reject if the user's latest forecast on this question is < 60 s old (read from `latest_forecasts`).
+5. In one `db.batch()`: insert into `forecasts`; upsert `latest_forecasts`.
+6. Recompute community_p from `latest_forecasts` for that question (one indexed read); update `questions.community_p` and `n_forecasters`; insert a snapshot if the last one is > 10 min old.
+7. Purge cached responses for that question.
+
+### Resolution (admin) — batched to fit free limits
+1. Admin sets `resolution`, `resolution_note`, `resolution_link`; status → `resolved` (or `annulled`). Allowed transitions only: `draft → open → closed → resolved|annulled`.
+2. Scoring does **not** run in the request. The cron Worker picks up questions with `status='resolved' AND scored=0` and scores up to ~200 users per run using `db.batch()` writes (respecting the 50-queries-per-invocation and CPU limits). When all users are scored: set `scored=1` and rebuild `leaderboard` rows for affected users only.
+
+### Cron Worker (`cron/worker.ts`, one trigger every 10 minutes)
+- Close questions: `open → closed` where `close_time <= now`.
+- Snapshots: for open questions with no snapshot in the last 60 min, write one (from `questions.community_p`).
+- Scoring batches (above).
+- Clean expired sessions (once a day: when the current hour is 04 UTC and minute < 10).
 
 ---
 
-## 6. Hooks and cron
+## 7. API routes (Hono)
 
-- `forecasts.pb.js` — on create: validate (§4), then trigger debounced snapshot.
-- `questions.pb.js`
-  - Allowed status transitions only: `draft → open → closed → resolved|annulled`. Reject others.
-  - On transition to `resolved`: require `resolution`, `resolution_note`, `resolution_link`; then compute and write `scores` for every forecaster in one transaction.
-- `cron.pb.js`
-  - Every 5 min: set `open → closed` where `close_time <= now`.
-  - Hourly: write snapshot for each open question.
-  - Mondays 13:00 UTC (Phase 2): weekly digest email to opted-in users (new questions, questions closing soon, recent resolutions).
-  - Daily: PocketBase backup to S3-compatible storage (configured in admin settings, keep 14).
+Public (cached via Cache API):
+- `GET /api/questions?status=&region=&category=&cursor=` — paginated, 20 per page
+- `GET /api/questions/:slug` — question + community_p + n_forecasters
+- `GET /api/questions/:slug/snapshots`
+- `GET /api/questions/:slug/forecasts` — **only after close**; individual forecasts hidden while open
+- `GET /api/users/:username` — public profile + scores (resolved questions only)
+- `GET /api/leaderboard?region=&category=`
+- `GET /embed/q/:slug` — tiny HTML card for iframes (no cookies, cached 5 min)
+
+Authenticated:
+- `GET /api/me`, `PATCH /api/me` (username, display_name, bio)
+- `GET /api/me/forecasts?question=` — your own forecasts (visible while open)
+- `POST /api/questions/:slug/forecast`
+- `GET /api/auth/:provider`, `GET /api/auth/:provider/callback`, `POST /api/auth/logout`
+
+Admin (`is_admin = 1`):
+- `POST /api/admin/questions`, `PATCH /api/admin/questions/:id`
+- `POST /api/admin/questions/:id/status` (open/close/resolve/annul)
+- `GET /api/admin/usage` — today's approximate D1 rows read/written
+
+Security: session cookie `HttpOnly; Secure; SameSite=Lax`; check `Origin` header on all POST/PATCH; sanitize markdown with DOMPurify on render; never return `email` from public routes.
 
 ---
 
-## 7. Pages (SvelteKit, static)
+## 8. Pages (SvelteKit, static)
 
 **MVP**
-1. `/` — Featured questions + open questions list. Filters: region, category, status. Each card: title, community %, n forecasters, closes in X days, mini sparkline.
-2. `/q/[slug]` — Title, community % (large), uPlot chart of community forecast over time (plus the user's own forecasts as dots), forecast slider (1–99%) with optional rationale, background, **resolution criteria box** (prominent), resolution source, close date. After resolution: result banner, resolution note + link, the user's score.
-3. `/u/[username]` — Track record: resolved count, mean Brier, mean relative, calibration chart, list of past forecasts (only closed/resolved questions shown publicly).
-4. `/leaderboard` — as §5.
-5. `/login`, `/signup`, `/verify`, `/reset` — PocketBase auth (email + password; add Google OAuth later only if wanted).
-6. `/about` — how scoring works in plain English, question policy, "no money on outcomes" statement.
-7. `/terms`, `/privacy` — placeholders for the owner to fill in. Include "not investment, legal or tax advice" and "forecasts are opinions."
+1. `/` — Featured + open questions. Filters: region, category, status. Card: title, community %, forecasters, closes in X days, sparkline.
+2. `/q/[slug]` — Big community %, uPlot chart (community line + the user's own forecasts as dots), forecast slider 1–99% + optional rationale, background, **resolution criteria box**, source, close date. After resolution: result banner, note + link, user's score.
+3. `/u/[username]` — Resolved count, mean Brier, mean relative, calibration chart, past forecasts (closed/resolved only).
+4. `/leaderboard`
+5. `/login` — "Continue with Google" / "Continue with GitHub". First login → pick a username.
+6. `/about` — scoring in plain English, question policy, "no money on outcomes."
+7. `/terms`, `/privacy` — placeholders for the owner. Include "not investment, legal or tax advice; forecasts are opinions."
+8. `/admin` — minimal: question list, create/edit form (markdown textareas), status buttons, resolve form, usage meter.
 
-**Phase 2**
-8. `/embed/q/[slug]` — Minimal iframe card (title, community %, sparkline, "Forecast on Sealscripts Signals →"). For embedding in Squarespace blog posts and Substack. Must render with no auth and no cookies.
-9. Comments thread on question pages.
-10. Analyst notes (pro-gated).
-11. Numeric and date question types (forecast = a range/distribution; scored with CRPS or a simple log score — design later).
-
-**Admin**: Use the built-in PocketBase dashboard (`/_/`) to create, edit, open and resolve questions. Do not build custom admin pages in MVP.
+**Phase 2**: comments, analyst notes (pro-gated), numeric/date questions, embeds polish.
+**Phase 3**: team workspaces with private questions.
 
 ---
 
-## 8. Monetization (phased — do not build payments in MVP)
+## 9. Monetization (do not build payments in MVP)
 
-- **MVP:** Everything free. Paid commentary lives in the existing Substack paid newsletter, linking to questions.
-- **Phase 2 "Pro" (~$8–12/mo):** analyst notes, full forecast history CSV export, advanced leaderboard filters, early access to new questions. Payments via a hosted checkout (Lemon Squeezy as merchant of record handles sales tax; or Stripe Payment Links). One webhook endpoint in a PocketBase hook sets `users.tier`. No custom billing UI — link to the provider's customer portal.
-- **Phase 3 "Team" (~$99+/mo per org):** private questions for a company's own market-entry decisions, org leaderboard, members-only.
+- **MVP:** free. Paid commentary lives in the existing Substack paid newsletter, linking to questions.
+- **Phase 2 Pro:** hosted checkout (Lemon Squeezy or Stripe Payment Links) + one webhook route that sets `users.tier`. Payment-provider fees come out of revenue, so the platform itself stays $0.
+- **Phase 3 Team:** private questions per org.
 
 ---
 
-## 9. Design
+## 10. Design
 
 Match the Sealscripts brand: light, professional, uncluttered; not dark, not "AI-looking."
-
-- Background white / off-white; text near-black; one accent red (match the red asterisk in the "seal scripts" wordmark).
-- System font stack or one open-source font (e.g. Inter, self-hosted).
-- Generous whitespace, thin dividers, no gradients, no glassmorphism.
-- Probabilities shown as large tabular numerals. YES/NO outcome colors: muted green / muted red; never rely on color alone.
-- Mobile-first; forecast slider must be easy on a phone.
-- Accessible: keyboard-operable slider, labels, contrast ≥ 4.5:1.
+- White/off-white background, near-black text, one accent red matching the red asterisk in the "seal scripts" wordmark.
+- System font stack (no web-font downloads).
+- Generous whitespace, thin dividers, no gradients.
+- Probabilities in large tabular numerals. YES/NO: muted green/red, never color alone.
+- Mobile-first; slider easy on a phone; keyboard-operable; contrast ≥ 4.5:1.
 
 ---
 
-## 10. Security and abuse basics
+## 11. Setup and deploy (all free)
 
-- Email verification required to forecast or comment.
-- PocketBase rate limiting enabled on auth and create endpoints.
-- Sanitize all markdown with DOMPurify before rendering.
-- Forecasts append-only; scores writable only by hooks.
-- Superuser account protected with a strong password + MFA (PocketBase supports OTP/MFA for superusers).
-- No collection of anything beyond email, username and optional bio/avatar.
+1. Free Cloudflare account. `npm create cloudflare` is not needed — scaffold SvelteKit manually with `adapter-static`.
+2. `wrangler d1 create signals-db`; put the binding in both `wrangler.toml` files; `wrangler d1 migrations apply signals-db --remote`.
+3. Create OAuth apps (Google Cloud Console and GitHub Developer Settings — both free). Callback URLs: `https://signals.sealscripts.com/api/auth/google/callback` (and `/github/callback`). Store client IDs/secrets as Pages secrets via `wrangler pages secret put`.
+4. Deploy site + API: `npm run build && wrangler pages deploy build`.
+5. Deploy cron: `cd cron && wrangler deploy`.
+6. **Custom domain without moving DNS:** in the Pages project, add custom domain `signals.sealscripts.com`, then add the CNAME record Cloudflare shows in the existing domain's DNS settings (Squarespace). The main site stays where it is.
+7. Make the owner admin: `wrangler d1 execute signals-db --remote --command "UPDATE users SET is_admin=1 WHERE username='...'"`.
+8. Backups: D1 Time Travel (7 days, automatic). Plus monthly: `wrangler d1 export signals-db --remote --output backup-YYYY-MM.sql`, stored privately (contains emails — never commit it to git).
 
----
-
-## 11. Deploy
-
-1. Provision a small Ubuntu VPS. Create a non-root user. Enable the firewall (allow 22, 80, 443).
-2. Add DNS A record: `signals` → VPS IP.
-3. `scripts/deploy.sh`: `cd web && npm ci && npm run build` → copy `web/build/*` to `pb_public/` → `rsync` binary, `pb_hooks`, `pb_migrations`, `pb_public` to the server → `systemctl restart signals`.
-4. `signals.service` runs `./pocketbase serve signals.sealscripts.com` (auto HTTPS).
-5. In the admin UI: set SMTP, set S3 backup target and daily schedule, create superuser with MFA.
-6. Link from the main site nav ("Signals") and from the newsletter.
+Local dev: `wrangler pages dev` with a local D1 (no account needed to develop).
 
 ---
 
 ## 12. Build order for Claude Code
 
-1. `pb_hooks/scoring.js` + `tests/scoring.test.js` — get scoring right first, all tests passing.
-2. Migrations for `users` fields, `questions`, `forecasts`, `snapshots`, `scores` with API rules.
-3. Hooks: forecast validation, status transitions, resolve → scores, cron jobs.
-4. Seed script: 5 sample questions (draft) + 10 fake users + random forecasts, for local dev only.
-5. SvelteKit pages in order: question page → home list → auth → profile → leaderboard → about.
-6. Deploy script + systemd unit + README.
-7. Phase 2 items only after MVP is live.
+1. `server/scoring.ts` + `tests/scoring.test.ts` — all tests passing first.
+2. `migrations/0001_init.sql`.
+3. Auth (Arctic, sessions, username picker).
+4. API routes + caching + validation, with `tests/api.test.ts` for forecast rules (closed question rejected, rate limit, hidden forecasts while open).
+5. Cron Worker (close, snapshots, batched scoring, leaderboard rebuild).
+6. Seed script for local dev only: 5 questions, 10 fake users, random forecasts, one resolved question.
+7. Pages: question page → home → login → profile → leaderboard → about → admin.
+8. README with setup/deploy steps and free-tier notes.
 
-**Acceptance check for MVP:** a new user can sign up, verify email, forecast on an open question, see the community chart update; the admin can close and resolve a question in the dashboard; scores appear on the user's profile and the leaderboard; daily backup lands in object storage.
+**MVP acceptance check:** sign in with Google; pick a username; forecast on an open question; the chart updates; another user's forecast is not visible until close; the admin creates, closes and resolves a question; within ~10–20 minutes scores appear on the profile and leaderboard; a fresh page load of a question hits the cache, not D1; nothing anywhere asks for a credit card.
 
 ---
 
-## 13. Seed question templates (owner fills in thresholds from the latest official data at launch)
+## 13. Seed question templates (owner fills thresholds from the latest official data at launch)
 
-Every question needs: exact threshold, exact date, named source, and what happens if the source is delayed or revised (default: use first published figure; annul if not published within 60 days of `resolve_by`).
+Every question needs an exact threshold, exact date, named source, and a fallback rule (default: use first published figure; annul if not published within 60 days of `resolve_by`).
 
-1. Will China's official year-on-year GDP growth for [quarter] be at or above [X]%? — Source: National Bureau of Statistics of China.
-2. Will China's monthly exports to the US for [month] be higher than in the same month a year earlier? — Source: General Administration of Customs of China.
-3. Will Singapore's advance GDP estimate for [quarter] show year-on-year growth of at least [X]%? — Source: Singapore Ministry of Trade and Industry.
-4. Will Indonesia's year-on-year CPI inflation for [month] be below [X]%? — Source: Statistics Indonesia (BPS).
-5. Will Malaysia's exports for [month] grow year on year? — Source: Department of Statistics Malaysia.
-6. Will the USD/CNY central parity rate on [date] be above [X]? — Source: China Foreign Exchange Trade System.
-7. Will [named Chinese EV maker] publicly announce a new vehicle plant in Indonesia, Malaysia or Thailand before [date]? — Source: the company's official press release.
-8. Will US imports from Vietnam in [year] exceed US imports from China? — Source: US Census Bureau foreign trade data.
+1. Will China's official year-on-year GDP growth for [quarter] be at or above [X]%? — National Bureau of Statistics of China.
+2. Will China's monthly exports to the US for [month] be higher than a year earlier? — General Administration of Customs of China.
+3. Will Singapore's advance GDP estimate for [quarter] show year-on-year growth of at least [X]%? — Singapore Ministry of Trade and Industry.
+4. Will Indonesia's year-on-year CPI inflation for [month] be below [X]%? — Statistics Indonesia (BPS).
+5. Will Malaysia's exports for [month] grow year on year? — Department of Statistics Malaysia.
+6. Will the USD/CNY central parity rate on [date] be above [X]? — China Foreign Exchange Trade System.
+7. Will [named Chinese EV maker] announce a new vehicle plant in Indonesia, Malaysia or Thailand before [date]? — The company's official press release.
+8. Will US imports from Vietnam in [year] exceed US imports from China? — US Census Bureau foreign trade data.

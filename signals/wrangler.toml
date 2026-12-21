@@ -1,0 +1,18 @@
+# Cloudflare Pages project: the static site in build/ plus functions/ (the API).
+# Deploy with `npm run deploy`. Secrets (OAuth client secrets) are set in the
+# dashboard or with `wrangler pages secret put NAME`, never here.
+name = "signals"
+pages_build_output_dir = "build"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Your site's public URL (used for OAuth redirect URIs and the Origin check).
+PUBLIC_ORIGIN = "https://signals.sealscripts.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "signals-db"
+# Paste the id printed by `npx wrangler d1 create signals-db`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

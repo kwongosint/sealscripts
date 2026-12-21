@@ -1,0 +1,16 @@
+# The one small cron Worker: closes due questions, writes snapshots, scores
+# resolved questions in batches, cleans expired sessions. Deploy with
+# `npm run deploy:cron`. Uses 1 of the 5 free cron triggers.
+name = "signals-cron"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "signals-db"
+# Same id as the root wrangler.toml.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../migrations"

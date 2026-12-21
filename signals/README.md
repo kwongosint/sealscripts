@@ -1,145 +1,169 @@
 # Sealscripts Signals
 
-A small forecasting platform for business, trade and economic questions about China and Southeast Asia. People forecast probabilities, questions resolve against named official sources, and forecasters build public track records. `SPEC.md` is the source of truth for scope and rules.
+Reputation-only forecasting on business, trade, markets and economics in China and Southeast Asia. Runs entirely on Cloudflare's free plan: **$0/month, no credit card**. The full build spec is in [SPEC.md](SPEC.md).
 
-**Stack:** one PocketBase binary (Go, embedded SQLite, MIT) serves the REST API, auth, the admin dashboard, cron jobs, JS hooks and the static SvelteKit front end. No other services.
+- **One Pages project:** the static SvelteKit site (`src/`, built to `build/`) plus the API as Pages Functions (`functions/`, which mount the Hono app in `server/app.ts`).
+- **One D1 database:** raw SQL, migrations in `migrations/`.
+- **One cron Worker:** `cron/worker.ts`, every 10 minutes.
 
-**Pinned PocketBase version: `0.40.6`** (in `scripts/get-pocketbase.sh` and `scripts/deploy.sh`). PocketBase is pre-1.0 and its hooks API changes between minor versions. Before upgrading, read its changelog, bump the version in both scripts, and run the checks in [Testing](#testing). The v0.40.6 notes say future releases may be published at a new host instead of GitHub; if so, update the download URL in `scripts/get-pocketbase.sh`.
+There is no KV, R2, Durable Objects, Queues, ORM, SSR, email service or paid SaaS. The app never fetches third-party pages. The only outbound calls are the Google/GitHub OAuth token exchange and GitHub's user API during sign-in.
 
 ```
 signals/
-  SPEC.md                    product spec
-  pb_hooks/
-    scoring.js               pure scoring maths (CommonJS, no PocketBase APIs), unit-tested
-    lib.js                   PocketBase-side helpers: snapshots, writing scores
-    forecasts.pb.js          forecast validation + debounced snapshot
-    questions.pb.js          status transitions, resolve → scores (one transaction)
-    cron.pb.js               close due questions (5 min), hourly snapshots
-    api.pb.js                read-only endpoints: /api/signals/{cards,leaderboard,profile/:username}
-    users.pb.js              user defaults (tier = free, lower-case usernames)
-    seed.pb.js               `seed` command, local dev only (never deployed)
-  pb_migrations/             collection schemas, API rules, app settings
-  web/                       SvelteKit 3 app (adapter-static) → pb_public/
-  tests/scoring.test.js      vitest unit tests for scoring.js
-  tests/smoke.mjs            API end-to-end checks against a seeded dev server
-  scripts/                   dev.sh, deploy.sh, get-pocketbase.sh, signals.service
+  SPEC.md  README.md  wrangler.toml  migrations/
+  src/                    SvelteKit pages (static SPA) + src/lib/api.ts
+  functions/api/[[route]].ts, functions/embed/[[route]].ts   → server/app.ts
+  server/  scoring.ts (pure)  db.ts  auth.ts  cache.ts  app.ts  embed.ts
+  cron/    worker.ts  wrangler.toml
+  tests/   scoring.test.ts  api.test.ts  cron.test.ts
+  scripts/ seed.ts        local fake data only
 ```
 
 ## Local development
 
-You need Node 20+ and `curl`/`unzip`.
+Needs Node 22.18 or later (Node 24 LTS is fine). Run every command from the `signals` folder, not from `C:\Windows\system32` or another system folder. On Windows, use a normal (not Administrator) terminal.
 
 ```bash
-npm install                    # test tooling
-(cd web && npm install)        # web app
-scripts/dev.sh reset           # download PocketBase, create pb_data, seed fake data + dev superuser
-scripts/dev.sh                 # PocketBase on http://127.0.0.1:8090 (admin at /_/)
+npm install
 ```
-
-In a second terminal, run the web app with hot reload (it proxies `/api` to PocketBase):
 
 ```bash
-cd web && npm run dev          # http://localhost:5173
+cp .dev.vars.example .dev.vars
 ```
 
-To serve the built app from PocketBase instead: `cd web && npm run build && rm -rf ../pb_public && cp -r build ../pb_public`.
-
-**Seeded data** (local only): 10 verified users (`amelia_tan@example.test` … `kai_wong@example.test`, password `devpassword123`; username login works too), 5 sample questions from the SPEC §13 templates (3 open with backdated forecasts, 2 drafts), and 6 past questions that were closed and resolved through the real resolve hook, so the leaderboard and profiles have data. The dev superuser is `admin@example.test` / `adminpassword123`. The seed command refuses to run unless `SIGNALS_DEV=1` is set and the users table is empty.
-
-**Email in development:** without SMTP, PocketBase can't send verification emails. Mark a user verified in the dashboard (Collections → users → `verified`), or configure SMTP under Settings → Mail settings.
-
-## Testing
+On Windows, use `copy` instead of `cp`.
 
 ```bash
-npm test                        # scoring unit tests (vitest)
-cd web && npm run check         # svelte-check / TypeScript
-scripts/dev.sh reset && scripts/dev.sh   # then, in another terminal:
-node tests/smoke.mjs            # 33 API checks: auth, rules, validation, transitions, scoring
+npm run db:migrate:local
 ```
 
-`tests/smoke.mjs` creates and deletes its own user and question. Run it only against a dev server: it logs in with the dev superuser.
+```bash
+npm run db:seed:local:history
+```
 
-## How it works
+The seed adds 10 fake users, an `admin` user and 5 questions (one resolved, still unscored). The `:history` version also adds 5 past resolved questions, so the leaderboard has data. Use `npm run db:seed:local` for the 5 questions only. To start over, delete the `.wrangler` folder and run the migrate and seed steps again.
 
-### Forecasting
-- `forecasts` is append-only (no update/delete rules). Each new forecast supersedes the user's previous one; history is kept for scoring.
-- The create rule requires a logged-in, verified user forecasting as themselves. `forecasts.pb.js` also checks that the question is `open`, that `open_time <= now < close_time`, that the probability is 1–99% in whole points, and allows at most one forecast per user per question per 60 seconds.
-- Visibility: you always see your own forecasts. Everyone else's become visible when the question closes.
+Run the site and the cron Worker in two terminals:
 
-### Community prediction and snapshots
-- Each forecaster's latest forecast. With 5 or more forecasters it's a recency-weighted median (the i-th most recent gets weight `exp(-i/(n/2))`); with 3–4 it's the plain median; with fewer than 3 there's no community prediction.
-- Each new forecast records a snapshot. Snapshots are debounced to one per question per 10 minutes: within that window the latest snapshot is **updated in place**, so the chart shows each new forecast immediately. Cron also writes one per open question every hour. Snapshots are only written when a community prediction exists (3+ forecasters).
+```bash
+npm run build && npm run pages:dev
+```
 
-### Scoring (`pb_hooks/scoring.js`)
-- **Time-averaged Brier score** over `[open_time, close_time)`: each forecast counts for as long as it was the user's standing forecast. Forecasts at or after `close_time` are ignored. `coverage` is the share of the window in which the user had a forecast.
-- `community_brier` uses the snapshot series over the same covered stretch. **Design choice:** before the first snapshot exists, the community value is taken to be the user's own forecast, so that stretch counts as a tie in `relative` (SPEC §5 doesn't say what happens there).
-- `relative = community_brier − brier` (positive means the user beat the crowd).
-- Scores are written only by the resolve hook. `scores` also stores `final_p` (the final standing forecast at close), which drives the calibration chart. That field isn't in SPEC §4.
-- **Leaderboard:** mean `relative` × mean `coverage`, minimum 5 resolved questions. It also shows mean Brier and calibration error. Filters: all time / last 12 months (by score date), region, category.
+```bash
+npm run cron:dev
+```
 
-### Question lifecycle (admin, in the dashboard)
-Allowed transitions only: `draft → open → closed → resolved | annulled`. The hooks enforce this for every save, including dashboard edits.
+- Open <http://localhost:8788>. On the login page, **Dev sign-in** signs you in as any username. Use `admin` for the admin page. Dev sign-in only works when `DEV_LOGIN=1` *and* the host is `localhost`/`127.0.0.1`. Never set it in production.
+- Run the cron Worker once by opening <http://localhost:8789/__scheduled?cron=*/10+*+*+*+*> in your browser. It closes due questions, writes snapshots and scores resolved questions.
+- For live front-end reload, run `npm run dev` (Vite on :5173). It forwards `/api` and `/embed` to `pages:dev` on :8788.
 
-1. **Create** in Collections → questions. Leave `slug` empty to generate it from the title. `type` defaults to `binary` and `status` to `draft`.
-2. **Open:** set `status = open`. `open_time` defaults to now. `close_time` must be in the future, and `resolve_by` must be on or after `close_time`.
-3. **Close:** cron closes questions automatically once `close_time` passes (checked every 5 minutes). Closing by hand early sets `close_time` to now, so the scoring window ends when forecasting actually stopped.
-4. **Resolve:** set `status = resolved` with `resolution` (yes/no), `resolution_note` and `resolution_link` in the same save. The question update and every score are written in one transaction. Resolved and annulled questions are final: status, resolution and times can't change after that.
-5. **Annul:** set `status = annulled` (from `closed`). No scores are written, and annulled questions are excluded from all stats.
+Checks:
 
-`resolution` may only be set when resolving. A question that must be annulled while open is closed first, then annulled.
+```bash
+npm test
+```
 
-### Security
-- Users can't set their own `tier` or `is_analyst` (create/update rules). Emails are never public.
-- `scores` and `snapshots` are read-only through the API; only hooks write them.
-- All markdown (question bodies, criteria, notes, rationales) is rendered with `marked` and sanitized with DOMPurify. Images, iframes, forms and inline styles are stripped, and links open with `rel="noopener noreferrer nofollow"`.
-- The migration turns on PocketBase's built-in rate limiter (auth and create endpoints included).
+```bash
+npm run check
+```
 
-## Deploying
+`npm test` runs the scoring, API and cron tests inside the Workers runtime against a fresh local D1. `npm run check` runs svelte-check plus TypeScript for the server code.
 
-The target is one small Ubuntu VPS (1 vCPU, 1–2 GB) at `signals.sealscripts.com`.
+## Deploy (free plan)
 
-### One-time server setup
+You need a free Cloudflare account. No card is required for any step below. Run these from `signals/`.
 
-1. Create a non-root user and turn on the firewall:
+1. **Log in:**
+
    ```bash
-   sudo adduser --disabled-password --gecos "" signals
-   sudo ufw allow 22 && sudo ufw allow 80 && sudo ufw allow 443 && sudo ufw enable
-   sudo apt-get install -y rsync
+   npx wrangler login
    ```
-   Put your SSH public key in `/home/signals/.ssh/authorized_keys`.
-2. Let the deploy user restart the service. Run `sudo visudo -f /etc/sudoers.d/signals` and add:
-   ```
-   signals ALL=(root) NOPASSWD: /usr/bin/systemctl restart signals
-   ```
-3. DNS: add an A record `signals` → the VPS IP, in the existing sealscripts.com DNS.
-4. Optional but recommended: create `/home/signals/app/.env` (mode 600) containing `PB_ENCRYPTION_KEY=<32 random characters>` (for example `openssl rand -hex 16`). It encrypts the stored SMTP/S3 credentials. Set it **before** the first start and never lose it.
-5. Install the unit: copy `scripts/signals.service` to `/etc/systemd/system/signals.service`, then run `sudo systemctl daemon-reload && sudo systemctl enable signals`.
 
-### Each deploy
+2. **Create the database:**
+
+   ```bash
+   npx wrangler d1 create signals-db
+   ```
+
+   Paste the printed `database_id` into **both** `wrangler.toml` and `cron/wrangler.toml`.
+
+3. **Create the tables:**
+
+   ```bash
+   npx wrangler d1 migrations apply signals-db --remote
+   ```
+
+4. **Set your site URL.** In `wrangler.toml`, set `PUBLIC_ORIGIN` to the address people will use, e.g. `https://signals.sealscripts.com`. If you start on `*.pages.dev`, use that URL and change it later.
+
+5. **Create OAuth apps.** Both are free. You need at least one.
+   - **Google:** Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application). Authorized redirect URI: `https://YOUR-SITE/api/auth/google/callback`. The consent screen needs only the `openid`, `email` and `profile` scopes.
+   - **GitHub:** Settings → Developer settings → OAuth Apps → *New OAuth App*. Callback URL: `https://YOUR-SITE/api/auth/github/callback`.
+
+6. **Deploy the site:**
+
+   ```bash
+   npm run deploy
+   ```
+
+   The first run asks you to create the Pages project; call it `signals`. Then add the OAuth credentials as secrets, one command each:
+
+   ```bash
+   npx wrangler pages secret put GOOGLE_CLIENT_ID --project-name signals
+   ```
+
+   ```bash
+   npx wrangler pages secret put GOOGLE_CLIENT_SECRET --project-name signals
+   ```
+
+   Do the same for `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` if you use GitHub. Then run `npm run deploy` again so the secrets take effect.
+
+7. **Deploy the cron Worker:**
+
+   ```bash
+   npm run deploy:cron
+   ```
+
+   It uses 1 of the 5 free cron triggers.
+
+8. **Make yourself admin.** Sign in on the live site once, then run (with your username):
+
+   ```bash
+   npx wrangler d1 execute signals-db --remote --command "UPDATE users SET is_admin = 1 WHERE username = 'YOUR_USERNAME'"
+   ```
+
+9. **Custom domain (optional).** Pages project → Custom domains → add `signals.sealscripts.com`. If the domain's DNS is elsewhere, add the CNAME record Cloudflare shows you (`signals` → `signals.pages.dev`). Update `PUBLIC_ORIGIN` and the OAuth redirect URIs to match, then redeploy.
+
+10. **Analytics (optional).** Turn on Cloudflare Web Analytics for the Pages project. It is free and cookie-free.
+
+**Do not** run `scripts/seed.ts` against the remote database: it creates fake users, including an admin.
+
+### Backups
+
+D1 Time Travel keeps 7 days of history on the free plan. For your own copies, run:
 
 ```bash
-DEPLOY_HOST=signals@<vps-ip> scripts/deploy.sh        # PB_ARCH=arm64 for ARM servers
+npx wrangler d1 export signals-db --remote --output backup-$(date +%F).sql
 ```
 
-This runs the scoring tests, builds the web app into `pb_public/`, downloads the pinned PocketBase for Linux, rsyncs the binary, `pb_hooks` (without `seed.pb.js`), `pb_migrations` and `pb_public`, then restarts the service. Pending migrations run automatically on start. HTTPS certificates come from Let's Encrypt automatically on first request.
+Store the file privately. **It contains users' emails, so never commit it to git** (`backup-*.sql` is in `.gitignore`).
 
-### After the first deploy (admin dashboard at `https://signals.sealscripts.com/_/`)
+## How it stays inside the free plan
 
-1. Create the superuser. On first start PocketBase prints a one-time install link (`journalctl -u signals`). Alternatively run `sudo -u signals /home/signals/app/pocketbase superuser upsert you@example.com '<strong password>' --dir /home/signals/app/pb_data`.
-2. **Turn on MFA for superusers:** Collections → `_superusers` → Options → enable OTP and MFA.
-3. **Settings → Application:** check that the app URL is `https://signals.sealscripts.com` (verification and reset emails link to `/verify` and `/reset` on it).
-4. **Settings → Mail settings:** SMTP from a free-tier provider (Brevo, Resend, …), and a sender address on sealscripts.com.
-5. **Settings → Backups:** the migration already sets a daily backup at 03:00 UTC, keeping 14. Turn on **S3 storage** with a Cloudflare R2 or Backblaze B2 bucket. After the first night, confirm that a backup has landed in the bucket.
-6. Optional: GoatCounter analytics. Add its script tag to `web/src/app.html`, and update the privacy page.
-7. Fill in `/terms` and `/privacy` (`web/src/routes/terms`, `web/src/routes/privacy`). They're placeholders.
-8. Add "Signals" to the main site nav and link to it from the newsletter.
+Free-plan limits: 100,000 requests a day, 10 ms CPU per request, D1 at 5M rows read and 100k rows written a day, 500 MB per database, 50 queries per request, and 100 bound parameters per query.
 
-### MVP acceptance check
-- [ ] Sign up → verification email arrives → link opens `/verify` → can forecast.
-- [ ] Forecast on an open question → the community % and chart update.
-- [ ] In the dashboard: close a question, then resolve it with a note and link.
-- [ ] Scores appear on the user's profile (`/u/<username>`) and, after 5 resolved questions, on `/leaderboard`.
-- [ ] A daily backup lands in object storage.
+- **Edge cache.** Public GETs go through the Cache API, so repeat page loads don't touch D1 (`X-Cache: HIT` header). Lists and question pages are cached for 60 s; the leaderboard and embeds for 5 min. A forecast or admin change purges that question's URLs in the current data center; other data centers expire within the TTL. The cron Worker can't purge the site's cache, so scores and leaderboard rows appear within about one TTL after the cron run.
+- **Denormalized reads.** `questions.community_p`, `n_forecasters` and a precomputed sparkline (`spark`) mean a question list reads only question rows. `latest_forecasts` holds one row per user and question, so the community median never scans the full forecast history.
+- **Bounded writes.** A forecast is one `db.batch()` (forecast + latest row), then one batch for the question update and snapshot. Snapshots are at most one per 10 minutes per question from forecasts, plus one per hour from the cron Worker for quiet questions.
+- **Batched scoring.** The cron Worker scores at most 200 forecasters per run, with multi-row INSERTs chunked under the 100-parameter limit. It sets `scored = 1` when done and rebuilds leaderboard rows only for the users affected. Filtered leaderboards (by region or category) are computed with one `GROUP BY` and cached for 5 minutes.
+- **Usage meter.** The admin page shows approximate rows read and written today, counted from each query's D1 metadata and flushed at most once a minute. The Cloudflare dashboard has the exact figures.
 
-## Not built yet (Phase 2+)
-Embeddable cards (`/embed/q/[slug]`), comments, analyst notes, numeric/date questions, the weekly digest email (cron slot noted in `cron.pb.js`), Pro/Team tiers and payments. See SPEC §7–8.
+## Rules built into the code
+
+- **No money on outcomes:** no prizes, positions, tokens or redeemable points. Scores are reputation only.
+- **Question scope:** business, trade, markets, economics, technology and consumer trends. No politics, leadership, military or elections. The admin form repeats this.
+- **Resolution:** the admin reads the named official source by hand and records a note and a link. Status changes are only allowed in this order: draft → open → closed → resolved or annulled.
+- **Security:**
+  - The session cookie is `__Host-session; HttpOnly; Secure; SameSite=Lax`. D1 stores only the SHA-256 of the token.
+  - Every POST/PATCH checks the `Origin` header.
+  - Markdown is sanitized with DOMPurify before rendering.
+  - Public routes never return `email`. Individual forecasts are hidden until a question closes.
