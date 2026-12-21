@@ -99,6 +99,8 @@ You need a free Cloudflare account. No card is required for any step below. Run 
    - **Google:** Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application). Authorized redirect URI: `https://YOUR-SITE/api/auth/google/callback`. The consent screen needs only the `openid`, `email` and `profile` scopes.
    - **GitHub:** Settings → Developer settings → OAuth Apps → *New OAuth App*. Callback URL: `https://YOUR-SITE/api/auth/github/callback`.
 
+   **Shortcut for GitHub:** after the first deploy (step 6), run `npm run setup:github`. It opens GitHub's "new OAuth app" form with the right URLs, checks the Client ID and secret you paste (it rejects the numeric App ID), saves both as secrets and redeploys.
+
 6. **Deploy the site:**
 
    ```bash

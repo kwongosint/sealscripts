@@ -12,5 +12,5 @@ crons = ["*/10 * * * *"]
 binding = "DB"
 database_name = "signals-db"
 # Same id as the root wrangler.toml.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f7601d29-d110-4601-aa04-a07cd91f11da"
 migrations_dir = "../migrations"
