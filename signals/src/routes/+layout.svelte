@@ -81,8 +81,7 @@
 				<p class="giant" aria-hidden="true">SIGNALS<span>.</span></p>
 				<a class="home-link" href="https://sealscripts.com">sealscripts.com</a>
 				<p class="disclaimer">
-					Forecasts on business, trade and economics in China and Southeast Asia. Opinions, not investment, legal or tax advice.
-					Scores are reputation only — no money on outcomes, ever.
+					Not investment, legal or tax advice. Scores are reputation only.
 				</p>
 			</div>
 			<ul class="foot-nav">

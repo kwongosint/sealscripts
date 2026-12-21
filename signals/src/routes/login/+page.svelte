@@ -78,7 +78,7 @@
 		</form>
 	{:else}
 		<h1>Sign in</h1>
-		<p class="muted small">Forecasting is free. Sign in to make forecasts and build a public track record.</p>
+		<p class="muted small">Sign in to make forecasts.</p>
 		{#if error}<div class="alert error" role="alert">{error}</div>{/if}
 		{#if providers === null}
 			<p class="muted">Loading…</p>
