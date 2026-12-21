@@ -412,7 +412,7 @@
 		background: var(--surface);
 		border: 1px solid var(--line);
 		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
+		
 		padding: 0 var(--s3);
 	}
 	.usage h2,
@@ -426,7 +426,7 @@
 	}
 	.bar {
 		height: 8px;
-		background: var(--bg-soft);
+		background: var(--raise);
 		border: 1px solid var(--line);
 		border-radius: 4px;
 		overflow: hidden;

@@ -5,6 +5,7 @@
 	import { md } from '#lib/markdown.ts';
 	import { REGIONS, CATEGORIES, STATUS_LABEL, pct, num, signed, fmtDate, fmtDateTime, relativeClose } from '#lib/format.ts';
 	import ForecastChart from '#lib/ForecastChart.svelte';
+	import { ui } from '#lib/ui.svelte.ts';
 
 	type Snapshot = { t: number; community_p: number; n_forecasters: number };
 	type PublicForecast = { probability: number; rationale: string | null; created_at: number; username: string; display_name: string | null };
@@ -82,6 +83,11 @@
 		q ? `<iframe src="${page.url.origin}/embed/q/${q.slug}" width="360" height="190" style="border:0" title="${q.title.replace(/"/g, '&quot;')}"></iframe>` : ''
 	);
 
+	$effect(() => {
+		ui.canForecast = canForecast;
+		return () => (ui.canForecast = false);
+	});
+
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
 		if (!q || !auth.user) return;
@@ -125,7 +131,8 @@
 	<p class="muted">Loading…</p>
 {:else}
 	<article class="question">
-		<p class="crumbs xs">
+		<header class="q-head">
+		<p class="crumbs meta-caps">
 			<a href="/">Questions</a>
 			<span aria-hidden="true">/</span>
 			<a href="/?region={encodeURIComponent(q.region)}&status=all">{REGIONS[q.region] ?? q.region}</a>
@@ -133,6 +140,7 @@
 			<span class="chip status-{q.status}">{STATUS_LABEL[q.status] ?? q.status}</span>
 		</p>
 		<h1 class="title">{q.title}</h1>
+		</header>
 
 		{#if q.status === 'resolved'}
 			<div class="result {q.resolution === 'yes' ? 'yes' : 'no'}" role="status">
@@ -157,15 +165,15 @@
 					<h2 id="community-h" class="visually-hidden">Community forecast</h2>
 					<div class="headline">
 						{#if q.community_p !== null}
-							<div class="big num" aria-describedby="community-label">{pct(q.community_p)}</div>
-							<div id="community-label" class="muted small">
+							<div class="big num" aria-describedby="community-label">{Math.round(q.community_p * 100)}<span>%</span></div>
+							<div id="community-label" class="meta-caps">
 								community forecast{q.status === 'open' ? '' : ' at close'} · <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1
 									? ''
 									: 's'}
 							</div>
 						{:else}
 							<div class="big muted" aria-hidden="true">—</div>
-							<div class="muted small">
+							<div class="meta-caps">
 								Not enough forecasts yet · <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1 ? '' : 's'} (3 needed)
 							</div>
 						{/if}
@@ -174,8 +182,8 @@
 			</section>
 
 			<div class="rest">
-				<section class="criteria" aria-labelledby="criteria-h">
-					<h2 id="criteria-h">Resolution criteria</h2>
+				<section class="criteria panel" aria-labelledby="criteria-h">
+					<h2 id="criteria-h" class="label still">Resolution criteria</h2>
 					<div class="prose">{@html md(q.resolution_criteria)}</div>
 					<dl class="facts small">
 						<div><dt>Source</dt><dd>{q.resolution_source}</dd></div>
@@ -186,14 +194,14 @@
 
 				{#if q.body}
 					<section class="background" aria-labelledby="bg-h">
-						<h2 id="bg-h">Background</h2>
+						<h2 id="bg-h" class="label still">Background</h2>
 						<div class="prose">{@html md(q.body)}</div>
 					</section>
 				{/if}
 
 				{#if publicForecasts.length}
 					<section aria-labelledby="pf-h" class="public-forecasts">
-						<h2 id="pf-h">Final forecasts</h2>
+						<h2 id="pf-h" class="label still">Final forecasts</h2>
 						<p class="small muted">Each forecaster's last forecast before close. Individual forecasts are public once a question closes.</p>
 						<ul>
 							{#each publicForecasts as f (f.username)}
@@ -210,9 +218,9 @@
 				{/if}
 			</div>
 
-			<aside class="side-col" aria-labelledby="yours-h">
+			<aside class="side-col" id="forecast" aria-labelledby="yours-h">
 				<div class="panel forecast-panel">
-					<h2 id="yours-h">Your forecast</h2>
+					<h2 id="yours-h" class="label">Your forecast</h2>
 
 					{#if myScore}
 						<div class="score">
@@ -291,40 +299,46 @@
 {/if}
 
 <style>
+	.q-head {
+		padding: 0 0 var(--s6);
+	}
 	.crumbs {
 		display: flex;
 		align-items: center;
-		gap: var(--s2);
+		gap: var(--s3);
 		flex-wrap: wrap;
-		color: var(--text-muted);
-		margin-bottom: var(--s3);
+		margin-bottom: var(--s5);
 	}
 	.crumbs a {
 		color: var(--text-muted);
+		text-decoration: none;
+	}
+	.crumbs a:hover {
+		color: #fff;
 	}
 	.status-open {
 		border-color: var(--yes);
 		color: var(--yes);
 	}
 	.title {
-		font-size: clamp(1.4rem, 3.5vw, 2rem);
-		max-width: 48rem;
-		margin-bottom: var(--s5);
+		font-size: clamp(2.1rem, 4.6vw, 4rem);
+		line-height: 1;
+		max-width: 24ch;
+		margin: 0;
 	}
 	.result {
-		border: 1px solid var(--line);
-		border-left: 4px solid var(--text-muted);
-		border-radius: var(--radius);
-		padding: var(--s4);
-		margin-bottom: var(--s5);
-		background: var(--bg-soft);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius-lg);
+		padding: var(--s5) var(--s6);
+		margin-bottom: var(--s6);
+		background: var(--surface);
 	}
 	.result.yes {
-		border-left-color: var(--yes);
+		border-color: rgb(111 211 148 / 0.35);
 		background: var(--yes-soft);
 	}
 	.result.no {
-		border-left-color: var(--no);
+		border-color: rgb(255 143 133 / 0.35);
 		background: var(--no-soft);
 	}
 	.result-head {
@@ -360,26 +374,28 @@
 	.side-col {
 		grid-area: side;
 	}
-	.headline {
-		margin-bottom: var(--s3);
-	}
 	.big {
-		font-size: var(--fs-xxl);
-		font-weight: 650;
-		line-height: 1;
+		font-size: clamp(5rem, 12vw, 10rem);
+		font-weight: 700;
+		line-height: 0.85;
+		letter-spacing: -0.065em;
+		color: #fff;
+		margin-bottom: var(--s4);
+	}
+	.big span {
+		font-size: 0.42em;
 		letter-spacing: -0.03em;
+		color: var(--brand);
+		vertical-align: 0.95em;
+	}
+	.headline {
+		margin-bottom: var(--s6);
 	}
 	.community {
 		margin-bottom: var(--s6);
 	}
 	.criteria {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-left: 4px solid var(--ink);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
-		padding: var(--s5);
-		margin-bottom: var(--s6);
+		margin-bottom: var(--s7);
 	}
 	.facts {
 		display: grid;
@@ -390,17 +406,19 @@
 		border-top: 1px solid var(--line);
 	}
 	.facts dt {
+		font-family: var(--font-mono);
 		color: var(--text-muted);
-		font-size: var(--fs-xs);
+		font-size: 0.625rem;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.16em;
+		margin-bottom: var(--s1);
 	}
 	.facts dd {
 		margin: 0;
 		font-weight: 600;
 	}
 	.background {
-		margin-bottom: var(--s6);
+		margin-bottom: var(--s7);
 	}
 	.public-forecasts ul {
 		list-style: none;
@@ -421,35 +439,31 @@
 	}
 	.side-col {
 		position: sticky;
-		top: calc(64px + var(--s4));
+		top: calc(var(--header-h) + var(--s4));
 	}
 	.forecast-panel {
-		border-top: 4px solid var(--brand);
-		box-shadow: var(--shadow);
-	}
-	.forecast-panel h2 {
-		font-size: var(--fs-md);
+		border: 1px solid var(--line-strong);
 	}
 	.public-forecasts ul {
 		background: var(--surface);
-		border: 1px solid var(--line);
 		border-radius: var(--radius-lg);
-		padding: 0 var(--s4) !important;
+		padding: 0 var(--s5) !important;
 	}
 	.public-forecasts li:last-child {
 		border-bottom: 0;
 	}
 	.prob-display {
-		font-size: 2.75rem;
-		font-weight: 650;
-		line-height: 1.1;
-		letter-spacing: -0.03em;
-		margin: var(--s2) 0;
+		font-size: 4.5rem;
+		font-weight: 700;
+		line-height: 0.9;
+		letter-spacing: -0.06em;
+		color: #fff;
+		margin: var(--s3) 0 var(--s2);
 	}
 	.slider {
 		width: 100%;
 		height: 44px;
-		accent-color: var(--accent);
+		accent-color: var(--brand);
 		cursor: pointer;
 		margin: 0;
 	}
@@ -494,8 +508,10 @@
 		margin-bottom: var(--s2);
 	}
 	.score-n {
-		font-size: var(--fs-lg);
-		font-weight: 650;
+		font-size: 1.75rem;
+		font-weight: 600;
+		letter-spacing: -0.04em;
+		color: #fff;
 	}
 	.embed {
 		margin-top: var(--s4);
@@ -503,6 +519,13 @@
 	.embed summary {
 		cursor: pointer;
 		color: var(--text-muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+	.embed summary:hover {
+		color: #fff;
 	}
 	.embed textarea {
 		width: 100%;

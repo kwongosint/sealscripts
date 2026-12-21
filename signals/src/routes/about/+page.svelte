@@ -78,10 +78,21 @@
 		max-width: 44rem;
 	}
 	.lede {
-		font-size: 1.1rem;
+		font-size: var(--fs-lg);
+		line-height: 1.35;
+		color: var(--text-muted);
+		margin-bottom: var(--s7);
 	}
 	h2 {
-		margin-top: var(--s6);
+		margin-top: var(--s8);
+		padding-top: var(--s5);
+		border-top: 1px solid var(--line);
+		font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+		letter-spacing: -0.04em;
+	}
+	.doc :global(p),
+	li {
+		color: #cfcfcf;
 	}
 	li {
 		margin-bottom: var(--s2);

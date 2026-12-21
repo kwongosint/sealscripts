@@ -125,7 +125,7 @@
 		border-bottom: 0;
 	}
 	.board tbody tr:hover {
-		background: var(--bg-soft);
+		background: var(--surface-2);
 	}
 	.rank {
 		width: 3rem;
@@ -142,15 +142,15 @@
 	}
 	.badge.r1 {
 		background: var(--brand);
-		color: #fff;
+		color: #000;
 	}
 	.badge.r2 {
-		background: var(--ink);
-		color: #fff;
+		background: #fff;
+		color: #000;
 	}
 	.badge.r3 {
-		background: #e9e3d6;
-		color: var(--text);
+		border: 1px solid var(--line-strong);
+		color: #fff;
 	}
 	.strong {
 		font-weight: 650;

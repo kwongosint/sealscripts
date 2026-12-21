@@ -137,16 +137,16 @@
 	{/if}
 
 	<section class="stats" aria-label="Track record summary">
-		<div><span class="label">Resolved questions</span><span class="v num">{stats.resolved}</span></div>
-		<div><span class="label">Mean Brier</span><span class="v num">{num(stats.mean_brier)}</span><span class="xs muted">lower is better</span></div>
+		<div><span class="stat-label">Resolved questions</span><span class="v num">{stats.resolved}</span></div>
+		<div><span class="stat-label">Mean Brier</span><span class="v num">{num(stats.mean_brier)}</span><span class="xs muted">lower is better</span></div>
 		<div>
-			<span class="label">Mean vs. community</span>
+			<span class="stat-label">Mean vs. community</span>
 			<span class="v num {(stats.mean_relative ?? 0) > 0 ? 'pos' : (stats.mean_relative ?? 0) < 0 ? 'neg' : ''}"
 				>{signed(stats.mean_relative)}</span
 			>
 			<span class="xs muted">positive = beat the crowd</span>
 		</div>
-		<div><span class="label">Mean coverage</span><span class="v num">{pct(stats.mean_coverage)}</span></div>
+		<div><span class="stat-label">Mean coverage</span><span class="v num">{pct(stats.mean_coverage)}</span></div>
 	</section>
 
 	<div class="grid">
@@ -226,7 +226,7 @@
 	.initials {
 		display: grid;
 		place-items: center;
-		background: var(--bg-soft);
+		background: var(--surface-2);
 		border: 1px solid var(--line);
 		font-size: 1.75rem;
 		font-weight: 650;
@@ -246,7 +246,7 @@
 		background: var(--surface);
 		border: 1px solid var(--line);
 		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
+		
 		padding: var(--s4) !important;
 	}
 	.stats > div {
@@ -254,7 +254,7 @@
 		flex-direction: column;
 		padding: var(--s4) var(--s3) var(--s4) 0;
 	}
-	.label {
+	.stat-label {
 		font-size: var(--fs-xs);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;

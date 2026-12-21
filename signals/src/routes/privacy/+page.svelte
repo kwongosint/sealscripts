@@ -36,6 +36,8 @@
 		border-radius: var(--radius);
 	}
 	h2 {
-		margin-top: var(--s5);
+		margin-top: var(--s7);
+		padding-top: var(--s4);
+		border-top: 1px solid var(--line);
 	}
 </style>

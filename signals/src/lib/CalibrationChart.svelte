@@ -17,7 +17,7 @@
 		const accent = css.getPropertyValue('--brand').trim() || '#ff3131';
 		const muted = css.getPropertyValue('--text-muted').trim() || '#5b5b66';
 		const line = css.getPropertyValue('--line').trim() || '#e4e2dc';
-		const axis = { stroke: muted, grid: { stroke: line, width: 1 }, ticks: { stroke: line, width: 1 }, font: '12px system-ui, sans-serif' };
+		const axis = { stroke: muted, grid: { stroke: line, width: 1 }, ticks: { stroke: line, width: 1 }, font: `11px ${css.getPropertyValue('--font-mono').trim() || 'monospace'}` };
 
 		const used = bins.filter((b) => b.n > 0 && b.mean_p !== null);
 		// x = bin midpoints for the diagonal, plus each used bin's mean forecast

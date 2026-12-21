@@ -20,6 +20,8 @@
 		"deploy:cron": "wrangler deploy -c cron/wrangler.toml"
 	},
 	"dependencies": {
+		"@fontsource-variable/martian-mono": "^5.3.1",
+		"@fontsource-variable/schibsted-grotesk": "^5.3.1",
 		"arctic": "^3.7.0",
 		"dompurify": "^3.5.2",
 		"hono": "^5.0.3",
