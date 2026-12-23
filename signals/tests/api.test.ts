@@ -224,3 +224,61 @@ describe('caching', () => {
 		expect(await res.text()).toContain('Question embed-me?');
 	});
 });
+
+describe('library import', () => {
+	const day = 86400;
+	const item = (title: string, extra: object = {}) => ({
+		title,
+		resolution_criteria: 'YES if the official release says so. NO otherwise.',
+		resolution_source: 'National Bureau of Statistics of China (NBS)',
+		region: 'CN',
+		category: 'macro',
+		open_time: now(),
+		close_time: now() + 30 * day,
+		resolve_by: now() + 45 * day,
+		...extra
+	});
+	const importItems = (items: unknown[], as = admin) =>
+		call('/api/admin/questions/import', { method: 'POST', as, body: JSON.stringify({ items }) });
+
+	it('is admin only', async () => {
+		expect((await importItems([item('Will import be refused for alice?')], alice)).status).toBe(403);
+	});
+
+	it('creates drafts, skips repeats, reports bad rows', async () => {
+		const res = await importItems([
+			item('Will imported PMI for March be 50.0 or higher?'),
+			item('Will imported PMI for March be 50.0 or higher?'),
+			item('Will imported CPI be above [X]%?'),
+			item('Bad'),
+			item('Will this have a bad region?', { region: 'XX' }),
+			item('Will the dates be backwards here?', { close_time: now() - day })
+		]);
+		expect(res.status).toBe(200);
+		const body = (await res.json()) as { created: number; skipped: number; errors: { index: number }[] };
+		expect(body.created).toBe(2);
+		expect(body.skipped).toBe(1);
+		expect(body.errors.map((e) => e.index)).toEqual([3, 4, 5]);
+
+		const again = (await (await importItems([item('Will imported PMI for March be 50.0 or higher?')])).json()) as { created: number; skipped: number };
+		expect(again).toMatchObject({ created: 0, skipped: 1 });
+
+		const row = await E.DB.prepare("SELECT status FROM questions WHERE title = 'Will imported PMI for March be 50.0 or higher?'").first<{ status: string }>();
+		expect(row?.status).toBe('draft');
+	});
+
+	it('gives a unique slug when long titles cut to the same one', async () => {
+		const long = 'Will the very long imported question about something with many words in it resolve ';
+		const body = (await (await importItems([item(long + 'one?'), item(long + 'two?')])).json()) as { created: number };
+		expect(body.created).toBe(2);
+		const { results } = await E.DB.prepare('SELECT slug FROM questions WHERE title LIKE ?').bind('Will the very long imported%').all<{ slug: string }>();
+		expect(new Set(results.map((r) => r.slug)).size).toBe(2);
+	});
+
+	it('will not open a question that still has [X]', async () => {
+		const q = await E.DB.prepare("SELECT id FROM questions WHERE title = 'Will imported CPI be above [X]%?'").first<{ id: string }>();
+		const res = await call(`/api/admin/questions/${q!.id}/status`, { method: 'POST', as: admin, body: JSON.stringify({ action: 'open' }) });
+		expect(res.status).toBe(400);
+		expect(((await res.json()) as { error: string }).error).toContain('[X]');
+	});
+});

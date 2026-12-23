@@ -3,6 +3,7 @@
 	import { api, errorMessage, type Question, type Status } from '#lib/api.ts';
 	import { auth, refreshAuth } from '#lib/auth.svelte.ts';
 	import { REGIONS, CATEGORIES, STATUS_LABEL, pct, fmtDate, toLocalInput, fromLocalInput } from '#lib/format.ts';
+	import { readLibrary } from '#lib/library.ts';
 
 	type Row = Pick<
 		Question,
@@ -179,6 +180,52 @@
 		}
 	}
 
+	// Import from the question library (CSV download of the sheet)
+	let fileInput = $state<HTMLInputElement | null>(null);
+	let importing = $state<{ done: number; of: number } | null>(null);
+	let importProblems = $state<{ row: number; message: string }[]>([]);
+
+	async function importCsv(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file) return;
+		error = '';
+		notice = '';
+		importProblems = [];
+		const lib = readLibrary(await file.text());
+		const problems = [...lib.problems];
+		let created = 0;
+		let skipped = 0;
+		importing = { done: 0, of: lib.drafts.length };
+		try {
+			for (let i = 0; i < lib.drafts.length; i += 50) {
+				const part = lib.drafts.slice(i, i + 50);
+				const r = await api<{ created: number; skipped: number; errors: { index: number; message: string }[] }>('/api/admin/questions/import', {
+					method: 'POST',
+					body: { items: part.map((d) => d.draft) }
+				});
+				created += r.created;
+				skipped += r.skipped;
+				for (const err of r.errors) problems.push({ row: part[err.index].row, message: err.message });
+				importing = { done: Math.min(i + 50, lib.drafts.length), of: lib.drafts.length };
+			}
+		} catch (err) {
+			error = `Import stopped: ${errorMessage(err)} ${created} drafts were added before it stopped; importing the file again skips them.`;
+		}
+		importing = null;
+		importProblems = problems.sort((a, b) => a.row - b.row);
+		if (!error) {
+			notice = `Imported ${created} draft${created === 1 ? '' : 's'}.` +
+				(skipped ? ` ${skipped} already on the site, skipped.` : '') +
+				(lib.left ? ` ${lib.left} marked Cut, Published or Resolved, left out.` : '') +
+				(problems.length ? ` ${problems.length} row${problems.length === 1 ? '' : 's'} with problems, listed below.` : '');
+		}
+		await load();
+	}
+
+	const needsNumber = (title: string) => /\[X\]/i.test(title);
+
 	const share = (n: number, of: number) => Math.min(100, (n / of) * 100);
 </script>
 
@@ -194,7 +241,13 @@
 {:else}
 	<div class="head page-head split">
 		<h1>Admin</h1>
-		<button class="btn" onclick={newQuestion}>New question</button>
+		<div class="head-actions">
+			<button class="btn secondary" onclick={() => fileInput?.click()} disabled={!!importing}>
+				{importing ? `Importing ${importing.done} / ${importing.of}…` : 'Import CSV'}
+			</button>
+			<input bind:this={fileInput} type="file" accept=".csv,text/csv" hidden onchange={importCsv} />
+			<button class="btn" onclick={newQuestion}>New question</button>
+		</div>
 	</div>
 	<details class="panel guide" bind:open={guideOpen}>
 		<summary><strong>How to run a question</strong> <span class="muted small">— the full lifecycle in 5 steps</span></summary>
@@ -202,6 +255,8 @@
 			<li>
 				<strong>Create a draft.</strong> Click <em>New question</em>. Write a yes/no title, exact resolution criteria and the official
 				source you will check (e.g. a statistics office). Drafts are invisible to the public, so you can edit freely.
+				Or click <em>Import CSV</em> to add many drafts at once from the question library sheet (download one tab as CSV first).
+				Drafts marked <em>needs [X]</em> must have the [X] replaced with a number before they can open.
 			</li>
 			<li><strong>Open it.</strong> Click <em>Open</em>. It appears on the home page and people can forecast until the close time.</li>
 			<li>
@@ -226,6 +281,14 @@
 
 	{#if error}<div class="alert error" role="alert">{error}</div>{/if}
 	{#if notice}<div class="alert success" role="status">{notice}</div>{/if}
+	{#if importProblems.length}
+		<details class="panel problems" open>
+			<summary><strong>Rows not imported</strong> <span class="muted small">({importProblems.length}; row numbers match the sheet)</span></summary>
+			<ul class="small">
+				{#each importProblems as p}<li><span class="num">Row {p.row}</span> — {p.message}</li>{/each}
+			</ul>
+		</details>
+	{/if}
 
 	{#if usage}
 		<section class="panel usage" aria-labelledby="usage-h">
@@ -353,7 +416,10 @@
 						<tr>
 							<td>
 								{#if r.status === 'draft'}{r.title}{:else}<a href="/q/{r.slug}">{r.title}</a>{/if}
-								<div class="xs muted">{REGIONS[r.region] ?? r.region} · {CATEGORIES[r.category] ?? r.category}{r.featured ? ' · featured' : ''}</div>
+								<div class="xs muted">
+									{REGIONS[r.region] ?? r.region} · {CATEGORIES[r.category] ?? r.category}{r.featured ? ' · featured' : ''}
+									{#if r.status === 'draft' && needsNumber(r.title)}<span class="needs">· needs [X]</span>{/if}
+								</div>
 							</td>
 							<td class="small">
 								{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}
@@ -390,6 +456,24 @@
 		gap: var(--s4);
 		flex-wrap: wrap;
 	}
+	.head-actions {
+		display: flex;
+		gap: var(--s3);
+		flex-wrap: wrap;
+	}
+	.needs {
+		color: var(--accent);
+	}
+	.problems ul {
+		margin: var(--s3) 0 0;
+		padding-left: 1.25rem;
+		max-height: 18rem;
+		overflow: auto;
+	}
+	.problems summary {
+		cursor: pointer;
+	}
+	.problems,
 	.usage,
 	.editor {
 		margin: var(--s5) 0;
