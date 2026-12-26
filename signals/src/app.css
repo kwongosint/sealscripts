@@ -399,6 +399,11 @@ textarea {
 	background: var(--yes-soft);
 	color: var(--yes);
 }
+.alert.warn {
+	border-color: rgb(255 196 87 / 0.45);
+	background: rgb(255 196 87 / 0.1);
+	color: #ffd27a;
+}
 
 /* Inline tag: plain text, no box (cards add their own pill). */
 .chip {

@@ -25,6 +25,18 @@ export interface Question {
 	n_forecasters: number;
 	scored: number;
 	created_at: number;
+	/** Public record of changes to the resolution terms after forecasts existed (question detail only). */
+	amendments?: Amendment[];
+	/** Admin detail only: whether anyone has forecast, which locks the resolution terms. */
+	has_forecasts?: boolean;
+}
+
+export interface Amendment {
+	field: 'resolution_criteria' | 'resolution_source' | 'close_time' | 'resolve_by';
+	old_value: string;
+	new_value: string;
+	note: string;
+	created_at: number;
 }
 
 export type QuestionCard = Pick<

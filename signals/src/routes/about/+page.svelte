@@ -57,7 +57,22 @@
 	</p>
 	<p>Each resolution comes with a short note and a link to the official source. Scores appear within about 10–20 minutes of a resolution.</p>
 
-	<h2>Question policy</h2>
+	<h2 id="fairness">Fairness rules for the founder</h2>
+	<p>The founder writes and resolves the questions, so a few rules keep that from tilting the results.</p>
+	<ul>
+		<li>
+			The founder's name carries a <strong>Founder</strong> label wherever it appears. Her forecasts are scored like anyone's, and her
+			track record is public on her profile, but she is never ranked on the leaderboard.
+		</li>
+		<li>
+			Once anyone has forecast on a question, its resolution criteria, source, close date and resolve-by date can only change with a
+			written reason. Every change is listed on the question page as "Amended [date]", with what it said before and after.
+		</li>
+		<li>Closing a question early is listed the same way.</li>
+		<li>After a question is resolved or annulled, its criteria, source and dates can't change at all.</li>
+	</ul>
+
+
 	<p>
 		Questions cover business, trade, markets, economics, technology and consumer trends. We don't run questions on politics, political
 		leadership, military matters or elections, in China or anywhere else.

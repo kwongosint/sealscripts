@@ -5,10 +5,30 @@
 	import { md } from '#lib/markdown.ts';
 	import { pct, num, signed, fmtDate, fmtDateTime } from '#lib/format.ts';
 	import ForecastChart from '#lib/ForecastChart.svelte';
+	import FounderLabel from '#lib/FounderLabel.svelte';
 	import { ui } from '#lib/ui.svelte.ts';
 
 	type Snapshot = { t: number; community_p: number; n_forecasters: number };
-	type PublicForecast = { probability: number; rationale: string | null; created_at: number; username: string; display_name: string | null };
+	// Fields changed in one edit share a note and time: show them as one amendment.
+	const FIELD_LABEL: Record<string, string> = {
+		resolution_criteria: 'Resolution criteria',
+		resolution_source: 'Source',
+		close_time: 'Closes',
+		resolve_by: 'Resolves by'
+	};
+	const showValue = (field: string, value: string) =>
+		field === 'close_time' ? fmtDateTime(Number(value)) : field === 'resolve_by' ? fmtDate(Number(value)) : value;
+	const amendments = $derived.by(() => {
+		const groups: { created_at: number; note: string; changes: { field: string; old_value: string; new_value: string }[] }[] = [];
+		for (const a of q?.amendments ?? []) {
+			const last = groups[groups.length - 1];
+			if (last && last.created_at === a.created_at && last.note === a.note) last.changes.push(a);
+			else groups.push({ created_at: a.created_at, note: a.note, changes: [a] });
+		}
+		return groups;
+	});
+
+	type PublicForecast = { probability: number; rationale: string | null; created_at: number; username: string; display_name: string | null; founder: number };
 
 	let q = $state<Question | null>(null);
 	let snapshots = $state<Snapshot[]>([]);
@@ -171,6 +191,24 @@
 						<div><dt>Closes</dt><dd>{fmtDateTime(q.close_time)}</dd></div>
 						<div><dt>Resolves by</dt><dd>{fmtDate(q.resolve_by)}</dd></div>
 					</dl>
+					{#if amendments.length}
+						<ul class="amendments" aria-label="Amendments">
+							{#each amendments as a}
+								<li>
+									<details>
+										<summary>Amended {fmtDate(a.created_at)}: {a.note}</summary>
+										{#each a.changes as ch}
+											<div class="change">
+												<strong>{FIELD_LABEL[ch.field] ?? ch.field}</strong>
+												<p>Was: {showValue(ch.field, ch.old_value)}</p>
+												<p>Now: {showValue(ch.field, ch.new_value)}</p>
+											</div>
+										{/each}
+									</details>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 				</section>
 
 				{#if q.body}
@@ -187,7 +225,7 @@
 							{#each publicForecasts as f (f.username)}
 								<li>
 									<div class="pf-row">
-										<a href="/u/{f.username}">{f.display_name || f.username}</a>
+										<span><a href="/u/{f.username}">{f.display_name || f.username}</a>{#if f.founder}<FounderLabel />{/if}</span>
 										<span class="num pf-p">{pct(f.probability)}</span>
 									</div>
 									{#if f.rationale}<div class="prose">{@html md(f.rationale)}</div>{/if}
@@ -323,6 +361,27 @@
 		letter-spacing: -0.03em;
 		color: var(--brand);
 		vertical-align: 0.95em;
+	}
+	.amendments {
+		list-style: none;
+		padding: 0;
+		margin: var(--s5) 0 0;
+		max-width: 44rem;
+	}
+	.amendments li + li {
+		margin-top: var(--s3);
+	}
+	.amendments summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.change {
+		margin: var(--s3) 0 0 var(--s4);
+	}
+	.change p {
+		margin: var(--s1) 0 0;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 	.no-crowd {
 		font-size: var(--fs-lg);

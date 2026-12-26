@@ -36,6 +36,20 @@
 	let form = $state(blank());
 	let saving = $state(false);
 	let formError = $state('');
+	// Once a question has forecasts, criteria, source and dates need a public amendment note.
+	let hasForecasts = $state(false);
+	let original = $state({ resolution_criteria: '', resolution_source: '', close: '', resolve: '' });
+	let amendmentNote = $state('');
+	const lockedChanges = $derived(
+		editingId && hasForecasts
+			? [
+					form.resolution_criteria.trim() !== original.resolution_criteria && 'resolution criteria',
+					form.resolution_source.trim() !== original.resolution_source && 'source',
+					form.close !== original.close && 'close date',
+					form.resolve !== original.resolve && 'resolve-by date'
+				].filter((x): x is string => !!x)
+			: []
+	);
 
 	// Resolve dialog
 	let resolving = $state<Row | null>(null);
@@ -84,6 +98,8 @@
 		editingId = '';
 		editingStatus = 'draft';
 		formError = '';
+		hasForecasts = false;
+		amendmentNote = '';
 	}
 
 	async function edit(r: Row) {
@@ -103,6 +119,9 @@
 				resolve: toLocalInput(q.resolve_by),
 				featured: !!q.featured
 			};
+			original = { resolution_criteria: q.resolution_criteria, resolution_source: q.resolution_source, close: form.close, resolve: form.resolve };
+			hasForecasts = !!q.has_forecasts;
+			amendmentNote = '';
 			editingId = q.id;
 			editingStatus = q.status;
 		} catch (e) {
@@ -132,6 +151,19 @@
 		if (editingStatus === 'resolved' || editingStatus === 'annulled') {
 			delete body.close_time;
 			delete body.resolve_by;
+		}
+		if (editingId) {
+			// Send a date only if its field changed, so minute rounding never counts as an edit.
+			if (form.close === original.close) delete body.close_time;
+			if (form.resolve === original.resolve) delete body.resolve_by;
+			if (lockedChanges.length) {
+				if (amendmentNote.trim().length < 5) {
+					formError = `Add an amendment note (at least 5 characters) explaining the change to the ${lockedChanges.join(', ')}.`;
+					saving = false;
+					return;
+				}
+				body.amendment_note = amendmentNote.trim();
+			}
 		}
 		try {
 			if (editingId) await api(`/api/admin/questions/${editingId}`, { method: 'PATCH', body });
@@ -315,6 +347,9 @@
 	{#if editingId !== null}
 		<form class="panel editor" onsubmit={save}>
 			<h2>{editingId ? 'Edit question' : 'New question'} {#if editingId}<span class="chip">{STATUS_LABEL[editingStatus]}</span>{/if}</h2>
+			{#if editingId && hasForecasts}
+				<div class="alert warn" role="note">This question has forecasts. Changes to criteria or dates need an amendment note and will be shown publicly.</div>
+			{/if}
 			<div class="field">
 				<label for="f-title">Title</label>
 				<input id="f-title" bind:value={form.title} required minlength="5" maxlength="200" placeholder="Will …?" />
@@ -362,6 +397,12 @@
 					<input id="f-resolve" type="datetime-local" bind:value={form.resolve} disabled={editingStatus === 'resolved' || editingStatus === 'annulled'} required />
 				</div>
 			</div>
+			{#if lockedChanges.length}
+				<div class="field">
+					<label for="f-amend">Amendment note (shown publicly on the question)</label>
+					<textarea id="f-amend" bind:value={amendmentNote} required minlength="5" maxlength="500" rows="2" placeholder="Why the {lockedChanges.join(', ')} changed"></textarea>
+				</div>
+			{/if}
 			{#if formError}<div class="alert error" role="alert">{formError}</div>{/if}
 			<button class="btn" type="submit" disabled={saving}>{saving ? 'Saving…' : editingId ? 'Save changes' : 'Create draft'}</button>
 			<button class="btn secondary" type="button" onclick={() => (editingId = null)}>Cancel</button>

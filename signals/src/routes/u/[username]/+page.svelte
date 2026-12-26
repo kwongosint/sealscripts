@@ -4,9 +4,11 @@
 	import { auth } from '#lib/auth.svelte.ts';
 	import { pct, num, signed } from '#lib/format.ts';
 	import CalibrationChart from '#lib/CalibrationChart.svelte';
+	import FounderLabel from '#lib/FounderLabel.svelte';
+	import FounderNote from '#lib/FounderNote.svelte';
 
 	type Profile = {
-		user: { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null; created_at: number };
+		user: { id: string; username: string; display_name: string | null; bio: string | null; avatar_url: string | null; created_at: number; founder: number };
 		scores: {
 			question_id: string;
 			slug: string;
@@ -112,7 +114,7 @@
 			<div class="avatar initials" aria-hidden="true">{(profile.user.display_name || profile.user.username).slice(0, 1).toUpperCase()}</div>
 		{/if}
 		<div>
-			<h1>{profile.user.display_name || profile.user.username}</h1>
+			<h1>{profile.user.display_name || profile.user.username}{#if profile.user.founder}<FounderLabel />{/if}</h1>
 			{#if profile.user.bio && !editing}<p>{profile.user.bio}</p>{/if}
 			{#if isMe && !editing}<button class="link-btn" onclick={startEdit}>Edit profile</button>{/if}
 		</div>
@@ -145,6 +147,7 @@
 		</div>
 		<div><span class="stat-label">Mean coverage</span><span class="v num">{pct(stats.mean_coverage)}</span></div>
 	</section>
+	{#if profile.user.founder}<FounderNote />{/if}
 
 	<div class="grid">
 		<section aria-labelledby="calib-h">
