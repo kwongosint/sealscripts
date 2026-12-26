@@ -230,7 +230,20 @@ app.get('/api/questions', (c) =>
 );
 
 app.get('/api/questions/:slug', (c) =>
-	cached(c.req.url, TTL.question, async () => c.json(await publicQuestion(c, c.req.param('slug'))), waitUntil(c))
+	cached(
+		c.req.url,
+		TTL.question,
+		async () => {
+			const q = await publicQuestion(c, c.req.param('slug'));
+			const amendments = await all(
+				c.env.DB,
+				'SELECT field, old_value, new_value, note, created_at FROM question_amendments WHERE question_id = ? ORDER BY created_at, id',
+				q.id
+			);
+			return c.json({ ...q, amendments });
+		},
+		waitUntil(c)
+	)
 );
 
 app.get('/api/questions/:slug/snapshots', (c) =>
@@ -260,7 +273,7 @@ app.get('/api/questions/:slug/forecasts', (c) =>
 			if (q.status === 'open') fail(403, 'Individual forecasts are hidden until the question closes.');
 			const rows = await all(
 				c.env.DB,
-				`SELECT f.probability, f.rationale, f.created_at, u.username, u.display_name
+				`SELECT f.probability, f.rationale, f.created_at, u.username, u.display_name, u.is_admin AS founder
 				   FROM forecasts f JOIN users u ON u.id = f.user_id
 				  WHERE f.question_id = ?1 AND f.created_at < ?2
 				    AND f.created_at = (SELECT MAX(f2.created_at) FROM forecasts f2
@@ -284,7 +297,7 @@ app.get('/api/users/:username', (c) =>
 		async () => {
 			const user = await first<{ id: string }>(
 				c.env.DB,
-				'SELECT id, username, display_name, bio, avatar_url, created_at FROM users WHERE username = ?',
+				'SELECT id, username, display_name, bio, avatar_url, created_at, is_admin AS founder FROM users WHERE username = ?',
 				c.req.param('username').toLowerCase()
 			);
 			if (!user) fail(404, 'No such forecaster.');
@@ -327,10 +340,12 @@ app.get('/api/leaderboard', (c) =>
 				rows = await all(
 					c.env.DB,
 					`SELECT l.user_id, u.username, u.display_name, l.n_resolved, l.mean_brier, l.mean_relative, l.mean_coverage, l.rank_score
-					   FROM leaderboard l JOIN users u ON u.id = l.user_id ORDER BY l.rank_score DESC, l.mean_brier ASC LIMIT 100`
+					   FROM leaderboard l JOIN users u ON u.id = l.user_id
+					  WHERE u.is_admin = 0
+					  ORDER BY l.rank_score DESC, l.mean_brier ASC LIMIT 100`
 				);
 			} else {
-				const where = ["q.status = 'resolved'"];
+				const where = ["q.status = 'resolved'", 'u.is_admin = 0'];
 				const params: unknown[] = [];
 				if (region) {
 					where.push('q.region = ?');
@@ -352,7 +367,9 @@ app.get('/api/leaderboard', (c) =>
 					...params
 				);
 			}
-			return c.json({ min_resolved: S.LEADERBOARD_MIN_RESOLVED, items: rows });
+			// Admins resolve questions, so their scores are kept but left out of the ranking. The page links to the founder.
+			const founder = await first(c.env.DB, 'SELECT username, display_name FROM users WHERE is_admin = 1 ORDER BY created_at, id LIMIT 1');
+			return c.json({ min_resolved: S.LEADERBOARD_MIN_RESOLVED, items: rows, founder: founder ?? null });
 		},
 		waitUntil(c)
 	)
@@ -593,7 +610,18 @@ const QuestionFields = {
 	featured: v.optional(v.boolean(), false)
 };
 const CreateQuestionSchema = v.object(QuestionFields);
-const UpdateQuestionSchema = v.partial(v.object(QuestionFields));
+const UpdateQuestionSchema = v.object({
+	...v.partial(v.object(QuestionFields)).entries,
+	amendment_note: v.optional(
+		v.pipe(v.string(), v.trim(), v.minLength(5, 'amendment_note: at least 5 characters.'), v.maxLength(500, 'amendment_note: at most 500 characters.'))
+	)
+});
+
+// Once anyone has forecast, these define what people forecast on. Changing one needs a public
+// amendment note; title, background, region, category and featured stay freely editable.
+const LOCKED_FIELDS = ['resolution_criteria', 'resolution_source', 'close_time', 'resolve_by'] as const;
+const hasForecasts = async (db: D1Database, questionId: string) =>
+	!!(await first(db, 'SELECT 1 AS x FROM forecasts WHERE question_id = ? LIMIT 1', questionId));
 
 function slugify(title: string): string {
 	return title
@@ -623,9 +651,9 @@ app.get('/api/admin/questions', async (c) => {
 
 app.get('/api/admin/questions/:id', async (c) => {
 	requireAdmin(c);
-	const q = await first(c.env.DB, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, c.req.param('id'));
+	const q = await first<QuestionRow>(c.env.DB, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, c.req.param('id'));
 	if (!q) fail(404, 'Question not found.');
-	return c.json(q);
+	return c.json({ ...q, has_forecasts: await hasForecasts(c.env.DB, q!.id) });
 });
 
 app.post('/api/admin/questions', async (c) => {
@@ -735,11 +763,17 @@ app.post('/api/admin/questions/import', async (c) => {
 
 app.patch('/api/admin/questions/:id', async (c) => {
 	requireAdmin(c);
-	const body = await parse(c, UpdateQuestionSchema);
+	const { amendment_note, ...body } = await parse(c, UpdateQuestionSchema);
 	const q = await first<QuestionRow>(c.env.DB, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, c.req.param('id'));
 	if (!q) fail(404, 'Question not found.');
 	const cur = q as QuestionRow;
 	const final = cur.status === 'resolved' || cur.status === 'annulled';
+	const changedLocked = LOCKED_FIELDS.filter((k) => body[k] !== undefined && body[k] !== cur[k]);
+	if (final && changedLocked.length) fail(400, `Resolution criteria, source and dates can't change after a question is ${cur.status}.`);
+	const amend = changedLocked.length > 0 && (await hasForecasts(c.env.DB, cur.id));
+	if (amend && !amendment_note) {
+		fail(400, `This question has forecasts. Changing ${changedLocked.join(', ')} needs an amendment_note (5–500 characters), which is shown publicly.`);
+	}
 	const timeKeys = ['open_time', 'close_time', 'resolve_by'] as const;
 	if (final && timeKeys.some((k) => body[k] !== undefined && body[k] !== cur[k])) fail(400, `Times can't change after a question is ${cur.status}.`);
 	if (cur.status !== 'draft' && body.open_time !== undefined && body.open_time !== cur.open_time) fail(400, "open_time can't change once a question is open.");
@@ -755,8 +789,26 @@ app.patch('/api/admin/questions/:id', async (c) => {
 		params.push(k === 'featured' ? (val ? 1 : 0) : val);
 	}
 	if (sets.length) {
+		const writes = [stmt(c.env.DB, `UPDATE questions SET ${sets.join(', ')} WHERE id = ?`, ...params, cur.id)];
+		if (amend) {
+			const t = now();
+			for (const k of changedLocked) {
+				writes.push(
+					stmt(
+						c.env.DB,
+						'INSERT INTO question_amendments (question_id, field, old_value, new_value, note, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+						cur.id,
+						k,
+						String(cur[k]),
+						String(body[k]),
+						amendment_note,
+						t
+					)
+				);
+			}
+		}
 		try {
-			await run(c.env.DB, `UPDATE questions SET ${sets.join(', ')} WHERE id = ?`, ...params, cur.id);
+			await batch(c.env.DB, writes);
 		} catch (err) {
 			if (String(err).includes('UNIQUE')) fail(409, 'A question with that slug already exists.');
 			throw err;
@@ -800,7 +852,21 @@ app.post('/api/admin/questions/:id/status', async (c) => {
 	} else if (body.action === 'close') {
 		// Closing early ends the scoring window [open, close) now. +1 s so a forecast
 		// accepted in this same second still counts (and is revealed).
-		await run(c.env.DB, "UPDATE questions SET status = 'closed', close_time = MIN(close_time, ?) WHERE id = ? AND status = 'open'", t + 1, cur.id);
+		const writes = [stmt(c.env.DB, "UPDATE questions SET status = 'closed', close_time = MIN(close_time, ?) WHERE id = ? AND status = 'open'", t + 1, cur.id)];
+		if (t + 1 < cur.close_time && (await hasForecasts(c.env.DB, cur.id))) {
+			writes.push(
+				stmt(
+					c.env.DB,
+					`INSERT INTO question_amendments (question_id, field, old_value, new_value, note, created_at) VALUES (?, 'close_time', ?, ?, ?, ?)`,
+					cur.id,
+					String(cur.close_time),
+					String(t + 1),
+					'Closed early, before the scheduled close time.',
+					t
+				)
+			);
+		}
+		await batch(c.env.DB, writes);
 	} else if (body.action === 'resolve') {
 		// Scores are written by the cron Worker in batches (scored = 0 until done).
 		await run(

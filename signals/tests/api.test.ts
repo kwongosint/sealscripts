@@ -5,6 +5,7 @@ import { env } from 'cloudflare:workers';
 import { app } from '../server/app';
 import { sha256Hex } from '../server/auth';
 import type { Env } from '../server/db';
+import { scoreBatch } from '../cron/worker';
 
 const E = env as unknown as Env;
 const ORIGIN = 'https://signals.test';
@@ -280,5 +281,124 @@ describe('library import', () => {
 		const res = await call(`/api/admin/questions/${q!.id}/status`, { method: 'POST', as: admin, body: JSON.stringify({ action: 'open' }) });
 		expect(res.status).toBe(400);
 		expect(((await res.json()) as { error: string }).error).toContain('[X]');
+	});
+});
+
+describe('founder transparency', () => {
+	const patch = (id: string, body: object) => call(`/api/admin/questions/${id}`, { method: 'PATCH', as: admin, body: JSON.stringify(body) });
+
+	it('scores admins but leaves them out of leaderboard ranks', async () => {
+		await addUser('ranka');
+		await addUser('rankb');
+		const t0 = now() - 400 * 86400;
+		// Five resolved YES questions. The admin forecasts best, so would rank first if ranked.
+		for (let k = 0; k < 5; k++) {
+			const qid = `fq${k}`;
+			const stmts = [
+				E.DB.prepare(
+					`INSERT INTO questions (id, slug, title, resolution_criteria, resolution_source, region, category, open_time, close_time, resolve_by, status, resolution, created_at)
+					 VALUES (?, ?, 'Founder test?', 'criteria text', 'source', 'MY', 'macro', ?, ?, ?, 'resolved', 'yes', ?)`
+				).bind(qid, `founder-test-${k}`, t0, t0 + 10 * 86400, t0 + 11 * 86400, t0),
+				E.DB.prepare('INSERT INTO snapshots (question_id, t, community_p, n_forecasters) VALUES (?, ?, 0.6, 3)').bind(qid, t0)
+			];
+			for (const [uid, p] of [['u_admin', 0.95], ['u_ranka', 0.7], ['u_rankb', 0.3]] as const) {
+				stmts.push(
+					E.DB.prepare('INSERT INTO forecasts (id, user_id, question_id, probability, created_at) VALUES (?, ?, ?, ?, ?)').bind(`${qid}${uid}`, uid, qid, p, t0),
+					E.DB.prepare('INSERT INTO latest_forecasts (question_id, user_id, probability, updated_at) VALUES (?, ?, ?, ?)').bind(qid, uid, p, t0)
+				);
+			}
+			await E.DB.batch(stmts);
+		}
+		await scoreBatch(E.DB, now());
+
+		// Scores are still computed and stored for the admin.
+		const scores = await E.DB.prepare("SELECT COUNT(*) AS n FROM scores WHERE user_id = 'u_admin' AND question_id LIKE 'fq%'").first<{ n: number }>();
+		expect(scores!.n).toBe(5);
+		const stored = await E.DB.prepare("SELECT n_resolved FROM leaderboard WHERE user_id = 'u_admin'").first<{ n_resolved: number }>();
+		expect(stored!.n_resolved).toBe(5);
+
+		type Board = { items: { username: string }[]; founder: { username: string } | null };
+		for (const path of ['/api/leaderboard', '/api/leaderboard?region=MY']) {
+			const board = (await (await call(path)).json()) as Board;
+			const names = board.items.map((e) => e.username);
+			expect(names).not.toContain('admin');
+			expect(names.indexOf('ranka')).toBe(0); // rank 1 goes to the best non-admin
+			expect(names).toContain('rankb');
+			expect(board.founder?.username).toBe('admin');
+		}
+
+		const profile = (await (await call('/api/users/admin')).json()) as { user: { founder: number }; scores: unknown[] };
+		expect(profile.user.founder).toBe(1);
+		expect(profile.scores.length).toBeGreaterThanOrEqual(5);
+		const other = (await (await call('/api/users/ranka')).json()) as { user: { founder: number } };
+		expect(other.user.founder).toBe(0);
+	});
+
+	it('marks the founder in post-close forecast lists', async () => {
+		await addQuestion('founder-closed', 'open');
+		expect((await forecast('founder-closed', admin, 0.6)).status).toBe(201);
+		expect((await forecast('founder-closed', alice, 0.4)).status).toBe(201);
+		await E.DB.prepare("UPDATE questions SET status = 'closed', close_time = ? WHERE slug = 'founder-closed'").bind(now() + 5).run();
+		await new Promise((r) => setTimeout(r, 0));
+		const res = await call('/api/questions/founder-closed/forecasts');
+		const items = ((await res.json()) as { items: { username: string; founder: number }[] }).items;
+		expect(items.find((f) => f.username === 'admin')?.founder).toBe(1);
+		expect(items.find((f) => f.username === 'alice')?.founder).toBe(0);
+	});
+
+	it('needs a public amendment note to change resolution terms once forecasts exist', async () => {
+		await addQuestion('amend-me', 'open');
+		const id = 'q_amendme';
+
+		// No forecasts yet: free to edit.
+		expect((await patch(id, { resolution_source: 'National statistics office' })).status).toBe(200);
+		expect((await call('/api/admin/questions/' + id, { as: admin }).then((r) => r.json()) as { has_forecasts: boolean }).has_forecasts).toBe(false);
+
+		expect((await forecast('amend-me', alice, 0.5)).status).toBe(201);
+		expect((await call('/api/admin/questions/' + id, { as: admin }).then((r) => r.json()) as { has_forecasts: boolean }).has_forecasts).toBe(true);
+
+		// Locked fields without a note are refused, and nothing changes.
+		const criteria = 'Resolves YES if the first published figure is above 3.0%.';
+		const refused = await patch(id, { resolution_criteria: criteria });
+		expect(refused.status).toBe(400);
+		expect(((await refused.json()) as { error: string }).error).toContain('amendment_note');
+		const t = now();
+		expect((await patch(id, { close_time: t + 2 * 86400 })).status).toBe(400);
+		expect((await patch(id, { resolution_criteria: criteria, amendment_note: 'x'.repeat(501) })).status).toBe(400);
+		const unchanged = await E.DB.prepare('SELECT resolution_criteria FROM questions WHERE id = ?').bind(id).first<{ resolution_criteria: string }>();
+		expect(unchanged!.resolution_criteria).toBe('Resolves YES if the official figure says so.');
+
+		// Sending the same value again is not a change; title and background stay free.
+		expect((await patch(id, { resolution_criteria: unchanged!.resolution_criteria, title: 'A clearer title?', body: 'More background.' })).status).toBe(200);
+
+		// With a note: accepted and recorded.
+		const ok = await patch(id, { resolution_criteria: criteria, amendment_note: 'Added the exact threshold the source reports.' });
+		expect(ok.status).toBe(200);
+		expect(((await ok.json()) as { resolution_criteria: string }).resolution_criteria).toBe(criteria);
+
+		const q = (await (await call('/api/questions/amend-me')).json()) as {
+			amendments: { field: string; old_value: string; new_value: string; note: string; created_at: number }[];
+		};
+		expect(q.amendments).toHaveLength(1);
+		expect(q.amendments[0]).toMatchObject({
+			field: 'resolution_criteria',
+			old_value: 'Resolves YES if the official figure says so.',
+			new_value: criteria,
+			note: 'Added the exact threshold the source reports.'
+		});
+		expect(typeof q.amendments[0].created_at).toBe('number');
+	});
+
+	it('records an early close and refuses term changes after resolution', async () => {
+		await addQuestion('close-early', 'open');
+		expect((await forecast('close-early', bob, 0.5)).status).toBe(201);
+		const closed = await call('/api/admin/questions/q_closeearly/status', { method: 'POST', as: admin, body: JSON.stringify({ action: 'close' }) });
+		expect(closed.status).toBe(200);
+		const q = (await (await call('/api/questions/close-early')).json()) as { amendments: { field: string; note: string }[] };
+		expect(q.amendments).toEqual([expect.objectContaining({ field: 'close_time', note: 'Closed early, before the scheduled close time.' })]);
+
+		await addQuestion('done-q', 'resolved', -7200, -3600);
+		const res = await patch('q_doneq', { resolution_source: 'Another source', amendment_note: 'Trying to change it after the fact.' });
+		expect(res.status).toBe(400);
 	});
 });

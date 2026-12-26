@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { api, errorMessage, qs } from '#lib/api.ts';
 	import { REGIONS, CATEGORIES, num, signed, pct } from '#lib/format.ts';
+	import FounderNote from '#lib/FounderNote.svelte';
 
 	type Entry = {
 		user_id: string;
@@ -17,6 +18,7 @@
 	let category = $state('');
 	let entries = $state<Entry[]>([]);
 	let minResolved = $state(5);
+	let founder = $state<{ username: string; display_name: string | null } | null>(null);
 	let loading = $state(true);
 	let error = $state('');
 
@@ -24,9 +26,10 @@
 		loading = true;
 		error = '';
 		try {
-			const res = await api<{ items: Entry[]; min_resolved: number }>(`/api/leaderboard${qs({ region, category })}`);
+			const res = await api<{ items: Entry[]; min_resolved: number; founder: typeof founder }>(`/api/leaderboard${qs({ region, category })}`);
 			entries = res.items;
 			minResolved = res.min_resolved;
+			founder = res.founder;
 		} catch (e) {
 			error = errorMessage(e);
 		} finally {
@@ -101,6 +104,9 @@
 		</table>
 	</div>
 {/if}
+
+
+{#if founder && !error}<FounderNote href="/u/{founder.username}" />{/if}
 
 <style>
 	.filters {
