@@ -54,13 +54,14 @@
 		const text = css.getPropertyValue('--text').trim() || '#16161a';
 		const muted = css.getPropertyValue('--text-muted').trim() || '#5b5b66';
 		const line = css.getPropertyValue('--line').trim() || '#e4e2dc';
-		const axis = { stroke: muted, grid: { stroke: line, width: 1 }, ticks: { stroke: line, width: 1 }, font: `11px ${css.getPropertyValue('--font-mono').trim() || 'monospace'}` };
+		const axis = { stroke: muted, grid: { stroke: line, width: 1 }, ticks: { stroke: line, width: 1 }, font: `11px ${css.getPropertyValue('--font-ui').trim() || 'monospace'}` };
 
 		const opts: uPlot.Options = {
 			width,
 			height,
-			// Static legend (labels only); exact values show in the hover readout below.
-			legend: { show: true, live: false },
+			// Static legend (labels only), and only when there is a second line to tell apart.
+			// Exact values show in the hover readout below.
+			legend: { show: mine.length > 0, live: false },
 			cursor: { drag: { x: false, y: false }, points: { size: 7 } },
 			scales: { x: { time: true }, y: { range: [0, 100] } },
 			axes: [
@@ -136,7 +137,7 @@
 
 <figure class="chart" aria-label={summary}>
 	<div bind:this={el} class="plot"></div>
-	<p class="readout xs muted" aria-hidden="true">{readout || 'Hover or tap the chart to see values.'}</p>
+	<p class="readout num" aria-hidden="true">{readout}</p>
 	<figcaption class="visually-hidden">{summary}</figcaption>
 </figure>
 
@@ -161,13 +162,13 @@
 		text-transform: none;
 		letter-spacing: 0;
 		font-weight: 500;
-		color: var(--text-muted);
+		color: var(--text);
 	}
 	.readout {
 		margin: var(--s1) 0 0;
 		min-height: 1.4em;
 	}
 	.plot :global(.u-legend .u-marker) {
-		border-radius: 50%;
+		border-radius: 0;
 	}
 </style>

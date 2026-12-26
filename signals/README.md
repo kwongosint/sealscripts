@@ -148,6 +148,21 @@ npx wrangler d1 export signals-db --remote --output backup-$(date +%F).sql
 ```
 
 Store the file privately. **It contains users' emails, so never commit it to git** (`backup-*.sql` is in `.gitignore`).
+Delete backup copies after 12 months: the Privacy policy promises this.
+
+### Account deletion requests
+
+The Privacy policy promises to delete an account within 30 days of an email from the address the person signs in with. Forecasts are append-only because the community forecast and everyone's scores depend on them, so the account is anonymised, not removed. Find the user, then run the three commands with their id (replace `USER_ID`):
+
+```bash
+npx wrangler d1 execute signals-db --remote --command "SELECT id, username FROM users WHERE email = 'their@email.com'"
+```
+
+```bash
+npx wrangler d1 execute signals-db --remote --command "DELETE FROM sessions WHERE user_id = 'USER_ID'; DELETE FROM oauth_accounts WHERE user_id = 'USER_ID'; UPDATE users SET username = 'deleted_' || lower(hex(randomblob(6))), display_name = NULL, bio = NULL, avatar_url = NULL, email = '', is_admin = 0 WHERE id = 'USER_ID'"
+```
+
+Their forecasts and scores stay, under the random `deleted_…` username. If they sign in again later, they get a new, empty account.
 
 ## How it stays inside the free plan
 

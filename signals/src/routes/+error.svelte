@@ -9,10 +9,9 @@
 	{#if page.status === 404}
 		<p class="code" aria-hidden="true">404</p>
 		<h1>Page not found</h1>
-		<p class="muted">The page you're looking for doesn't exist or has moved.</p>
 	{:else}
 		<h1>Something went wrong</h1>
-		<p class="muted">{page.error?.message || 'Please try again in a moment.'}</p>
+		<p>{page.error?.message || 'Please try again in a moment.'}</p>
 	{/if}
 	<p><a class="btn" href="/">Back to all questions</a></p>
 </div>

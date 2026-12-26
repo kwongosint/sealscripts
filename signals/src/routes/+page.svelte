@@ -2,7 +2,7 @@
 	import { api, errorMessage, qs, type QuestionCard as Card } from '#lib/api.ts';
 	import QuestionCard from '#lib/QuestionCard.svelte';
 	import Icon from '#lib/Icon.svelte';
-	import { REGIONS, CATEGORIES, relativeClose } from '#lib/format.ts';
+	import { REGIONS, CATEGORIES } from '#lib/format.ts';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
@@ -86,7 +86,6 @@
 	});
 
 	const h = $derived(hero[heroIdx] ?? null);
-	const two = (n: number) => String(n).padStart(2, '0');
 	const step = (d: number) => (heroIdx = (heroIdx + d + hero.length) % hero.length);
 	const filtered = $derived(!!(region || category));
 </script>
@@ -104,7 +103,6 @@
 		{#if hero.length > 1}
 			<div class="pager">
 				<button onclick={() => step(-1)} aria-label="Previous question"><Icon name="arrow-left" size={18} /></button>
-				<span class="mono num">{two(heroIdx + 1)} <span class="dim">/ {two(hero.length)}</span></span>
 				<button onclick={() => step(1)} aria-label="Next question"><Icon name="arrow-right" size={18} /></button>
 			</div>
 		{/if}
@@ -117,14 +115,6 @@
 					{#if h.community_p !== null}{Math.round(h.community_p * 100)}<span>%</span>{:else}—{/if}
 				</p>
 				<h2 class="hero-q"><a href="/q/{h.slug}">{h.title}</a></h2>
-				<p class="meta-caps hero-meta">
-					{#if h.community_p !== null}
-						Community forecast · <span class="num">{h.n_forecasters}</span> forecasters
-					{:else}
-						<span class="num">{h.n_forecasters}</span> of 3 forecasters needed for a community number
-					{/if}
-					· {REGIONS[h.region] ?? h.region} · {relativeClose(h.close_time)}
-				</p>
 			{/key}
 		{:else if heroReady}
 			<p class="giant wordmark" aria-hidden="true">/signals</p>
@@ -132,7 +122,6 @@
 	</div>
 
 	<div class="hero-foot">
-		<a class="down" href="#questions"><Icon name="arrow-down" size={16} /> All questions</a>
 		{#if h}<a class="rule-link" href="/q/{h.slug}#forecast">Make your forecast <Icon name="arrow-up-right" size={18} /></a>{/if}
 	</div>
 </section>
@@ -140,9 +129,6 @@
 <section id="questions" class="questions" aria-labelledby="list-h">
 	<div class="list-head">
 		<h2 id="list-h" class="kicker">{STATUSES[status] ?? 'All'} questions</h2>
-		<span class="meta-caps">
-			{#if !loading}<span class="num">{questions.length}{cursor ? '+' : ''}</span> shown{/if}{filtered ? ' · filtered' : ''}
-		</span>
 	</div>
 
 	<div class="toolbar" role="group" aria-label="Filter questions">
@@ -168,11 +154,10 @@
 	{#if error}
 		<div class="alert error" role="alert">{error}</div>
 	{:else if loading && questions.length === 0}
-		<p class="muted">Loading questions…</p>
+		<p>Loading questions…</p>
 	{:else if questions.length === 0}
 		<div class="empty">
 			<p class="empty-big">No {status === 'all' ? '' : STATUSES[status]?.toLowerCase() + ' '}questions</p>
-			{#if filtered}<p class="muted">None match these filters.</p>{/if}
 			{#if filtered}<button class="btn secondary" onclick={() => ((region = ''), (category = ''))}>Clear filters</button>{/if}
 		</div>
 	{:else}
@@ -185,45 +170,6 @@
 			<p class="more"><button class="btn secondary" onclick={more} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'More questions'}</button></p>
 		{/if}
 	{/if}
-</section>
-
-<section class="scoring" aria-labelledby="scoring-h">
-	<div class="list-head">
-		<h2 id="scoring-h" class="kicker">How scoring works</h2>
-	</div>
-
-	<div class="pair">
-		<div class="tile dark">
-			<span class="chip">Brier score</span>
-			<div>
-				<p class="tile-big num">(p − o)²</p>
-				<p class="tile-note">
-					<strong>p</strong> is your forecast, <strong>o</strong> is the outcome (1 for YES, 0 for NO). Lower is better; 0 is a
-					perfect score. It is averaged over the whole time the question was open, so early forecasts count.
-				</p>
-			</div>
-		</div>
-
-		<div class="tile red">
-			<div class="slip" aria-label="Worked example of a score">
-				<div class="slip-head">
-					<span>Worked example</span>
-					<span>Resolved <b>YES</b></span>
-				</div>
-				<dl>
-					<div><dt>You forecast</dt><dd class="num">80%</dd></div>
-					<div><dt>Your Brier</dt><dd class="num">(1 − 0.80)² = 0.04</dd></div>
-					<div><dt>Community forecast</dt><dd class="num">70%</dd></div>
-					<div><dt>Community Brier</dt><dd class="num">(1 − 0.70)² = 0.09</dd></div>
-				</dl>
-				<div class="slip-foot">
-					<span>vs. the crowd</span>
-					<strong class="num">+0.05</strong>
-				</div>
-			</div>
-			<a class="slip-link" href="/about#scoring">Full scoring rules <Icon name="arrow-up-right" size={16} /></a>
-		</div>
-	</div>
 </section>
 
 <style>
@@ -257,6 +203,9 @@
 		gap: var(--s4);
 		flex-wrap: wrap;
 	}
+	.hero-foot {
+		justify-content: flex-end;
+	}
 	.hero-top {
 		justify-content: flex-end;
 		min-height: 40px;
@@ -264,16 +213,14 @@
 	.pager {
 		display: flex;
 		align-items: center;
-		gap: var(--s3);
-		font-size: var(--fs-xs);
-		letter-spacing: 0.1em;
+		gap: var(--s2);
 	}
 	.pager button {
 		display: grid;
 		place-items: center;
 		width: 40px;
 		height: 40px;
-		border-radius: 50%;
+		border-radius: var(--radius);
 		border: 1px solid var(--line-strong);
 		background: none;
 		color: #fff;
@@ -327,20 +274,6 @@
 	.hero-q a:hover {
 		color: var(--brand);
 	}
-	.hero-meta {
-		margin: 0;
-	}
-	.down {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--s2);
-		color: #888;
-		font-size: var(--fs-sm);
-		text-decoration: none;
-	}
-	.down:hover {
-		color: #fff;
-	}
 	@keyframes rise {
 		from {
 			opacity: 0;
@@ -363,12 +296,11 @@
 	}
 	.kicker {
 		margin: 0;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: var(--fs-xl);
 		font-weight: 600;
-		letter-spacing: 0.3em;
-		text-transform: uppercase;
-		color: var(--brand);
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		color: #fff;
 	}
 	.toolbar {
 		display: flex;
@@ -397,6 +329,15 @@
 	.gallery > :global(:nth-child(even)) {
 		margin-top: var(--s8);
 	}
+	@media (max-width: 860px) {
+		.gallery {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: var(--s7);
+		}
+		.gallery > :global(:nth-child(even)) {
+			margin-top: 0;
+		}
+	}
 	.empty {
 		padding: var(--s8) 0;
 		text-align: center;
@@ -414,162 +355,6 @@
 		margin-top: var(--s8);
 	}
 
-	/* Scoring explainer */
-	.scoring {
-		padding-top: var(--s9);
-	}
-	.scoring .list-head {
-		margin-bottom: var(--s6);
-	}
-	.pair {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--s5);
-	}
-	.tile {
-		position: relative;
-		min-height: 34rem;
-		border-radius: var(--radius-xl);
-		padding: var(--s7);
-		overflow: hidden;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		align-items: flex-start;
-		gap: var(--s6);
-	}
-	.tile.dark {
-		background: var(--surface);
-		transition: background 0.5s;
-	}
-	.tile.dark:hover {
-		background: var(--surface-2);
-	}
-	.tile.dark .chip {
-		align-self: flex-end;
-	}
-	.tile-big {
-		margin: 0;
-		font-size: clamp(2.6rem, 5vw, 4.5rem);
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: -0.055em;
-		color: #fff;
-	}
-	.tile-note {
-		margin: var(--s5) 0 0;
-		max-width: 30rem;
-		color: var(--text-muted);
-		font-size: var(--fs-sm);
-	}
-	.tile.red {
-		background:
-			radial-gradient(circle at 85% 10%, rgb(255 255 255 / 0.18), transparent 45%),
-			linear-gradient(150deg, #ff3131 0%, #b3121b 55%, #4a0509 100%);
-		justify-content: center;
-		align-items: center;
-	}
-	.slip {
-		width: 100%;
-		max-width: 26rem;
-		background: #f2f0eb;
-		color: #111;
-		border-radius: var(--radius);
-		box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
-		transform: rotate(-2deg);
-		transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-	}
-	.tile.red:hover .slip {
-		transform: rotate(0deg) scale(1.03);
-	}
-	.slip-head,
-	.slip-foot {
-		display: flex;
-		justify-content: space-between;
-		padding: var(--s4) var(--s5);
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
-		font-size: 0.625rem;
-	}
-	.slip-head {
-		border-bottom: 1px dashed #bbb;
-		color: #555;
-	}
-	.slip-head b {
-		color: #1d7a45;
-	}
-	.slip dl {
-		margin: 0;
-		padding: var(--s3) var(--s5);
-	}
-	.slip dl div {
-		display: flex;
-		justify-content: space-between;
-		gap: var(--s3);
-		padding: var(--s2) 0;
-	}
-	.slip dt {
-		color: #555;
-	}
-	.slip dd {
-		margin: 0;
-		font-weight: 600;
-		text-align: right;
-	}
-	.slip-foot {
-		align-items: center;
-		border-top: 1px dashed #bbb;
-		color: #555;
-	}
-	.slip-foot strong {
-		font-family: var(--font);
-		font-size: 2rem;
-		letter-spacing: -0.04em;
-		color: #111;
-	}
-	.slip-link {
-		position: absolute;
-		bottom: var(--s5);
-		right: var(--s6);
-		display: inline-flex;
-		align-items: center;
-		gap: var(--s1);
-		color: #fff;
-		font-size: var(--fs-sm);
-		font-weight: 600;
-		text-decoration: none;
-		border-bottom: 2px solid rgb(255 255 255 / 0.6);
-		padding-bottom: 2px;
-	}
-	.slip-link:hover {
-		color: #fff;
-		border-color: #fff;
-	}
-
-	@media (max-width: 860px) {
-		.gallery,
-		.pair {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.gallery > :global(:nth-child(even)) {
-			margin-top: 0;
-		}
-		.gallery {
-			row-gap: var(--s7);
-		}
-		.tile {
-			min-height: 0;
-			padding: var(--s6) var(--s5);
-		}
-		.tile.dark .tile-big:first-of-type {
-			margin-top: var(--s6);
-		}
-		.tile.red {
-			padding-bottom: var(--s8);
-		}
-	}
 	@media (max-width: 640px) {
 		.hero {
 			min-height: 0;
@@ -586,10 +371,7 @@
 		.toolbar {
 			margin-bottom: var(--s6);
 		}
-		.scoring {
-			padding-top: var(--s8);
-		}
-			.list-head {
+		.list-head {
 			margin-bottom: var(--s4);
 		}
 		.giant {

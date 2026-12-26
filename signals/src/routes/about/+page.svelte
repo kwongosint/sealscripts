@@ -3,12 +3,12 @@
 <article class="doc">
 	<header class="page-head">
 	<h1>How Sealscripts Signals works</h1>
-	<p class="lede">
+	</header>
+	<p>
 		Signals is a forecasting platform for business, trade and economic questions about China and Southeast Asia. You give a
 		probability that something will happen; when the official figure comes out, the question resolves and everyone's forecasts are
 		scored. Over time you build a public track record.
 	</p>
-	</header>
 
 	<h2>Forecasting</h2>
 	<ul>

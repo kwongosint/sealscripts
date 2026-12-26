@@ -21,7 +21,7 @@
 		"setup:github": "node scripts/setup-github.ts"
 	},
 	"dependencies": {
-		"@fontsource-variable/martian-mono": "^5.3.1",
+		"@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
 		"@fontsource-variable/schibsted-grotesk": "^5.3.1",
 		"arctic": "^3.7.0",
 		"dompurify": "^3.5.2",

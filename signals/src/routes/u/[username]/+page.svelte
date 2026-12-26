@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { api, errorMessage, type Me } from '#lib/api.ts';
 	import { auth } from '#lib/auth.svelte.ts';
-	import { pct, num, signed, fmtDate } from '#lib/format.ts';
+	import { pct, num, signed } from '#lib/format.ts';
 	import CalibrationChart from '#lib/CalibrationChart.svelte';
 
 	type Profile = {
@@ -103,7 +103,7 @@
 {:else if error}
 	<div class="alert error" role="alert">{error}</div>
 {:else if !profile}
-	<p class="muted">Loading…</p>
+	<p>Loading…</p>
 {:else}
 	<header class="head page-head">
 		{#if avatar}
@@ -113,9 +113,8 @@
 		{/if}
 		<div>
 			<h1>{profile.user.display_name || profile.user.username}</h1>
-			<p class="muted small">@{profile.user.username} · forecasting since {fmtDate(profile.user.created_at)}</p>
 			{#if profile.user.bio && !editing}<p>{profile.user.bio}</p>{/if}
-			{#if isMe && !editing}<button class="link-btn small" onclick={startEdit}>Edit profile</button>{/if}
+			{#if isMe && !editing}<button class="link-btn" onclick={startEdit}>Edit profile</button>{/if}
 		</div>
 	</header>
 
@@ -128,7 +127,6 @@
 			<div class="field">
 				<label for="bio">Short bio</label>
 				<textarea id="bio" maxlength="280" bind:value={bio}></textarea>
-				<div class="hint">{bio.length}/280</div>
 			</div>
 			{#if saveError}<div class="alert error" role="alert">{saveError}</div>{/if}
 			<button class="btn" type="submit" disabled={saving}>Save</button>
@@ -138,35 +136,30 @@
 
 	<section class="stats" aria-label="Track record summary">
 		<div><span class="stat-label">Resolved questions</span><span class="v num">{stats.resolved}</span></div>
-		<div><span class="stat-label">Mean Brier</span><span class="v num">{num(stats.mean_brier)}</span><span class="xs muted">lower is better</span></div>
+		<div><span class="stat-label">Mean Brier</span><span class="v num">{num(stats.mean_brier)}</span></div>
 		<div>
 			<span class="stat-label">Mean vs. community</span>
 			<span class="v num {(stats.mean_relative ?? 0) > 0 ? 'pos' : (stats.mean_relative ?? 0) < 0 ? 'neg' : ''}"
 				>{signed(stats.mean_relative)}</span
 			>
-			<span class="xs muted">positive = beat the crowd</span>
 		</div>
 		<div><span class="stat-label">Mean coverage</span><span class="v num">{pct(stats.mean_coverage)}</span></div>
 	</section>
 
 	<div class="grid">
-		<section class="panel" aria-labelledby="calib-h">
-			<h2 id="calib-h" class="label still">Calibration</h2>
+		<section aria-labelledby="calib-h">
+			<h2 id="calib-h" class="label">Calibration</h2>
 			{#if stats.resolved}
-				<p class="small muted">
-					Of the questions forecast at a given probability, how many happened. A well-calibrated forecaster sits on the dotted line.
-					{#if stats.calibration_error !== null}Calibration error: <span class="num">{num(stats.calibration_error, 2)}</span>.{/if}
-				</p>
 				<CalibrationChart bins={stats.calibration} />
 			{:else}
-				<p class="small muted">Appears once questions this forecaster worked on are resolved.</p>
+				<p>No resolved questions yet.</p>
 			{/if}
 		</section>
 
 		<section aria-labelledby="hist-h">
-			<h2 id="hist-h" class="label still">Resolved questions</h2>
+			<h2 id="hist-h" class="label">Resolved questions</h2>
 			{#if profile.scores.length}
-				<div class="table-wrap panel tight">
+				<div class="table-wrap ruled">
 					<table>
 						<thead>
 							<tr><th>Question</th><th>Result</th><th class="num">Final</th><th class="num hide-sm">Brier</th><th class="num">vs. crowd</th></tr>
@@ -185,12 +178,12 @@
 					</table>
 				</div>
 			{:else}
-				<p class="small muted">No resolved questions yet.</p>
+				<p>No resolved questions yet.</p>
 			{/if}
 
 			{#if profile.awaiting.length}
-				<h2 class="awaiting-h label still">Closed, awaiting resolution</h2>
-				<div class="table-wrap panel tight">
+				<h2 class="awaiting-h label">Closed, awaiting resolution</h2>
+				<div class="table-wrap ruled">
 					<table>
 						<thead><tr><th>Question</th><th class="num">Final forecast</th></tr></thead>
 						<tbody>
@@ -201,7 +194,6 @@
 					</table>
 				</div>
 			{/if}
-			<p class="xs muted">Forecasts on open questions stay private until the question closes.</p>
 		</section>
 	</div>
 {/if}
@@ -224,7 +216,7 @@
 	.avatar {
 		width: 72px;
 		height: 72px;
-		border-radius: 50%;
+		border-radius: var(--radius);
 		flex: none;
 		object-fit: cover;
 	}
@@ -244,23 +236,27 @@
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-		gap: var(--s3);
+		gap: var(--s5);
 		margin-bottom: var(--s7);
 	}
 	.stats > div {
 		display: flex;
 		flex-direction: column;
 		gap: var(--s2);
-		background: var(--surface);
-		border-radius: var(--radius-lg);
-		padding: var(--s5);
+		padding-top: var(--s4);
+		border-top: 1px solid var(--line);
+	}
+	.ruled {
+		border-top: 1px solid var(--line);
+		margin-bottom: var(--s4);
+	}
+	.ruled tbody tr:last-child td {
+		border-bottom: 1px solid var(--line);
 	}
 	.stat-label {
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
-		text-transform: uppercase;
-		letter-spacing: 0.16em;
-		color: var(--text-muted);
+		font-size: var(--fs-sm);
+		font-weight: 700;
+		color: #fff;
 	}
 	.v {
 		font-size: 2.75rem;
@@ -272,20 +268,14 @@
 	.grid {
 		display: grid;
 		grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-		gap: var(--s6);
-	}
-	.tight {
-		padding: var(--s1) var(--s3);
-	}
-	.tight tbody tr:last-child td {
-		border-bottom: 0;
+		gap: var(--s8);
 	}
 	.awaiting-h {
 		margin-top: var(--s6);
 	}
 	@media (max-width: 640px) {
 		.stats > div {
-			padding: var(--s4);
+			padding-top: var(--s3);
 		}
 		.v {
 			font-size: 2.25rem;

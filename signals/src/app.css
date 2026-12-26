@@ -1,8 +1,9 @@
 /* Sealscripts Signals — "Midnight Editorial". Plain CSS, no framework.
-   Fonts are self-hosted (SIL Open Font License): Schibsted Grotesk for text, Martian Mono for data labels. */
+   Fonts are self-hosted (SIL Open Font License): Schibsted Grotesk for headings and body text,
+   Atkinson Hyperlegible Next (designed for legibility) for small text, figures and charts. */
 @import '@fontsource-variable/schibsted-grotesk/index.css';
 @import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
-@import '@fontsource-variable/martian-mono/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
 
 :root {
 	color-scheme: dark;
@@ -12,8 +13,8 @@
 	--surface: #111111; /* cards and panels */
 	--surface-2: #161616; /* card hover */
 	--raise: #1a1a1a; /* chips, secondary buttons */
-	--line: #222222;
-	--line-strong: #333333;
+	--line: #2c2c30; /* section rules */
+	--line-strong: #3a3a40; /* control borders */
 	--text: #ebebeb;
 	--text-muted: #8f8f8f; /* 6.4:1 on --bg, 5.9:1 on --surface */
 	--text-dim: #666666; /* large type only (3.6:1) */
@@ -30,7 +31,8 @@
 
 	/* Type */
 	--font: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
-	--font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+	--font-ui: 'Atkinson Hyperlegible Next Variable', 'Helvetica Neue', Arial, sans-serif;
+	--font-code: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 	--fs-xs: 0.8125rem;
 	--fs-sm: 0.9375rem;
 	--fs-md: 1.0625rem;
@@ -49,9 +51,10 @@
 	--s8: 5.5rem;
 	--s9: 8rem;
 
-	--radius: 0.75rem;
-	--radius-lg: 1.5rem;
-	--radius-xl: 2.5rem;
+	/* Corners stay nearly square: 4px is the most anything gets (bar the slider thumb). */
+	--radius: 4px;
+	--radius-lg: 4px;
+	--radius-xl: 4px;
 	--header-h: 76px;
 	--maxw: 80rem;
 	--gutter: clamp(1.25rem, 4vw, 3rem);
@@ -147,7 +150,7 @@ a:hover {
 	font-variant-numeric: tabular-nums;
 }
 .mono {
-	font-family: var(--font-mono);
+	font-family: var(--font-ui);
 }
 .visually-hidden {
 	position: absolute !important;
@@ -167,46 +170,22 @@ a:hover {
 	}
 }
 
-/* Section label: red pulse + tiny tracked mono caps. */
+/* Section heading. */
 .label {
-	display: flex;
-	align-items: center;
-	gap: var(--s3);
-	margin: 0 0 var(--s5);
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	font-weight: 500;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
-	color: var(--text-muted);
+	display: block;
+	margin: 0 0 var(--s4);
+	font-family: var(--font);
+	font-size: var(--fs-lg);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	color: #fff;
 }
-.label::before {
-	content: '';
-	flex: none;
-	width: 0.5rem;
-	height: 0.5rem;
-	border-radius: 50%;
-	background: var(--brand);
-	animation: pulse 2.4s ease-in-out infinite;
-}
-.label.still::before {
-	animation: none;
-}
-@keyframes pulse {
-	0%,
-	100% {
-		opacity: 1;
-	}
-	50% {
-		opacity: 0.35;
-	}
-}
-/* Tiny mono caps used for metadata lines. */
+/* Metadata line: readable size, sentence case. */
 .meta-caps {
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--font-ui);
+	font-size: var(--fs-sm);
+	letter-spacing: 0;
 	color: var(--text-muted);
 }
 /* Editorial page head: big headline over a hairline. */
@@ -421,33 +400,23 @@ textarea {
 	color: var(--yes);
 }
 
+/* Inline tag: plain text, no box (cards add their own pill). */
 .chip {
 	display: inline-block;
-	padding: 0.3rem 0.75rem;
-	border: 1px solid var(--line-strong);
-	border-radius: 999px;
-	background: var(--raise);
-	font-family: var(--font-mono);
-	font-size: 0.625rem;
-	font-weight: 500;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--font-ui);
+	font-size: var(--fs-xs);
+	font-weight: 600;
 	color: var(--text-muted);
 	white-space: nowrap;
 }
 
 .panel {
-	border-radius: var(--radius-lg);
-	padding: var(--s6);
-	background: var(--surface);
+	/* No boxes: a section sits on the page under a 1px rule. */
+	padding: var(--s5) 0 0;
+	border-top: 1px solid var(--line);
 }
 .panel.tight {
-	padding: var(--s3) var(--s5);
-}
-@media (max-width: 640px) {
-	.panel {
-		padding: var(--s5);
-	}
+	padding-top: 0;
 }
 
 /* Segmented control (status tabs). */
@@ -468,7 +437,7 @@ textarea {
 	color: var(--text-muted);
 	padding: 0.45rem 1.1rem;
 	min-height: 38px;
-	border-radius: 0.5rem;
+	border-radius: 2px;
 	cursor: pointer;
 	transition: color 0.2s, background 0.2s;
 }
@@ -497,12 +466,10 @@ tbody tr:last-child td {
 	border-bottom: 0;
 }
 th {
-	font-family: var(--font-mono);
-	font-weight: 500;
-	color: var(--text-muted);
-	font-size: 0.625rem;
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
+	font-family: var(--font-ui);
+	font-weight: 700;
+	color: var(--text);
+	font-size: var(--fs-sm);
 	vertical-align: bottom;
 }
 td.num,
@@ -533,7 +500,7 @@ th.num {
 	margin: 0 0 var(--s4);
 }
 .prose code {
-	font-family: var(--font-mono);
+	font-family: var(--font-code);
 	font-size: 0.85em;
 	background: var(--raise);
 	padding: 0.1rem 0.35rem;
