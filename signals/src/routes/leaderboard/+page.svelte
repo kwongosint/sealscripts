@@ -73,9 +73,9 @@
 {:else if loading && !entries.length}
 	<p class="muted">Loading…</p>
 {:else if !entries.length}
-	<p class="panel empty muted">Nobody has {minResolved} resolved questions in this view yet. Rankings appear once forecasters have enough scored questions.</p>
+	<p class="empty muted">Nobody has {minResolved} resolved questions in this view yet. Rankings appear once forecasters have enough scored questions.</p>
 {:else}
-	<div class="table-wrap panel board" aria-busy={loading}>
+	<div class="table-wrap board" aria-busy={loading}>
 		<table>
 			<caption class="visually-hidden">Forecaster rankings</caption>
 			<thead>
@@ -92,7 +92,7 @@
 			<tbody>
 				{#each entries as e, i (e.user_id)}
 					<tr>
-						<td class="num rank"><span class="badge r{i + 1}">{i + 1}</span></td>
+						<td class="num rank{i === 0 ? ' top' : ''}">{i + 1}</td>
 						<td><a href="/u/{e.username}">{e.display_name || e.username}</a> <span class="xs muted hide-sm">@{e.username}</span></td>
 						<td class="num strong">{num(e.rank_score, 4)}</td>
 						<td class="num hide-sm {e.mean_relative > 0 ? 'pos' : e.mean_relative < 0 ? 'neg' : ''}">{signed(e.mean_relative)}</td>
@@ -130,38 +130,25 @@
 		}
 	}
 	.board {
-		padding: var(--s2) var(--s4);
+		border-top: 1px solid var(--line);
 	}
 	.board tbody tr:last-child td {
-		border-bottom: 0;
+		border-bottom: 1px solid var(--line);
 	}
 	.board tbody tr:hover {
-		background: var(--surface-2);
+		background: var(--surface);
 	}
 	.rank {
 		width: 3rem;
-	}
-	.badge {
-		display: inline-grid;
-		place-items: center;
-		min-width: 1.8rem;
-		height: 1.8rem;
-		border-radius: 50%;
-		font-size: var(--fs-xs);
 		font-weight: 700;
 		color: var(--text-muted);
 	}
-	.badge.r1 {
-		background: var(--brand);
-		color: #000;
+	.rank.top {
+		color: var(--brand);
 	}
-	.badge.r2 {
-		background: #fff;
-		color: #000;
-	}
-	.badge.r3 {
-		border: 1px solid var(--line-strong);
-		color: #fff;
+	.empty {
+		padding-top: var(--s5);
+		border-top: 1px solid var(--line);
 	}
 	.strong {
 		font-weight: 650;

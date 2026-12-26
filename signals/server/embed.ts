@@ -45,7 +45,7 @@ export function embedHtml(q: EmbedQuestion, spark: [number, number][], siteOrigi
 <title>${esc(q.title)} · Sealscripts Signals</title>
 <style>
 body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1a1a1a;background:#fff}
-a.card{display:block;padding:14px 16px;border:1px solid #e3e3e3;border-radius:8px;color:inherit;text-decoration:none}
+a.card{display:block;padding:14px 16px;border:1px solid #e3e3e3;border-radius:4px;color:inherit;text-decoration:none}
 a.card:hover{border-color:#c8102e}
 .t{font-weight:600;font-size:15px;margin:0 0 8px}
 .p{font-size:28px;font-weight:700;color:#c8102e;margin:0}

@@ -59,8 +59,9 @@
 		const opts: uPlot.Options = {
 			width,
 			height,
-			// Static legend (labels only); exact values show in the hover readout below.
-			legend: { show: true, live: false },
+			// Static legend (labels only), and only when there is a second line to tell apart.
+			// Exact values show in the hover readout below.
+			legend: { show: mine.length > 0, live: false },
 			cursor: { drag: { x: false, y: false }, points: { size: 7 } },
 			scales: { x: { time: true }, y: { range: [0, 100] } },
 			axes: [
@@ -136,7 +137,7 @@
 
 <figure class="chart" aria-label={summary}>
 	<div bind:this={el} class="plot"></div>
-	<p class="readout xs muted" aria-hidden="true">{readout || 'Hover or tap the chart to see values.'}</p>
+	<p class="readout xs muted" aria-hidden="true">{readout}</p>
 	<figcaption class="visually-hidden">{summary}</figcaption>
 </figure>
 
@@ -168,6 +169,6 @@
 		min-height: 1.4em;
 	}
 	.plot :global(.u-legend .u-marker) {
-		border-radius: 50%;
+		border-radius: 0;
 	}
 </style>

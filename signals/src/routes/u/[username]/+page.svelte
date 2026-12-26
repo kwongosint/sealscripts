@@ -150,8 +150,8 @@
 	</section>
 
 	<div class="grid">
-		<section class="panel" aria-labelledby="calib-h">
-			<h2 id="calib-h" class="label still">Calibration</h2>
+		<section aria-labelledby="calib-h">
+			<h2 id="calib-h" class="label">Calibration</h2>
 			{#if stats.resolved}
 				<p class="small muted">
 					Of the questions forecast at a given probability, how many happened. A well-calibrated forecaster sits on the dotted line.
@@ -164,9 +164,9 @@
 		</section>
 
 		<section aria-labelledby="hist-h">
-			<h2 id="hist-h" class="label still">Resolved questions</h2>
+			<h2 id="hist-h" class="label">Resolved questions</h2>
 			{#if profile.scores.length}
-				<div class="table-wrap panel tight">
+				<div class="table-wrap ruled">
 					<table>
 						<thead>
 							<tr><th>Question</th><th>Result</th><th class="num">Final</th><th class="num hide-sm">Brier</th><th class="num">vs. crowd</th></tr>
@@ -189,8 +189,8 @@
 			{/if}
 
 			{#if profile.awaiting.length}
-				<h2 class="awaiting-h label still">Closed, awaiting resolution</h2>
-				<div class="table-wrap panel tight">
+				<h2 class="awaiting-h label">Closed, awaiting resolution</h2>
+				<div class="table-wrap ruled">
 					<table>
 						<thead><tr><th>Question</th><th class="num">Final forecast</th></tr></thead>
 						<tbody>
@@ -224,7 +224,7 @@
 	.avatar {
 		width: 72px;
 		height: 72px;
-		border-radius: 50%;
+		border-radius: var(--radius);
 		flex: none;
 		object-fit: cover;
 	}
@@ -244,16 +244,22 @@
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-		gap: var(--s3);
+		gap: var(--s5);
 		margin-bottom: var(--s7);
 	}
 	.stats > div {
 		display: flex;
 		flex-direction: column;
 		gap: var(--s2);
-		background: var(--surface);
-		border-radius: var(--radius-lg);
-		padding: var(--s5);
+		padding-top: var(--s4);
+		border-top: 1px solid var(--line);
+	}
+	.ruled {
+		border-top: 1px solid var(--line);
+		margin-bottom: var(--s4);
+	}
+	.ruled tbody tr:last-child td {
+		border-bottom: 1px solid var(--line);
 	}
 	.stat-label {
 		font-family: var(--font-mono);
@@ -272,20 +278,14 @@
 	.grid {
 		display: grid;
 		grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-		gap: var(--s6);
-	}
-	.tight {
-		padding: var(--s1) var(--s3);
-	}
-	.tight tbody tr:last-child td {
-		border-bottom: 0;
+		gap: var(--s8);
 	}
 	.awaiting-h {
 		margin-top: var(--s6);
 	}
 	@media (max-width: 640px) {
 		.stats > div {
-			padding: var(--s4);
+			padding-top: var(--s3);
 		}
 		.v {
 			font-size: 2.25rem;

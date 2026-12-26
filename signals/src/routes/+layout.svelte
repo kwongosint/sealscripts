@@ -68,7 +68,7 @@
 		{/each}
 	</div>
 	{#if onQuestion}
-		<a class="dock-cta" href="#forecast">Forecast</a>
+		<a class="dock-cta to-form" href="#forecast">Forecast</a>
 	{:else if auth.loaded && !auth.user}
 		<a class="dock-cta" href="/login?next={nextParam}">Sign in</a>
 	{/if}
@@ -221,7 +221,7 @@
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
 		border: 1px solid rgb(255 255 255 / 0.1);
-		border-radius: 1rem;
+		border-radius: var(--radius);
 		box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.7);
 	}
 	.dock-icons {
@@ -253,9 +253,8 @@
 		content: '';
 		position: absolute;
 		bottom: 5px;
-		width: 4px;
-		height: 4px;
-		border-radius: 50%;
+		width: 14px;
+		height: 2px;
 		background: var(--brand);
 	}
 	.dock-label {
@@ -266,13 +265,15 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
+	/* Secondary look: the page's own button is the one primary action. */
 	.dock-cta {
 		display: inline-flex;
 		align-items: center;
 		min-height: 46px;
-		padding: 0 1.5rem;
-		background: var(--accent);
-		color: #000;
+		padding: 0 1.25rem;
+		background: var(--raise);
+		color: #fff;
+		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
 		font-size: var(--fs-xs);
 		font-weight: 700;
@@ -283,8 +284,19 @@
 		transition: background 0.2s;
 	}
 	.dock-cta:hover {
-		background: var(--accent-hover);
+		background: #fff;
+		border-color: #fff;
 		color: #000;
+	}
+	/* On wide screens the forecast form sits beside the chart, so the shortcut is noise. */
+	@media (min-width: 901px) {
+		.dock-cta.to-form {
+			display: none;
+		}
+		.dock-icons:has(+ .to-form) {
+			padding-right: 0;
+			border-right: 0;
+		}
 	}
 
 	/* Footer */
