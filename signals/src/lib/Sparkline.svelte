@@ -1,26 +1,31 @@
 <script lang="ts">
-	// Inline SVG step chart for question cards. Points are [ms, p].
-	// `fluid` stretches it to fill its box (strokes keep their width).
+	// Tiny bar chart of the community forecast over time for question cards. Points are [ms, p].
+	// The history is sampled at `bars` evenly spaced moments; each bar's height is the forecast then.
+	// The latest bar is solid, earlier ones are faded. `fluid` stretches it to fill its box.
 	let {
 		points = [],
 		width = 120,
 		height = 32,
+		bars = 24,
 		fluid = false
-	}: { points?: [number, number][]; width?: number; height?: number; fluid?: boolean } = $props();
+	}: { points?: [number, number][]; width?: number; height?: number; bars?: number; fluid?: boolean } = $props();
 
-	const path = $derived.by(() => {
-		if (points.length === 0) return '';
-		const pts = points.length === 1 ? [points[0], [points[0][0] + 1, points[0][1]] as [number, number]] : points;
-		const t0 = pts[0][0];
-		const t1 = pts[pts.length - 1][0];
-		const span = Math.max(1, t1 - t0);
-		const x = (t: number) => ((t - t0) / span) * (width - 2) + 1;
-		const y = (p: number) => (1 - p) * (height - 4) + 2;
-		let d = `M${x(pts[0][0]).toFixed(1)},${y(pts[0][1]).toFixed(1)}`;
-		for (let i = 1; i < pts.length; i++) {
-			d += ` H${x(pts[i][0]).toFixed(1)} V${y(pts[i][1]).toFixed(1)}`;
+	const rects = $derived.by(() => {
+		if (points.length === 0) return [];
+		const t0 = points[0][0];
+		const t1 = points[points.length - 1][0];
+		const n = t1 > t0 ? bars : 1;
+		const slot = width / n;
+		const w = slot * 0.62;
+		const out: { x: number; y: number; w: number; h: number; last: boolean }[] = [];
+		let j = 0;
+		for (let i = 0; i < n; i++) {
+			const t = n === 1 ? t1 : t0 + ((t1 - t0) * i) / (n - 1);
+			while (j + 1 < points.length && points[j + 1][0] <= t) j++;
+			const h = Math.max(1, points[j][1] * height);
+			out.push({ x: i * slot + (slot - w) / 2, y: height - h, w, h, last: i === n - 1 });
 		}
-		return d;
+		return out;
 	});
 </script>
 
@@ -33,10 +38,9 @@
 	aria-hidden="true"
 	focusable="false"
 >
-	<line x1="0" x2={width} y1={height / 2} y2={height / 2} stroke="var(--line-strong)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" />
-	{#if path}
-		<path d={path} fill="none" stroke="var(--brand)" stroke-width={fluid ? 2 : 1.5} stroke-linejoin="round" vector-effect="non-scaling-stroke" />
-	{/if}
+	{#each rects as r}
+		<rect x={r.x.toFixed(1)} y={r.y.toFixed(1)} width={r.w.toFixed(1)} height={r.h.toFixed(1)} rx="1" class={{ bar: true, last: r.last }} />
+	{/each}
 </svg>
 
 <style>
@@ -44,5 +48,12 @@
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+	.bar {
+		fill: var(--brand);
+		opacity: 0.35;
+	}
+	.bar.last {
+		opacity: 1;
 	}
 </style>
