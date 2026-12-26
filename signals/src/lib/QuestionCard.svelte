@@ -18,7 +18,7 @@
 		</div>
 
 		{#if live && q.spark.length > 1}
-			<div class="spark"><Sparkline points={q.spark} width={400} height={120} fluid /></div>
+			<div class="spark"><Sparkline points={q.spark} width={240} height={120} bars={18} fluid /></div>
 		{/if}
 
 		<div class="reading">
@@ -86,21 +86,22 @@
 		border-color: var(--brand);
 		color: #000;
 	}
+	/* Bar history in the lower right, clear of the big figure. */
 	.spark {
 		position: absolute;
-		left: 0;
-		right: 0;
-		top: 28%;
-		bottom: 18%;
-		opacity: 0.45;
+		left: 48%;
+		right: var(--s5);
+		top: 34%;
+		bottom: var(--s5);
+		opacity: 0.8;
 		transition:
-			opacity 0.7s,
-			transform 0.7s;
+			opacity 0.5s,
+			transform 0.5s;
 		transform-origin: 50% 100%;
 	}
 	.card:hover .spark {
 		opacity: 1;
-		transform: scale(1.03);
+		transform: scaleY(1.04);
 	}
 	.reading {
 		position: relative;
