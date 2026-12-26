@@ -3,7 +3,7 @@
 	import { api, errorMessage, type Question, type MyForecast, type Score } from '#lib/api.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { md } from '#lib/markdown.ts';
-	import { REGIONS, CATEGORIES, STATUS_LABEL, pct, num, signed, fmtDate, fmtDateTime, relativeClose } from '#lib/format.ts';
+	import { pct, num, signed, fmtDate, fmtDateTime, relativeClose } from '#lib/format.ts';
 	import ForecastChart from '#lib/ForecastChart.svelte';
 	import { ui } from '#lib/ui.svelte.ts';
 
@@ -83,16 +83,6 @@
 		q ? `<iframe src="${page.url.origin}/embed/q/${q.slug}" width="360" height="190" style="border:0" title="${q.title.replace(/"/g, '&quot;')}"></iframe>` : ''
 	);
 
-	const statusWord = $derived(
-		!q
-			? ''
-			: q.status === 'resolved'
-				? `Resolved ${q.resolution === 'yes' ? 'YES' : 'NO'}`
-				: q.status === 'closed'
-					? 'Closed'
-					: (STATUS_LABEL[q.status] ?? q.status)
-	);
-
 	$effect(() => {
 		ui.canForecast = canForecast;
 		return () => (ui.canForecast = false);
@@ -142,15 +132,6 @@
 {:else}
 	<article class="question">
 		<header class="q-head">
-			<p class="crumbs meta-caps">
-				<a href="/">Questions</a>
-				<span class="sep" aria-hidden="true">/</span>
-				<a href="/?region={encodeURIComponent(q.region)}&status=all">{REGIONS[q.region] ?? q.region}</a>
-				<span class="sep" aria-hidden="true">/</span>
-				<span>{CATEGORIES[q.category] ?? q.category}</span>
-				<span class="sep" aria-hidden="true">·</span>
-				<span class="status status-{q.status} {q.status === 'resolved' ? `res-${q.resolution}` : ''}">{statusWord}</span>
-			</p>
 			<h1 class="title">{q.title}</h1>
 		</header>
 
@@ -168,12 +149,10 @@
 
 		<div class="layout">
 			<section class="community" aria-labelledby="community-h">
-				<h2 id="community-h" class="visually-hidden">Community forecast</h2>
+				<h2 id="community-h" class="label">Community forecast{q.status === 'open' || q.community_p === null ? '' : ' at close'}</h2>
 				{#if q.community_p !== null}
-					<div class="big num" aria-describedby="community-label">{Math.round(q.community_p * 100)}<span>%</span></div>
-					<p id="community-label" class="meta-caps">
-						Community forecast{q.status === 'open' ? '' : ' at close'} · <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1 ? '' : 's'}
-					</p>
+					<div class="big num">{Math.round(q.community_p * 100)}<span>%</span></div>
+					<p class="count">From <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1 ? '' : 's'}.</p>
 					<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={chartEnd} />
 				{:else}
 					<p class="no-crowd">
@@ -288,29 +267,6 @@
 	.q-head {
 		padding-bottom: var(--s6);
 	}
-	.crumbs {
-		display: flex;
-		align-items: baseline;
-		gap: var(--s2);
-		flex-wrap: wrap;
-		margin: 0 0 var(--s5);
-	}
-	.crumbs a {
-		color: var(--text-muted);
-		text-decoration: none;
-	}
-	.crumbs a:hover {
-		color: #fff;
-	}
-	.sep {
-		color: var(--text-dim);
-	}
-	.status-closed {
-		color: var(--text);
-	}
-	.status-annulled {
-		color: var(--text-dim);
-	}
 	.res-yes {
 		color: var(--yes);
 	}
@@ -375,7 +331,8 @@
 		color: var(--brand);
 		vertical-align: 0.95em;
 	}
-	.community .meta-caps {
+	.count {
+		font-size: var(--fs-md);
 		margin: 0 0 var(--s6);
 	}
 	.no-crowd {
@@ -401,19 +358,18 @@
 		gap: var(--s5);
 		margin: var(--s6) 0 0;
 	}
+	/* Small headings over a value: same size as body text, set apart by weight. */
 	.facts dt,
 	.stat-label {
 		display: block;
-		font-family: var(--font-mono);
-		color: var(--text-muted);
-		font-size: 0.625rem;
-		text-transform: uppercase;
-		letter-spacing: 0.16em;
-		margin-bottom: var(--s2);
+		font-size: var(--fs-sm);
+		font-weight: 700;
+		color: #fff;
+		margin-bottom: var(--s1);
 	}
 	.facts dd {
 		margin: 0;
-		font-weight: 600;
+		color: var(--text);
 	}
 	.public-forecasts ul {
 		list-style: none;
@@ -499,18 +455,16 @@
 	}
 	.embed summary {
 		cursor: pointer;
-		color: var(--text-muted);
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		color: var(--text);
+		font-size: var(--fs-sm);
+		font-weight: 600;
 	}
 	.embed summary:hover {
 		color: #fff;
 	}
 	.embed textarea {
 		width: 100%;
-		font-family: var(--font-mono);
+		font-family: var(--font-ui);
 		font-size: var(--fs-xs);
 	}
 	@media (max-width: 900px) {

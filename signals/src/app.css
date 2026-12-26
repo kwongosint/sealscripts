@@ -1,8 +1,9 @@
 /* Sealscripts Signals — "Midnight Editorial". Plain CSS, no framework.
-   Fonts are self-hosted (SIL Open Font License): Schibsted Grotesk for text, Martian Mono for data labels. */
+   Fonts are self-hosted (SIL Open Font License): Schibsted Grotesk for headings and body text,
+   Atkinson Hyperlegible Next (designed for legibility) for small text, figures and charts. */
 @import '@fontsource-variable/schibsted-grotesk/index.css';
 @import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
-@import '@fontsource-variable/martian-mono/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
 
 :root {
 	color-scheme: dark;
@@ -30,7 +31,8 @@
 
 	/* Type */
 	--font: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
-	--font-mono: 'Martian Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+	--font-ui: 'Atkinson Hyperlegible Next Variable', 'Helvetica Neue', Arial, sans-serif;
+	--font-code: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 	--fs-xs: 0.8125rem;
 	--fs-sm: 0.9375rem;
 	--fs-md: 1.0625rem;
@@ -148,7 +150,7 @@ a:hover {
 	font-variant-numeric: tabular-nums;
 }
 .mono {
-	font-family: var(--font-mono);
+	font-family: var(--font-ui);
 }
 .visually-hidden {
 	position: absolute !important;
@@ -168,23 +170,22 @@ a:hover {
 	}
 }
 
-/* Section label: tiny tracked mono caps. */
+/* Section heading. */
 .label {
 	display: block;
-	margin: 0 0 var(--s5);
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	font-weight: 500;
-	letter-spacing: 0.22em;
-	text-transform: uppercase;
-	color: var(--text-muted);
+	margin: 0 0 var(--s4);
+	font-family: var(--font);
+	font-size: var(--fs-lg);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	color: #fff;
 }
-/* Tiny mono caps used for metadata lines. */
+/* Metadata line: readable size, sentence case. */
 .meta-caps {
-	font-family: var(--font-mono);
-	font-size: 0.6875rem;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-family: var(--font-ui);
+	font-size: var(--fs-sm);
+	letter-spacing: 0;
 	color: var(--text-muted);
 }
 /* Editorial page head: big headline over a hairline. */
@@ -399,14 +400,12 @@ textarea {
 	color: var(--yes);
 }
 
-/* Inline mono tag: plain text, no box. */
+/* Inline tag: plain text, no box (cards add their own pill). */
 .chip {
 	display: inline-block;
-	font-family: var(--font-mono);
-	font-size: 0.625rem;
-	font-weight: 500;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--font-ui);
+	font-size: var(--fs-xs);
+	font-weight: 600;
 	color: var(--text-muted);
 	white-space: nowrap;
 }
@@ -467,12 +466,10 @@ tbody tr:last-child td {
 	border-bottom: 0;
 }
 th {
-	font-family: var(--font-mono);
-	font-weight: 500;
-	color: var(--text-muted);
-	font-size: 0.625rem;
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
+	font-family: var(--font-ui);
+	font-weight: 700;
+	color: var(--text);
+	font-size: var(--fs-sm);
 	vertical-align: bottom;
 }
 td.num,
@@ -503,7 +500,7 @@ th.num {
 	margin: 0 0 var(--s4);
 }
 .prose code {
-	font-family: var(--font-mono);
+	font-family: var(--font-code);
 	font-size: 0.85em;
 	background: var(--raise);
 	padding: 0.1rem 0.35rem;

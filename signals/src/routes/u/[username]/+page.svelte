@@ -262,11 +262,9 @@
 		border-bottom: 1px solid var(--line);
 	}
 	.stat-label {
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
-		text-transform: uppercase;
-		letter-spacing: 0.16em;
-		color: var(--text-muted);
+		font-size: var(--fs-sm);
+		font-weight: 700;
+		color: #fff;
 	}
 	.v {
 		font-size: 2.75rem;

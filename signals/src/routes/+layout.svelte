@@ -362,11 +362,9 @@
 		margin-top: var(--s7);
 		padding-top: var(--s5);
 		border-top: 1px solid #161616;
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
-		color: #6a6a6a;
+		font-family: var(--font-ui);
+		font-size: var(--fs-sm);
+		color: var(--text-muted);
 	}
 	.foot-bottom p {
 		margin: 0;
@@ -376,7 +374,7 @@
 		gap: var(--s6);
 	}
 	.legal a {
-		color: #6a6a6a;
+		color: var(--text-muted);
 		text-decoration: none;
 	}
 	.legal a:hover {
@@ -423,7 +421,7 @@
 			width: auto;
 			height: auto;
 			clip-path: none;
-			font-size: 0.625rem;
+			font-size: 0.6875rem;
 			color: #999;
 		}
 		.dock-icons a[aria-current='page'] .dock-label {

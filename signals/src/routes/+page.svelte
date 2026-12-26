@@ -140,9 +140,6 @@
 <section id="questions" class="questions" aria-labelledby="list-h">
 	<div class="list-head">
 		<h2 id="list-h" class="kicker">{STATUSES[status] ?? 'All'} questions</h2>
-		<span class="meta-caps">
-			{#if !loading}<span class="num">{questions.length}{cursor ? '+' : ''}</span> shown{/if}{filtered ? ' · filtered' : ''}
-		</span>
 	</div>
 
 	<div class="toolbar" role="group" aria-label="Filter questions">
@@ -324,12 +321,11 @@
 	}
 	.kicker {
 		margin: 0;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: var(--fs-xl);
 		font-weight: 600;
-		letter-spacing: 0.3em;
-		text-transform: uppercase;
-		color: var(--brand);
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		color: #fff;
 	}
 	.toolbar {
 		display: flex;
@@ -337,7 +333,7 @@
 		justify-content: space-between;
 		gap: var(--s3);
 		flex-wrap: wrap;
-		margin-bottom: var(--s6);
+		margin-bottom: var(--s7);
 	}
 	.selects {
 		display: flex;
@@ -348,9 +344,24 @@
 		width: auto;
 		min-width: 11rem;
 	}
-	/* Rows divided by rules; the first row hangs under the toolbar's rule. */
 	.gallery {
-		border-top: 1px solid var(--line);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: clamp(2rem, 5vw, 4.5rem);
+		row-gap: var(--s8);
+	}
+	/* Editorial stagger: the right column sits lower. */
+	.gallery > :global(:nth-child(even)) {
+		margin-top: var(--s8);
+	}
+	@media (max-width: 860px) {
+		.gallery {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: var(--s7);
+		}
+		.gallery > :global(:nth-child(even)) {
+			margin-top: 0;
+		}
 	}
 	.empty {
 		padding: var(--s8) 0;
@@ -366,7 +377,7 @@
 	}
 	.more {
 		text-align: center;
-		margin-top: var(--s6);
+		margin-top: var(--s8);
 	}
 
 	@media (max-width: 640px) {
