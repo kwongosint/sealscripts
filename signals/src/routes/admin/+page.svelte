@@ -232,12 +232,11 @@
 <svelte:head><title>Admin — Sealscripts Signals</title></svelte:head>
 
 {#if !auth.loaded}
-	<p class="muted">Loading…</p>
+	<p>Loading…</p>
 {:else if !auth.user}
 	<p>Please <a href="/login?next=/admin">sign in</a>.</p>
 {:else if !auth.user.is_admin}
 	<h1>Admins only</h1>
-	<p class="muted">Your account doesn't have admin access.</p>
 {:else}
 	<div class="head page-head split">
 		<h1>Admin</h1>
@@ -250,7 +249,7 @@
 		</div>
 	</div>
 	<details class="panel guide" bind:open={guideOpen}>
-		<summary><strong>How to run a question</strong> <span class="muted small">— the full lifecycle in 5 steps</span></summary>
+		<summary><strong>How to run a question</strong></summary>
 		<ol>
 			<li>
 				<strong>Create a draft.</strong> Click <em>New question</em>. Write a yes/no title, exact resolution criteria and the official
@@ -273,7 +272,7 @@
 				else to do.
 			</li>
 		</ol>
-		<p class="small muted">
+		<p>
 			Rules: business, trade, markets, economics, tech and consumer questions only — no politics, leadership, military or elections.
 			No prizes or money on outcomes. Status only moves forward (draft → open → closed → resolved/annulled) and can't be undone.
 		</p>
@@ -283,8 +282,8 @@
 	{#if notice}<div class="alert success" role="status">{notice}</div>{/if}
 	{#if importProblems.length}
 		<details class="panel problems" open>
-			<summary><strong>Rows not imported</strong> <span class="muted small">({importProblems.length}; row numbers match the sheet)</span></summary>
-			<ul class="small">
+			<summary><strong>Rows not imported ({importProblems.length})</strong></summary>
+			<ul>
 				{#each importProblems as p}<li><span class="num">Row {p.row}</span> — {p.message}</li>{/each}
 			</ul>
 		</details>
@@ -292,11 +291,11 @@
 
 	{#if usage}
 		<section class="panel usage" aria-labelledby="usage-h">
-			<h2 id="usage-h">Free-tier usage today <span class="xs muted">({usage.day}, UTC)</span></h2>
+			<h2 id="usage-h">Free-tier usage today</h2>
 			<div class="meters">
 				{#each [{ label: 'D1 rows read', n: usage.rows_read, of: usage.limits.rows_read }, { label: 'D1 rows written', n: usage.rows_written, of: usage.limits.rows_written }] as m}
 					<div class="meter">
-						<div class="small"><strong>{m.label}</strong> <span class="num">{m.n.toLocaleString()} / {m.of.toLocaleString()}</span></div>
+						<div><strong>{m.label}</strong> <span class="num">{m.n.toLocaleString()} / {m.of.toLocaleString()}</span></div>
 						<div class="bar" role="meter" aria-valuemin="0" aria-valuemax={m.of} aria-valuenow={m.n} aria-label={m.label}>
 							<span class={{ warn: share(m.n, m.of) > 70 }} style="width: {share(m.n, m.of)}%"></span>
 						</div>
@@ -304,29 +303,25 @@
 				{/each}
 				{#if usage.db_size_bytes !== null}
 					<div class="meter">
-						<div class="small"><strong>Database size</strong> <span class="num">{(usage.db_size_bytes / 1048576).toFixed(1)} MB / 500 MB</span></div>
+						<div><strong>Database size</strong> <span class="num">{(usage.db_size_bytes / 1048576).toFixed(1)} MB / 500 MB</span></div>
 						<div class="bar"><span style="width: {share(usage.db_size_bytes, usage.limits.db_size_bytes)}%"></span></div>
 					</div>
 				{/if}
 			</div>
-			<p class="xs muted">{usage.note} Questions waiting to be scored: {pending}.</p>
+			<p>{usage.note} Questions waiting to be scored: {pending}.</p>
 		</section>
 	{/if}
 
 	{#if editingId !== null}
 		<form class="panel editor" onsubmit={save}>
 			<h2>{editingId ? 'Edit question' : 'New question'} {#if editingId}<span class="chip">{STATUS_LABEL[editingStatus]}</span>{/if}</h2>
-			<p class="xs muted">
-				Scope: business, trade, markets, economics, technology, consumer trends. No politics, leadership, military or elections. Every
-				question must name an official source that the admin will read by hand.
-			</p>
 			<div class="field">
 				<label for="f-title">Title</label>
 				<input id="f-title" bind:value={form.title} required minlength="5" maxlength="200" placeholder="Will …?" />
 			</div>
 			{#if editingStatus === 'draft'}
 				<div class="field">
-					<label for="f-slug">Slug <span class="muted">(optional; from the title if empty; fixed once opened)</span></label>
+					<label for="f-slug">Slug (optional)</label>
 					<input id="f-slug" bind:value={form.slug} maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" />
 				</div>
 			{/if}
@@ -376,7 +371,6 @@
 	{#if resolving}
 		<form class="panel editor" onsubmit={resolve}>
 			<h2>Resolve: {resolving.title}</h2>
-			<p class="xs muted">Read the official source by hand. Resolution is final; scores are computed by the cron Worker.</p>
 			<fieldset class="field">
 				<legend>Outcome</legend>
 				<label class="check"><input type="radio" bind:group={res.resolution} value="yes" /> YES</label>
@@ -399,7 +393,7 @@
 	<section aria-labelledby="list-h">
 		<div class="list-head">
 			<h2 id="list-h">Questions</h2>
-			<label class="small">Show
+			<label>Show
 				<select bind:value={filter}>
 					<option value="all">All</option>
 					{#each ['draft', 'open', 'closed', 'resolved', 'annulled'] as s}<option value={s}>{STATUS_LABEL[s]}</option>{/each}
@@ -416,30 +410,26 @@
 						<tr>
 							<td>
 								{#if r.status === 'draft'}{r.title}{:else}<a href="/q/{r.slug}">{r.title}</a>{/if}
-								<div class="xs muted">
-									{REGIONS[r.region] ?? r.region} · {CATEGORIES[r.category] ?? r.category}{r.featured ? ' · featured' : ''}
-									{#if r.status === 'draft' && needsNumber(r.title)}<span class="needs">· needs [X]</span>{/if}
-								</div>
+								{#if r.status === 'draft' && needsNumber(r.title)}<span class="needs">needs [X]</span>{/if}
 							</td>
-							<td class="small">
-								{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}
-								{#if r.status === 'resolved' && !r.scored}<div class="xs muted">scoring…</div>{/if}
+							<td>
+								{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}{r.status === 'resolved' && !r.scored ? ', scoring…' : ''}
 							</td>
 							<td class="num hide-sm">{r.n_forecasters}</td>
 							<td class="num hide-sm">{pct(r.community_p)}</td>
-							<td class="small hide-sm">{fmtDate(r.close_time)}</td>
+							<td class="hide-sm">{fmtDate(r.close_time)}</td>
 							<td class="actions">
-								<button class="link-btn small" onclick={() => edit(r)}>Edit</button>
-								{#if r.status === 'draft'}<button class="link-btn small" onclick={() => setStatus(r, 'open')}>Open</button>{/if}
-								{#if r.status === 'open'}<button class="link-btn small" onclick={() => setStatus(r, 'close')}>Close now</button>{/if}
+								<button class="link-btn" onclick={() => edit(r)}>Edit</button>
+								{#if r.status === 'draft'}<button class="link-btn" onclick={() => setStatus(r, 'open')}>Open</button>{/if}
+								{#if r.status === 'open'}<button class="link-btn" onclick={() => setStatus(r, 'close')}>Close now</button>{/if}
 								{#if r.status === 'closed'}
-									<button class="link-btn small" onclick={() => startResolve(r)}>Resolve</button>
-									<button class="link-btn small" onclick={() => setStatus(r, 'annul')}>Annul</button>
+									<button class="link-btn" onclick={() => startResolve(r)}>Resolve</button>
+									<button class="link-btn" onclick={() => setStatus(r, 'annul')}>Annul</button>
 								{/if}
 							</td>
 						</tr>
 					{:else}
-						<tr><td colspan="6" class="muted">No questions.</td></tr>
+						<tr><td colspan="6">No questions.</td></tr>
 					{/each}
 				</tbody>
 			</table>
@@ -463,6 +453,7 @@
 	}
 	.needs {
 		color: var(--accent);
+		margin-left: var(--s2);
 	}
 	.problems ul {
 		margin: var(--s3) 0 0;

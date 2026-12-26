@@ -45,10 +45,6 @@
 
 <header class="page-head">
 <h1>Leaderboard</h1>
-<p class="lede">
-	Ranked by how much forecasters beat the community (mean Brier improvement) multiplied by how much of each question's window they
-	covered. Minimum {minResolved} resolved questions. Updated within about 10 minutes of each resolution. <a href="/about#scoring">How scoring works</a>
-</p>
 </header>
 
 <form class="filters" onsubmit={(e) => e.preventDefault()} aria-label="Filter leaderboard">
@@ -71,9 +67,9 @@
 {#if error}
 	<div class="alert error" role="alert">{error}</div>
 {:else if loading && !entries.length}
-	<p class="muted">Loading…</p>
+	<p>Loading…</p>
 {:else if !entries.length}
-	<p class="empty muted">Nobody has {minResolved} resolved questions in this view yet. Rankings appear once forecasters have enough scored questions.</p>
+	<p class="empty">Nobody has {minResolved} resolved questions yet.</p>
 {:else}
 	<div class="table-wrap board" aria-busy={loading}>
 		<table>
@@ -93,7 +89,7 @@
 				{#each entries as e, i (e.user_id)}
 					<tr>
 						<td class="num rank{i === 0 ? ' top' : ''}">{i + 1}</td>
-						<td><a href="/u/{e.username}">{e.display_name || e.username}</a> <span class="xs muted hide-sm">@{e.username}</span></td>
+						<td><a href="/u/{e.username}">{e.display_name || e.username}</a></td>
 						<td class="num strong">{num(e.rank_score, 4)}</td>
 						<td class="num hide-sm {e.mean_relative > 0 ? 'pos' : e.mean_relative < 0 ? 'neg' : ''}">{signed(e.mean_relative)}</td>
 						<td class="num hide-sm">{pct(e.mean_coverage)}</td>
@@ -141,7 +137,7 @@
 	.rank {
 		width: 3rem;
 		font-weight: 700;
-		color: var(--text-muted);
+		color: var(--text);
 	}
 	.rank.top {
 		color: var(--brand);

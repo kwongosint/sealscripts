@@ -2,7 +2,7 @@
 	import { api, errorMessage, qs, type QuestionCard as Card } from '#lib/api.ts';
 	import QuestionCard from '#lib/QuestionCard.svelte';
 	import Icon from '#lib/Icon.svelte';
-	import { REGIONS, CATEGORIES, relativeClose } from '#lib/format.ts';
+	import { REGIONS, CATEGORIES } from '#lib/format.ts';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { onMount, untrack } from 'svelte';
@@ -86,7 +86,6 @@
 	});
 
 	const h = $derived(hero[heroIdx] ?? null);
-	const two = (n: number) => String(n).padStart(2, '0');
 	const step = (d: number) => (heroIdx = (heroIdx + d + hero.length) % hero.length);
 	const filtered = $derived(!!(region || category));
 </script>
@@ -104,7 +103,6 @@
 		{#if hero.length > 1}
 			<div class="pager">
 				<button onclick={() => step(-1)} aria-label="Previous question"><Icon name="arrow-left" size={18} /></button>
-				<span class="mono num">{two(heroIdx + 1)} <span class="dim">/ {two(hero.length)}</span></span>
 				<button onclick={() => step(1)} aria-label="Next question"><Icon name="arrow-right" size={18} /></button>
 			</div>
 		{/if}
@@ -117,14 +115,6 @@
 					{#if h.community_p !== null}{Math.round(h.community_p * 100)}<span>%</span>{:else}—{/if}
 				</p>
 				<h2 class="hero-q"><a href="/q/{h.slug}">{h.title}</a></h2>
-				<p class="meta-caps hero-meta">
-					{#if h.community_p !== null}
-						Community forecast · <span class="num">{h.n_forecasters}</span> forecasters
-					{:else}
-						<span class="num">{h.n_forecasters}</span> of 3 forecasters needed for a community number
-					{/if}
-					· {REGIONS[h.region] ?? h.region} · {relativeClose(h.close_time)}
-				</p>
 			{/key}
 		{:else if heroReady}
 			<p class="giant wordmark" aria-hidden="true">/signals</p>
@@ -132,7 +122,6 @@
 	</div>
 
 	<div class="hero-foot">
-		<a class="down" href="#questions"><Icon name="arrow-down" size={16} /> All questions</a>
 		{#if h}<a class="rule-link" href="/q/{h.slug}#forecast">Make your forecast <Icon name="arrow-up-right" size={18} /></a>{/if}
 	</div>
 </section>
@@ -165,11 +154,10 @@
 	{#if error}
 		<div class="alert error" role="alert">{error}</div>
 	{:else if loading && questions.length === 0}
-		<p class="muted">Loading questions…</p>
+		<p>Loading questions…</p>
 	{:else if questions.length === 0}
 		<div class="empty">
 			<p class="empty-big">No {status === 'all' ? '' : STATUSES[status]?.toLowerCase() + ' '}questions</p>
-			{#if filtered}<p class="muted">None match these filters.</p>{/if}
 			{#if filtered}<button class="btn secondary" onclick={() => ((region = ''), (category = ''))}>Clear filters</button>{/if}
 		</div>
 	{:else}
@@ -215,6 +203,9 @@
 		gap: var(--s4);
 		flex-wrap: wrap;
 	}
+	.hero-foot {
+		justify-content: flex-end;
+	}
 	.hero-top {
 		justify-content: flex-end;
 		min-height: 40px;
@@ -222,9 +213,7 @@
 	.pager {
 		display: flex;
 		align-items: center;
-		gap: var(--s3);
-		font-size: var(--fs-xs);
-		letter-spacing: 0.1em;
+		gap: var(--s2);
 	}
 	.pager button {
 		display: grid;
@@ -284,20 +273,6 @@
 	}
 	.hero-q a:hover {
 		color: var(--brand);
-	}
-	.hero-meta {
-		margin: 0;
-	}
-	.down {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--s2);
-		color: #888;
-		font-size: var(--fs-sm);
-		text-decoration: none;
-	}
-	.down:hover {
-		color: #fff;
 	}
 	@keyframes rise {
 		from {

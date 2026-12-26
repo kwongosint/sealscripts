@@ -62,15 +62,13 @@
 <div class="auth">
 	{#if welcome && auth.user}
 		<h1>Welcome! Pick a username</h1>
-		<p class="muted small">Your username is public: it appears on the leaderboard and on your profile. Your email is never shown.</p>
 		<form onsubmit={saveProfile}>
 			<div class="field">
-				<label for="username">Username</label>
+				<label for="username">Username (public; 3–24 lower-case letters, digits or _)</label>
 				<input id="username" bind:value={username} required minlength="3" maxlength="24" pattern="[a-z0-9_]{'{'}3,24{'}'}" autocomplete="username" autocapitalize="none" spellcheck="false" />
-				<div class="hint">3–24 characters: lower-case letters, digits and _.</div>
 			</div>
 			<div class="field">
-				<label for="display">Display name <span class="muted">(optional)</span></label>
+				<label for="display">Display name (optional)</label>
 				<input id="display" bind:value={displayName} maxlength="60" autocomplete="name" />
 			</div>
 			{#if error}<div class="alert error" role="alert">{error}</div>{/if}
@@ -78,10 +76,9 @@
 		</form>
 	{:else}
 		<h1>Sign in</h1>
-		<p class="muted small">Sign in to make forecasts.</p>
 		{#if error}<div class="alert error" role="alert">{error}</div>{/if}
 		{#if providers === null}
-			<p class="muted">Loading…</p>
+			<p>Loading…</p>
 		{:else}
 			<div class="providers">
 				{#each providers as p}
@@ -93,7 +90,6 @@
 			</div>
 			{#if dev}
 				<form class="dev" action="/api/auth/dev/login" method="get" data-sveltekit-reload>
-					<p class="xs muted">Local development only:</p>
 					<input type="hidden" name="next" value={safeNext()} />
 					<label class="visually-hidden" for="dev-name">Username</label>
 					<input id="dev-name" name="username" bind:value={devName} placeholder="username (e.g. alice)" required />
@@ -101,7 +97,7 @@
 				</form>
 			{/if}
 		{/if}
-		<p class="xs muted terms">By signing in you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy notice</a>. We only use your email to sign you in.</p>
+		<p class="terms">By signing in you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy policy</a>.</p>
 	{/if}
 </div>
 
@@ -130,10 +126,6 @@
 		align-items: center;
 		padding-top: var(--s4);
 		border-top: 1px dashed var(--line);
-	}
-	.dev p {
-		width: 100%;
-		margin: 0;
 	}
 	.dev input[name='username'] {
 		flex: 1;

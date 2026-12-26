@@ -24,7 +24,6 @@
 		...(auth.user ? [{ href: `/u/${auth.user.username}`, label: 'My record', short: 'Me', icon: 'user' }] : [])
 	]);
 	const onQuestion = $derived(path.startsWith('/q/') && ui.canForecast);
-	const year = new Date().getFullYear();
 </script>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -80,19 +79,14 @@
 			<div class="foot-word">
 				<p class="giant" aria-hidden="true">SIGNALS<span>.</span></p>
 				<a class="home-link" href="https://sealscripts.com">sealscripts.com</a>
-				<p class="disclaimer">
-					Not investment, legal or tax advice. Scores are reputation only.
-				</p>
 			</div>
 			<ul class="foot-nav">
 				<li><a href="/">Questions</a></li>
 				<li><a href="/leaderboard">Leaderboard</a></li>
 				<li><a href="/about">How it works</a></li>
+				<li><a href="/privacy">Privacy</a></li>
+				<li><a href="/terms">Terms</a></li>
 			</ul>
-		</div>
-		<div class="foot-bottom">
-			<p>© {year} Sealscripts</p>
-			<p class="legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></p>
 		</div>
 	</div>
 </footer>
@@ -329,13 +323,6 @@
 		font-weight: 600;
 		letter-spacing: -0.03em;
 		text-decoration: none;
-		margin-bottom: var(--s4);
-	}
-	.disclaimer {
-		max-width: 34rem;
-		color: #777;
-		font-size: var(--fs-sm);
-		margin: 0;
 	}
 	.foot-nav {
 		list-style: none;
@@ -345,7 +332,7 @@
 		gap: var(--s3);
 	}
 	.foot-nav a {
-		color: #888;
+		color: var(--text);
 		text-decoration: none;
 		font-size: var(--fs-lg);
 		font-weight: 500;
@@ -354,33 +341,6 @@
 	.foot-nav a:hover {
 		color: #fff;
 	}
-	.foot-bottom {
-		display: flex;
-		justify-content: space-between;
-		gap: var(--s4);
-		flex-wrap: wrap;
-		margin-top: var(--s7);
-		padding-top: var(--s5);
-		border-top: 1px solid #161616;
-		font-family: var(--font-ui);
-		font-size: var(--fs-sm);
-		color: var(--text-muted);
-	}
-	.foot-bottom p {
-		margin: 0;
-	}
-	.legal {
-		display: flex;
-		gap: var(--s6);
-	}
-	.legal a {
-		color: var(--text-muted);
-		text-decoration: none;
-	}
-	.legal a:hover {
-		color: #fff;
-	}
-
 	@media (max-width: 960px) {
 		.top-links {
 			display: none;
@@ -422,7 +382,7 @@
 			height: auto;
 			clip-path: none;
 			font-size: 0.6875rem;
-			color: #999;
+			color: var(--text);
 		}
 		.dock-icons a[aria-current='page'] .dock-label {
 			color: #fff;
@@ -448,8 +408,9 @@
 			gap: var(--s6);
 		}
 		.foot-nav {
-			grid-auto-flow: column;
-			gap: var(--s5);
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--s3) var(--s5);
 		}
 		.foot-nav a {
 			font-size: var(--fs-md);

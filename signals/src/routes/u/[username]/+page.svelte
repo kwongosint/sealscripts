@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { api, errorMessage, type Me } from '#lib/api.ts';
 	import { auth } from '#lib/auth.svelte.ts';
-	import { pct, num, signed, fmtDate } from '#lib/format.ts';
+	import { pct, num, signed } from '#lib/format.ts';
 	import CalibrationChart from '#lib/CalibrationChart.svelte';
 
 	type Profile = {
@@ -103,7 +103,7 @@
 {:else if error}
 	<div class="alert error" role="alert">{error}</div>
 {:else if !profile}
-	<p class="muted">Loading…</p>
+	<p>Loading…</p>
 {:else}
 	<header class="head page-head">
 		{#if avatar}
@@ -113,9 +113,8 @@
 		{/if}
 		<div>
 			<h1>{profile.user.display_name || profile.user.username}</h1>
-			<p class="muted small">@{profile.user.username} · forecasting since {fmtDate(profile.user.created_at)}</p>
 			{#if profile.user.bio && !editing}<p>{profile.user.bio}</p>{/if}
-			{#if isMe && !editing}<button class="link-btn small" onclick={startEdit}>Edit profile</button>{/if}
+			{#if isMe && !editing}<button class="link-btn" onclick={startEdit}>Edit profile</button>{/if}
 		</div>
 	</header>
 
@@ -128,7 +127,6 @@
 			<div class="field">
 				<label for="bio">Short bio</label>
 				<textarea id="bio" maxlength="280" bind:value={bio}></textarea>
-				<div class="hint">{bio.length}/280</div>
 			</div>
 			{#if saveError}<div class="alert error" role="alert">{saveError}</div>{/if}
 			<button class="btn" type="submit" disabled={saving}>Save</button>
@@ -138,13 +136,12 @@
 
 	<section class="stats" aria-label="Track record summary">
 		<div><span class="stat-label">Resolved questions</span><span class="v num">{stats.resolved}</span></div>
-		<div><span class="stat-label">Mean Brier</span><span class="v num">{num(stats.mean_brier)}</span><span class="xs muted">lower is better</span></div>
+		<div><span class="stat-label">Mean Brier</span><span class="v num">{num(stats.mean_brier)}</span></div>
 		<div>
 			<span class="stat-label">Mean vs. community</span>
 			<span class="v num {(stats.mean_relative ?? 0) > 0 ? 'pos' : (stats.mean_relative ?? 0) < 0 ? 'neg' : ''}"
 				>{signed(stats.mean_relative)}</span
 			>
-			<span class="xs muted">positive = beat the crowd</span>
 		</div>
 		<div><span class="stat-label">Mean coverage</span><span class="v num">{pct(stats.mean_coverage)}</span></div>
 	</section>
@@ -153,13 +150,9 @@
 		<section aria-labelledby="calib-h">
 			<h2 id="calib-h" class="label">Calibration</h2>
 			{#if stats.resolved}
-				<p class="small muted">
-					Of the questions forecast at a given probability, how many happened. A well-calibrated forecaster sits on the dotted line.
-					{#if stats.calibration_error !== null}Calibration error: <span class="num">{num(stats.calibration_error, 2)}</span>.{/if}
-				</p>
 				<CalibrationChart bins={stats.calibration} />
 			{:else}
-				<p class="small muted">Appears once questions this forecaster worked on are resolved.</p>
+				<p>No resolved questions yet.</p>
 			{/if}
 		</section>
 
@@ -185,7 +178,7 @@
 					</table>
 				</div>
 			{:else}
-				<p class="small muted">No resolved questions yet.</p>
+				<p>No resolved questions yet.</p>
 			{/if}
 
 			{#if profile.awaiting.length}
@@ -201,7 +194,6 @@
 					</table>
 				</div>
 			{/if}
-			<p class="xs muted">Forecasts on open questions stay private until the question closes.</p>
 		</section>
 	</div>
 {/if}

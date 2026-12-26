@@ -137,7 +137,7 @@
 
 <figure class="chart" aria-label={summary}>
 	<div bind:this={el} class="plot"></div>
-	<p class="readout xs muted" aria-hidden="true">{readout}</p>
+	<p class="readout num" aria-hidden="true">{readout}</p>
 	<figcaption class="visually-hidden">{summary}</figcaption>
 </figure>
 
@@ -162,7 +162,7 @@
 		text-transform: none;
 		letter-spacing: 0;
 		font-weight: 500;
-		color: var(--text-muted);
+		color: var(--text);
 	}
 	.readout {
 		margin: var(--s1) 0 0;

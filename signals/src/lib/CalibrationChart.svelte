@@ -105,6 +105,6 @@
 		text-transform: none;
 		letter-spacing: 0;
 		font-weight: 500;
-		color: var(--text-muted);
+		color: var(--text);
 	}
 </style>

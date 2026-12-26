@@ -3,7 +3,7 @@
 	import { api, errorMessage, type Question, type MyForecast, type Score } from '#lib/api.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { md } from '#lib/markdown.ts';
-	import { pct, num, signed, fmtDate, fmtDateTime, relativeClose } from '#lib/format.ts';
+	import { pct, num, signed, fmtDate, fmtDateTime } from '#lib/format.ts';
 	import ForecastChart from '#lib/ForecastChart.svelte';
 	import { ui } from '#lib/ui.svelte.ts';
 
@@ -124,11 +124,11 @@
 
 {#if notFound}
 	<h1>Question not found</h1>
-	<p class="muted">It may have been removed or not published yet. <a href="/">Back to all questions</a>.</p>
+	<p><a href="/">Back to all questions</a></p>
 {:else if loadError}
 	<div class="alert error" role="alert">{loadError}</div>
 {:else if !q}
-	<p class="muted">Loading…</p>
+	<p>Loading…</p>
 {:else}
 	<article class="question">
 		<header class="q-head">
@@ -142,17 +142,18 @@
 				</h2>
 				{#if q.resolution_note}<div class="prose">{@html md(q.resolution_note)}</div>{/if}
 				{#if q.resolution_link}
-					<p class="small"><a href={q.resolution_link} target="_blank" rel="noopener noreferrer">Official source ↗</a></p>
+					<p><a href={q.resolution_link} target="_blank" rel="noopener noreferrer">Official source ↗</a></p>
 				{/if}
 			</section>
 		{/if}
 
 		<div class="layout">
 			<section class="community" aria-labelledby="community-h">
-				<h2 id="community-h" class="label">Community forecast{q.status === 'open' || q.community_p === null ? '' : ' at close'}</h2>
+				<h2 id="community-h" class="label">
+					Community forecast{#if q.community_p !== null}{q.status === 'open' ? '' : ' at close'} from <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1 ? '' : 's'}{/if}
+				</h2>
 				{#if q.community_p !== null}
 					<div class="big num">{Math.round(q.community_p * 100)}<span>%</span></div>
-					<p class="count">From <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1 ? '' : 's'}.</p>
 					<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={chartEnd} />
 				{:else}
 					<p class="no-crowd">
@@ -189,7 +190,7 @@
 										<a href="/u/{f.username}">{f.display_name || f.username}</a>
 										<span class="num pf-p">{pct(f.probability)}</span>
 									</div>
-									{#if f.rationale}<div class="prose small muted">{@html md(f.rationale)}</div>{/if}
+									{#if f.rationale}<div class="prose">{@html md(f.rationale)}</div>{/if}
 								</li>
 							{/each}
 						</ul>
@@ -209,14 +210,10 @@
 						</div>
 						<div><span class="stat-label">Coverage</span><div class="num score-n">{pct(myScore.coverage)}</div></div>
 					</div>
-					<p class="xs"><a href="/about#scoring">How scoring works</a></p>
 				{/if}
 
 				{#if myLatest}
-					<p class="small">
-						Your {q.status === 'open' ? 'current' : 'final'} forecast: <strong class="num">{pct(myLatest.probability)}</strong>
-						<span class="muted xs">({fmtDateTime(myLatest.created_at)})</span>
-					</p>
+					<p>Your {q.status === 'open' ? 'current' : 'final'} forecast: <strong class="num">{pct(myLatest.probability)}</strong></p>
 				{/if}
 
 				{#if canForecast}
@@ -227,7 +224,6 @@
 							<label for="prob">Probability this resolves YES</label>
 							<div class="prob-display num" aria-hidden="true">{percent}%</div>
 							<input id="prob" class="slider" type="range" min="1" max="99" step="1" bind:value={percent} aria-valuetext="{percent} percent" />
-							<div class="slider-scale xs muted" aria-hidden="true"><span>1%</span><span>50%</span><span>99%</span></div>
 							<div class="fine">
 								<button type="button" class="btn secondary step" onclick={() => nudge(-1)} aria-label="Decrease by 1 point">−1</button>
 								<label class="visually-hidden" for="prob-n">Probability in percent</label>
@@ -235,27 +231,24 @@
 								<button type="button" class="btn secondary step" onclick={() => nudge(1)} aria-label="Increase by 1 point">+1</button>
 							</div>
 							<div class="field">
-								<label for="rationale">Rationale <span class="muted">(optional)</span></label>
+								<label for="rationale">Rationale (optional, public after close)</label>
 								<textarea id="rationale" bind:value={rationale} maxlength="1000" placeholder="What's driving your forecast?"></textarea>
-								<div class="hint">{rationale.length}/1000 · Public after close.</div>
 							</div>
 							{#if formError}<div class="alert error" role="alert">{formError}</div>{/if}
 							{#if formOk}<div class="alert success" role="status">{formOk}</div>{/if}
 							<button class="btn submit" type="submit" disabled={submitting}>
 								{submitting ? 'Saving…' : myLatest ? 'Update forecast' : 'Submit forecast'}
 							</button>
-							<p class="xs muted note"><span class="cap">{relativeClose(q.close_time)}</span>.</p>
 						</form>
 					{/if}
 				{:else if q.status === 'open'}
-					<p class="small muted">Forecasting has closed.</p>
+					<p>Forecasting has closed.</p>
 				{:else if !myLatest}
-					<p class="small muted">You didn't forecast on this question.</p>
+					<p>You didn't forecast on this question.</p>
 				{/if}
 
-				<details class="embed small" bind:open={embedOpen}>
+				<details class="embed" bind:open={embedOpen}>
 					<summary>Embed this question</summary>
-					<p class="xs muted">Paste this into any web page. It shows the live community forecast.</p>
 					<textarea readonly rows="4" onfocus={(e) => e.currentTarget.select()}>{embedCode}</textarea>
 				</details>
 			</aside>
@@ -290,7 +283,7 @@
 		margin: 0 0 var(--s3);
 	}
 	.result.annulled .result-word {
-		color: var(--text-muted);
+		color: var(--text);
 	}
 	.result .prose {
 		max-width: 44rem;
@@ -323,7 +316,7 @@
 		line-height: 0.85;
 		letter-spacing: -0.065em;
 		color: #fff;
-		margin-bottom: var(--s4);
+		margin-bottom: var(--s6);
 	}
 	.big span {
 		font-size: 0.42em;
@@ -331,13 +324,8 @@
 		color: var(--brand);
 		vertical-align: 0.95em;
 	}
-	.count {
-		font-size: var(--fs-md);
-		margin: 0 0 var(--s6);
-	}
 	.no-crowd {
 		font-size: var(--fs-lg);
-		color: var(--text-muted);
 		margin: 0;
 	}
 	.criteria,
@@ -362,7 +350,6 @@
 	.facts dt,
 	.stat-label {
 		display: block;
-		font-size: var(--fs-sm);
 		font-weight: 700;
 		color: #fff;
 		margin-bottom: var(--s1);
@@ -404,12 +391,7 @@
 		height: 44px;
 		accent-color: var(--brand);
 		cursor: pointer;
-		margin: 0;
-	}
-	.slider-scale {
-		display: flex;
-		justify-content: space-between;
-		margin-bottom: var(--s3);
+		margin: 0 0 var(--s3);
 	}
 	.fine {
 		display: grid;
@@ -426,15 +408,6 @@
 	}
 	.submit {
 		width: 100%;
-	}
-	.cap {
-		display: inline-block;
-	}
-	.cap::first-letter {
-		text-transform: uppercase;
-	}
-	.note {
-		margin: var(--s3) 0 0;
 	}
 	.score {
 		display: grid;
