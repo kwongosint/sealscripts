@@ -193,9 +193,16 @@
 		}
 	}
 
-	async function setStatus(r: Row, action: 'open' | 'close' | 'annul') {
-		const verb = { open: 'Open', close: 'Close', annul: 'Annul' }[action];
-		const done = { open: 'Opened.', close: 'Closed. Scoring waits until you resolve it.', annul: 'Annulled. It will not be scored.' }[action];
+	const scheduled = (r: Row) => r.status === 'open' && r.open_time * 1000 > Date.now();
+
+	async function setStatus(r: Row, action: 'open' | 'start' | 'close' | 'annul') {
+		const verb = { open: 'Open', start: 'Open now', close: 'Close', annul: 'Annul' }[action];
+		const done = {
+			open: r.open_time * 1000 > Date.now() ? `Scheduled. It starts taking forecasts on ${fmtDate(r.open_time)}.` : 'Opened.',
+			start: 'Opened. It is taking forecasts now.',
+			close: 'Closed. Scoring waits until you resolve it.',
+			annul: 'Annulled. It will not be scored.'
+		}[action];
 		if (!confirm(`${verb} “${r.title}”? This can't be undone.`)) return;
 		error = '';
 		try {
@@ -481,7 +488,7 @@
 								{#if r.status === 'draft' && needsNumber(r.title)}<span class="needs">needs [X]</span>{/if}
 							</td>
 							<td>
-								{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}{r.status === 'resolved' && !r.scored ? ', scoring…' : ''}
+								{#if scheduled(r)}opens {fmtDate(r.open_time)}{:else}{r.status}{r.status === 'resolved' ? ` ${r.resolution?.toUpperCase()}` : ''}{r.status === 'resolved' && !r.scored ? ', scoring…' : ''}{/if}
 							</td>
 							<td class="num hide-sm">{r.n_forecasters}</td>
 							<td class="num hide-sm">{pct(r.community_p)}</td>
@@ -489,7 +496,8 @@
 							<td class="actions">
 								<button class="link-btn" onclick={() => edit(r)}>Edit</button>
 								{#if r.status === 'draft'}<button class="link-btn" onclick={() => setStatus(r, 'open')}>Open</button>{/if}
-								{#if r.status === 'open'}<button class="link-btn" onclick={() => setStatus(r, 'close')}>Close now</button>{/if}
+								{#if scheduled(r)}<button class="link-btn" onclick={() => setStatus(r, 'start')}>Open now</button>
+								{:else if r.status === 'open'}<button class="link-btn" onclick={() => setStatus(r, 'close')}>Close now</button>{/if}
 								{#if r.status === 'closed'}
 									<button class="link-btn" onclick={() => startResolve(r)}>Resolve</button>
 									<button class="link-btn" onclick={() => setStatus(r, 'annul')}>Annul</button>
