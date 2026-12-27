@@ -39,6 +39,7 @@ import {
 } from './auth';
 import { getCookie } from 'hono/cookie';
 import { embedHtml } from './embed';
+import * as M from './monthly';
 
 type Vars = { user: SessionUser | null };
 type C = Context<{ Bindings: Env; Variables: Vars }>;
@@ -120,6 +121,7 @@ type QuestionRow = {
 	community_p: number | null;
 	n_forecasters: number;
 	scored: number;
+	resolved_at: number | null;
 	created_at: number;
 };
 
@@ -295,7 +297,7 @@ app.get('/api/users/:username', (c) =>
 		c.req.url,
 		TTL.profile,
 		async () => {
-			const user = await first<{ id: string }>(
+			const user = await first<{ id: string; founder: number }>(
 				c.env.DB,
 				'SELECT id, username, display_name, bio, avatar_url, created_at, is_admin AS founder FROM users WHERE username = ?',
 				c.req.param('username').toLowerCase()
@@ -304,7 +306,7 @@ app.get('/api/users/:username', (c) =>
 			const [scores, awaiting] = await Promise.all([
 				all(
 					c.env.DB,
-					`SELECT s.question_id, q.slug, q.title, s.brier, s.community_brier, s.relative, s.coverage, s.final_p, s.outcome, s.created_at
+					`SELECT s.question_id, q.slug, q.title, s.brier, s.community_brier, s.relative, s.coverage, s.final_p, s.outcome, s.created_at, q.resolved_at
 					   FROM scores s JOIN questions q ON q.id = s.question_id
 					  WHERE s.user_id = ? AND q.status = 'resolved' ORDER BY s.created_at DESC`,
 					user!.id
@@ -319,7 +321,8 @@ app.get('/api/users/:username', (c) =>
 			]);
 			// Note: `awaiting` shows the latest forecast, which is the final one because forecasts stop at close.
 			const cal = scores as { final_p: number; outcome: number }[];
-			return c.json({ user, scores, awaiting, calibration: S.calibration(cal), calibration_error: S.calibrationError(cal) });
+			const months = await monthlyRecap(c.env.DB, user!.id, !!user!.founder, scores as RecapScore[]);
+			return c.json({ user, scores, awaiting, months, calibration: S.calibration(cal), calibration_error: S.calibrationError(cal) });
 		},
 		waitUntil(c)
 	)
@@ -374,6 +377,93 @@ app.get('/api/leaderboard', (c) =>
 		waitUntil(c)
 	)
 );
+
+// Monthly standings. The open month (and a finished month still being scored) is live; earlier months are frozen.
+app.get('/api/leaderboard/monthly', (c) =>
+	cached(
+		c.req.url,
+		TTL.leaderboard,
+		async () => {
+			const current = M.monthOf(now());
+			const month = c.req.query('month') || current;
+			if (!M.MONTH_RE.test(month) || month > current) fail(400, 'month: use YYYY-MM, and not a future month.');
+			const frozen = await M.frozenStandings(c.env.DB, month);
+			const items = frozen ? frozen.rows : await M.liveStandings(c.env.DB, month, 100);
+			const n_questions = frozen ? frozen.n_questions : await M.questionsResolvedIn(c.env.DB, month);
+			const past = await all<{ month: string }>(
+				c.env.DB,
+				`SELECT DISTINCT strftime('%Y-%m', resolved_at, 'unixepoch') AS month FROM questions
+				  WHERE status = 'resolved' AND resolved_at IS NOT NULL ORDER BY month DESC LIMIT 36`
+			);
+			const months = [current, ...past.map((r) => r.month).filter((m) => m !== current)];
+			const founder = await first(c.env.DB, 'SELECT username, display_name FROM users WHERE is_admin = 1 ORDER BY created_at, id LIMIT 1');
+			return c.json({
+				month,
+				current: month === current,
+				final: !!frozen,
+				min_resolved: M.MONTHLY_MIN_RESOLVED,
+				n_questions,
+				items,
+				months,
+				founder: founder ?? null
+			});
+		},
+		waitUntil(c)
+	)
+);
+
+type RecapScore = { slug: string; title: string; brier: number; relative: number; resolved_at: number | null };
+
+/** Per-month summary for a profile: questions resolved, how often they beat the crowd, best call and rank. */
+async function monthlyRecap(db: D1Database, userId: string, founder: boolean, scores: RecapScore[]) {
+	const byMonth = new Map<string, RecapScore[]>();
+	for (const sc of scores) {
+		if (sc.resolved_at == null) continue;
+		const m = M.monthOf(sc.resolved_at);
+		byMonth.set(m, [...(byMonth.get(m) ?? []), sc]);
+	}
+	if (!byMonth.size) return [];
+	const [ranks, finals] = await Promise.all([
+		all<{ month: string; rank: number; n_ranked: number }>(
+			db,
+			'SELECT r.month, r.rank, f.n_ranked FROM monthly_results r JOIN months_final f ON f.month = r.month WHERE r.user_id = ?',
+			userId
+		),
+		all<{ month: string }>(db, 'SELECT month FROM months_final ORDER BY month DESC LIMIT 120')
+	]);
+	const rankOf = new Map(ranks.map((r) => [r.month, r]));
+	const frozen = new Set(finals.map((r) => r.month));
+	const out = [];
+	for (const [month, list] of [...byMonth].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 24)) {
+		const n = list.length;
+		const best = list.reduce<RecapScore | null>((b, x) => (x.relative > 0 && (!b || x.relative > b.relative) ? x : b), null);
+		let rank: number | null = null;
+		let n_ranked: number | null = null;
+		const final = frozen.has(month);
+		if (final) {
+			rank = rankOf.get(month)?.rank ?? null;
+			n_ranked = rankOf.get(month)?.n_ranked ?? null;
+		} else if (!founder && n >= M.MONTHLY_MIN_RESOLVED) {
+			// Live month: at most the current one and one still being scored, so this runs rarely.
+			const live = await M.liveStandings(db, month);
+			rank = live.find((r) => r.user_id === userId)?.rank ?? null;
+			n_ranked = live.length;
+		}
+		out.push({
+			month,
+			final,
+			n_resolved: n,
+			n_beat: list.filter((x) => x.relative > 0).length,
+			mean_relative: list.reduce((a, x) => a + x.relative, 0) / n,
+			mean_brier: list.reduce((a, x) => a + x.brier, 0) / n,
+			qualified: n >= M.MONTHLY_MIN_RESOLVED,
+			rank,
+			n_ranked,
+			best: best ? { slug: best.slug, title: best.title, relative: best.relative } : null
+		});
+	}
+	return out;
+}
 
 // ---- embed ------------------------------------------------------------------
 
@@ -643,7 +733,7 @@ app.get('/api/admin/questions', async (c) => {
 	requireAdmin(c);
 	const items = await all(
 		c.env.DB,
-		`SELECT id, slug, title, status, resolution, region, category, open_time, close_time, resolve_by, featured, n_forecasters, community_p, scored
+		`SELECT id, slug, title, status, resolution, region, category, open_time, close_time, resolve_by, featured, n_forecasters, community_p, scored, resolved_at
 		   FROM questions ORDER BY created_at DESC LIMIT 3000`
 	);
 	return c.json({ items });
@@ -871,10 +961,11 @@ app.post('/api/admin/questions/:id/status', async (c) => {
 		// Scores are written by the cron Worker in batches (scored = 0 until done).
 		await run(
 			c.env.DB,
-			"UPDATE questions SET status = 'resolved', resolution = ?, resolution_note = ?, resolution_link = ?, scored = 0 WHERE id = ? AND status = 'closed'",
+			"UPDATE questions SET status = 'resolved', resolution = ?, resolution_note = ?, resolution_link = ?, resolved_at = ?, scored = 0 WHERE id = ? AND status = 'closed'",
 			body.resolution,
 			body.resolution_note,
 			body.resolution_link,
+			t,
 			cur.id
 		);
 	} else {

@@ -96,3 +96,9 @@ export function toLocalInput(t: number): string {
 export function fromLocalInput(s: string): number {
 	return Math.floor(new Date(s + ':00Z').getTime() / 1000);
 }
+
+/** 'YYYY-MM' → 'January 2027' (UTC months). */
+export function fmtMonth(month: string): string {
+	const [y, m] = month.split('-').map(Number);
+	return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}

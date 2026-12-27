@@ -24,6 +24,7 @@ export interface Question {
 	community_p: number | null;
 	n_forecasters: number;
 	scored: number;
+	resolved_at: number | null;
 	created_at: number;
 	/** Public record of changes to the resolution terms after forecasts existed (question detail only). */
 	amendments?: Amendment[];

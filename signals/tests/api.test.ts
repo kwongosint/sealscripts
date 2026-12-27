@@ -6,6 +6,7 @@ import { app } from '../server/app';
 import { sha256Hex } from '../server/auth';
 import type { Env } from '../server/db';
 import { scoreBatch } from '../cron/worker';
+import { freezeFinishedMonth, monthOf, monthRange } from '../server/monthly';
 
 const E = env as unknown as Env;
 const ORIGIN = 'https://signals.test';
@@ -400,5 +401,127 @@ describe('founder transparency', () => {
 		await addQuestion('done-q', 'resolved', -7200, -3600);
 		const res = await patch('q_doneq', { resolution_source: 'Another source', amendment_note: 'Trying to change it after the fact.' });
 		expect(res.status).toBe(400);
+	});
+});
+
+describe('monthly standings', () => {
+	const current = monthOf(now());
+	const [curStart] = monthRange(current);
+	const prev = monthOf(curStart - 86400);
+	const [prevStart] = monthRange(prev);
+
+	// Insert resolved, scored questions with scores. `rel` maps user id → relative score on each question.
+	async function seedMonth(prefix: string, resolvedAt: number, rel: Record<string, number>, scored = 1, users: Record<string, number> = {}) {
+		for (let k = 0; k < 3; k++) {
+			const qid = `${prefix}${k}`;
+			const stmts = [
+				E.DB.prepare(
+					`INSERT INTO questions (id, slug, title, resolution_criteria, resolution_source, region, category, open_time, close_time, resolve_by, status, resolution, scored, resolved_at, created_at)
+					 VALUES (?, ?, ?, 'criteria text', 'source', 'ID', 'trade', ?, ?, ?, 'resolved', 'yes', ?, ?, ?)`
+				).bind(qid, `${prefix}-q-${k}`, `Monthly ${prefix} ${k}?`, resolvedAt - 30 * 86400, resolvedAt - 86400, resolvedAt, scored, resolvedAt + k, resolvedAt - 30 * 86400)
+			];
+			for (const [uid, r] of Object.entries(rel)) {
+				if (k >= (users[uid] ?? 3)) continue; // users[uid] = how many of the 3 questions this user forecast
+				stmts.push(
+					E.DB.prepare(
+						'INSERT INTO scores (user_id, question_id, brier, community_brier, relative, coverage, final_p, outcome, created_at) VALUES (?, ?, ?, ?, ?, 1, 0.7, 1, ?)'
+					).bind(uid, qid, 0.2 - r, 0.2, r + k * 0.01, resolvedAt)
+				);
+			}
+			await E.DB.batch(stmts);
+		}
+	}
+
+	beforeAll(async () => {
+		await addUser('mona');
+		await addUser('milo');
+		await addUser('mira');
+		const rel = { u_mona: 0.1, u_milo: 0.05, u_mira: 0.3, u_admin: 0.2 };
+		// Mira forecasts only 2 of the 3 questions, so she has too few to be ranked this month.
+		await seedMonth('mcur', curStart + 60, rel, 1, { u_mira: 2 });
+		await seedMonth('mprev', prevStart + 3600, rel, 1, { u_mira: 2 });
+	});
+
+	it('ranks the current month live, without admins or forecasters under the minimum', async () => {
+		const res = (await (await call('/api/leaderboard/monthly')).json()) as {
+			month: string;
+			current: boolean;
+			final: boolean;
+			min_resolved: number;
+			n_questions: number;
+			items: { username: string; rank: number; n_resolved: number }[];
+			months: string[];
+			founder: { username: string } | null;
+		};
+		expect(res.month).toBe(current);
+		expect(res.current).toBe(true);
+		expect(res.final).toBe(false);
+		expect(res.min_resolved).toBe(3);
+		expect(res.n_questions).toBeGreaterThanOrEqual(3);
+		const names = res.items.map((e) => e.username);
+		expect(names.slice(0, 2)).toEqual(['mona', 'milo']);
+		expect(res.items[0].rank).toBe(1);
+		expect(names).not.toContain('admin');
+		expect(names).not.toContain('mira');
+		expect(res.months[0]).toBe(current);
+		expect(res.months).toContain(prev);
+		expect(res.founder?.username).toBe('admin');
+		expect((await call('/api/leaderboard/monthly?month=2999-01')).status).toBe(400);
+		expect((await call('/api/leaderboard/monthly?month=nope')).status).toBe(400);
+	});
+
+	it('freezes a finished month once every question in it is scored', async () => {
+		await E.DB.prepare("UPDATE questions SET scored = 0 WHERE id = 'mprev1'").run();
+		expect(await freezeFinishedMonth(E.DB, now())).toBeNull(); // still being scored
+		await E.DB.prepare("UPDATE questions SET scored = 1 WHERE id = 'mprev1'").run();
+		expect(await freezeFinishedMonth(E.DB, now())).toBe(prev);
+		expect(await freezeFinishedMonth(E.DB, now())).toBeNull(); // nothing left to freeze
+
+		const fin = await E.DB.prepare('SELECT n_questions, n_ranked FROM months_final WHERE month = ?').bind(prev).first<{ n_questions: number; n_ranked: number }>();
+		expect(fin).toEqual({ n_questions: 3, n_ranked: 2 });
+
+		// Frozen standings don't move, even if someone's admin flag changes afterwards.
+		await E.DB.prepare("UPDATE users SET is_admin = 1 WHERE id = 'u_milo'").run();
+		const res = (await (await call(`/api/leaderboard/monthly?month=${prev}`)).json()) as {
+			final: boolean;
+			n_questions: number;
+			items: { username: string; rank: number }[];
+		};
+		await E.DB.prepare("UPDATE users SET is_admin = 0 WHERE id = 'u_milo'").run();
+		expect(res.final).toBe(true);
+		expect(res.n_questions).toBe(3);
+		expect(res.items.map((e) => [e.username, e.rank])).toEqual([
+			['mona', 1],
+			['milo', 2]
+		]);
+	});
+
+	it('gives each profile a monthly recap with rank and best call', async () => {
+		type Recap = { month: string; final: boolean; n_resolved: number; n_beat: number; qualified: boolean; rank: number | null; n_ranked: number | null; best: { slug: string } | null };
+		const mona = ((await (await call('/api/users/mona')).json()) as { months: Recap[] }).months;
+		expect(mona.map((m) => m.month)).toEqual([current, prev]);
+		expect(mona[0]).toMatchObject({ final: false, n_resolved: 3, n_beat: 3, qualified: true, rank: 1 });
+		expect(mona[1]).toMatchObject({ final: true, rank: 1, n_ranked: 2, best: { slug: 'mprev-q-2' } });
+
+		const mira = ((await (await call('/api/users/mira')).json()) as { months: Recap[] }).months;
+		expect(mira[0]).toMatchObject({ n_resolved: 2, qualified: false, rank: null });
+
+		const founder = ((await (await call('/api/users/admin?recap=1')).json()) as { months: Recap[] }).months;
+		const cur = founder.find((m) => m.month === current);
+		expect(cur).toMatchObject({ qualified: true, rank: null });
+	});
+
+	it('stamps resolved_at when a question is resolved', async () => {
+		await addQuestion('stamp-me', 'closed', -7200, -3600);
+		const t = now();
+		const res = await call('/api/admin/questions/q_stampme/status', {
+			method: 'POST',
+			as: admin,
+			body: JSON.stringify({ action: 'resolve', resolution: 'no', resolution_note: 'The figure came in below.', resolution_link: 'https://example.test/release' })
+		});
+		expect(res.status).toBe(200);
+		const q = (await res.json()) as { resolved_at: number };
+		expect(q.resolved_at).toBeGreaterThanOrEqual(t);
+		expect(q.resolved_at).toBeLessThanOrEqual(now());
 	});
 });
