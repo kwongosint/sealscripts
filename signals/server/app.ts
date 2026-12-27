@@ -950,7 +950,8 @@ app.post('/api/admin/questions/:id/status', async (c) => {
 	if (body.action === 'open') {
 		// The scoring window starts when the question actually opens.
 		if (/\[X\]/i.test(`${cur.title} ${cur.resolution_criteria}`)) fail(400, 'Replace [X] in the title and resolution criteria with a real number before opening.');
-		const openTime = Math.max(cur.open_time, t);
+		// Open means open now, whatever open date a draft was imported with.
+		const openTime = t;
 		if (cur.close_time <= openTime) fail(400, 'close_time must be in the future to open a question.');
 		await run(c.env.DB, "UPDATE questions SET status = 'open', open_time = ? WHERE id = ? AND status = 'draft'", openTime, cur.id);
 	} else if (body.action === 'close') {
