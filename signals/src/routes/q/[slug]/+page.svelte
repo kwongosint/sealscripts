@@ -108,7 +108,8 @@
 		const row = (label: string, o: number) => ({ label, brier: (p - o) ** 2, rel: c === null ? null : (c - o) ** 2 - (p - o) ** 2 });
 		return { crowd: c, rows: [row('YES', 1), row('NO', 0)] };
 	});
-	const canForecast = $derived(!!q && q.status === 'open' && nowMs < closeMs);
+	const canForecast = $derived(!!q && q.status === 'open' && nowMs >= openMs && nowMs < closeMs);
+	const notYetOpen = $derived(!!q && q.status === 'open' && nowMs < openMs);
 	const embedCode = $derived(
 		q ? `<iframe src="${page.url.origin}/embed/q/${q.slug}" width="360" height="190" style="border:0" title="${q.title.replace(/"/g, '&quot;')}"></iframe>` : ''
 	);
@@ -195,6 +196,8 @@
 							{#if canForecast}
 								{q.n_forecasters === 0 ? 'Nobody has forecast yet.' : `${q.n_forecasters} ${q.n_forecasters === 1 ? 'person has' : 'people have'} forecast so far.`}
 								The crowd forecast appears once {MIN_CROWD} people have, so nobody can work out anyone else's number.
+							{:else if notYetOpen}
+								Forecasting opens on {fmtDate(q.open_time)}. The crowd forecast appears once {MIN_CROWD} people have forecast.
 							{:else}
 								Fewer than {MIN_CROWD} people forecast, so there is no crowd forecast.
 							{/if}
@@ -324,6 +327,8 @@
 							</button>
 						</form>
 					{/if}
+				{:else if notYetOpen}
+					<p>Forecasting opens on {fmtDate(q.open_time)}.</p>
 				{:else if q.status === 'open'}
 					<p>Forecasting has closed.</p>
 				{:else if !myLatest}

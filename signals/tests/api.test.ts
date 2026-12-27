@@ -525,3 +525,33 @@ describe('monthly standings', () => {
 		expect(q.resolved_at).toBeLessThanOrEqual(now());
 	});
 });
+
+describe('scheduled questions', () => {
+	it('refuses forecasts before open_time and lets the admin open it now', async () => {
+		const t = now();
+		await E.DB.prepare(
+			`INSERT INTO questions (id, slug, title, resolution_criteria, resolution_source, region, category, open_time, close_time, resolve_by, status, created_at)
+			 VALUES ('q_sched', 'sched-q', 'Scheduled question?', 'criteria text', 'source', 'CN', 'trade', ?, ?, ?, 'open', ?)`
+		)
+			.bind(t + 30 * 86400, t + 60 * 86400, t + 70 * 86400, t)
+			.run();
+		const tryForecast = () => call('/api/questions/sched-q/forecast', { method: 'POST', as: alice, body: JSON.stringify({ probability: 0.4 }) });
+		const before = await tryForecast();
+		expect(before.status).toBe(400);
+		expect(((await before.json()) as { error: string }).error).toMatch(/not opened yet/);
+
+		// Its open date can still move while nothing has been forecast, but not into the past.
+		const later = t + 40 * 86400;
+		expect((await call('/api/admin/questions/q_sched', { method: 'PATCH', as: admin, body: JSON.stringify({ open_time: later }) })).status).toBe(200);
+		expect((await call('/api/admin/questions/q_sched', { method: 'PATCH', as: admin, body: JSON.stringify({ open_time: t - 10 }) })).status).toBe(400);
+
+		const start = await call('/api/admin/questions/q_sched/status', { method: 'POST', as: admin, body: JSON.stringify({ action: 'start' }) });
+		expect(start.status).toBe(200);
+		expect(((await start.json()) as { open_time: number }).open_time).toBeLessThanOrEqual(now());
+		expect((await tryForecast()).status).toBe(201);
+
+		// Once it is taking forecasts, neither works any more.
+		expect((await call('/api/admin/questions/q_sched/status', { method: 'POST', as: admin, body: JSON.stringify({ action: 'start' }) })).status).toBe(400);
+		expect((await call('/api/admin/questions/q_sched', { method: 'PATCH', as: admin, body: JSON.stringify({ open_time: t + 86400 }) })).status).toBe(400);
+	});
+});

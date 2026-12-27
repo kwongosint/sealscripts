@@ -866,7 +866,11 @@ app.patch('/api/admin/questions/:id', async (c) => {
 	}
 	const timeKeys = ['open_time', 'close_time', 'resolve_by'] as const;
 	if (final && timeKeys.some((k) => body[k] !== undefined && body[k] !== cur[k])) fail(400, `Times can't change after a question is ${cur.status}.`);
-	if (cur.status !== 'draft' && body.open_time !== undefined && body.open_time !== cur.open_time) fail(400, "open_time can't change once a question is open.");
+	if (cur.status !== 'draft' && body.open_time !== undefined && body.open_time !== cur.open_time) {
+		// Until it starts taking forecasts, a scheduled question's open date can still move (but not into the past).
+		if (cur.open_time <= now()) fail(400, "open_time can't change once a question is taking forecasts.");
+		if (body.open_time < now()) fail(400, 'Use Open now to start a scheduled question immediately.');
+	}
 	if (cur.status === 'open' && body.close_time !== undefined && body.close_time <= now()) fail(400, 'close_time must be in the future (use Close to close now).');
 	if (cur.status !== 'draft' && body.slug !== undefined && body.slug !== cur.slug) fail(400, "slug can't change once a question is published (links would break).");
 	checkTimes({ open_time: body.open_time ?? cur.open_time, close_time: body.close_time ?? cur.close_time, resolve_by: body.resolve_by ?? cur.resolve_by });
@@ -910,6 +914,7 @@ app.patch('/api/admin/questions/:id', async (c) => {
 
 const StatusSchema = v.variant('action', [
 	v.object({ action: v.literal('open') }),
+	v.object({ action: v.literal('start') }), // open a scheduled question now
 	v.object({ action: v.literal('close') }),
 	v.object({
 		action: v.literal('resolve'),
@@ -929,6 +934,15 @@ app.post('/api/admin/questions/:id/status', async (c) => {
 	const q = await first<QuestionRow>(c.env.DB, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, c.req.param('id'));
 	if (!q) fail(404, 'Question not found.');
 	const cur = q as QuestionRow;
+	if (body.action === 'start') {
+		// An open question whose open_time is still ahead takes no forecasts yet, so moving its
+		// start to now changes nothing anyone has done.
+		const t = now();
+		if (cur.status !== 'open' || cur.open_time <= t) fail(400, 'Only a question that is scheduled to open later can be opened now.');
+		await run(c.env.DB, "UPDATE questions SET open_time = ? WHERE id = ? AND status = 'open' AND open_time > ?", t, cur.id, t);
+		await purgeQuestion(c, cur.slug);
+		return c.json(await first(c.env.DB, `SELECT ${QUESTION_COLUMNS} FROM questions WHERE id = ?`, cur.id));
+	}
 	const to = { open: 'open', close: 'closed', resolve: 'resolved', annul: 'annulled' }[body.action];
 	if (!S.canTransition(cur.status, to)) fail(400, `Can't go from ${cur.status} to ${to}. Allowed: draft → open → closed → resolved or annulled.`);
 	const t = now();
