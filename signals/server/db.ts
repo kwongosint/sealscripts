@@ -127,7 +127,7 @@ export function insertMany(
 /** Public question columns (never anything private; questions hold nothing private anyway). */
 export const QUESTION_COLUMNS = `id, slug, title, body, resolution_criteria, resolution_source, region, category, type,
   open_time, close_time, resolve_by, status, resolution, resolution_note, resolution_link, featured,
-  community_p, n_forecasters, scored, created_at`;
+  community_p, n_forecasters, scored, resolved_at, created_at`;
 
 /** Columns for question cards in lists. */
 export const CARD_COLUMNS = `id, slug, title, region, category, status, resolution, open_time, close_time,

@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { api, errorMessage, type Me } from '#lib/api.ts';
 	import { auth } from '#lib/auth.svelte.ts';
-	import { pct, num, signed } from '#lib/format.ts';
+	import { pct, num, signed, fmtMonth } from '#lib/format.ts';
 	import CalibrationChart from '#lib/CalibrationChart.svelte';
 	import FounderLabel from '#lib/FounderLabel.svelte';
 	import FounderNote from '#lib/FounderNote.svelte';
@@ -21,6 +21,18 @@
 			outcome: number;
 		}[];
 		awaiting: { slug: string; title: string; close_time: number; probability: number }[];
+		months: {
+			month: string;
+			final: boolean;
+			n_resolved: number;
+			n_beat: number;
+			mean_relative: number;
+			mean_brier: number;
+			qualified: boolean;
+			rank: number | null;
+			n_ranked: number | null;
+			best: { slug: string; title: string; relative: number } | null;
+		}[];
 		calibration: { lo: number; hi: number; n: number; mean_p: number | null; yes_rate: number | null }[];
 		calibration_error: number | null;
 	};
@@ -149,6 +161,35 @@
 	</section>
 	{#if profile.user.founder}<FounderNote />{/if}
 
+	{#if profile.months.length}
+		<section class="recap" aria-labelledby="recap-h">
+			<h2 id="recap-h" class="label">Monthly recap</h2>
+			<ul class="months">
+				{#each profile.months as m (m.month)}
+					<li>
+						<h3>{fmtMonth(m.month)}</h3>
+						{#if m.rank}
+							<p class="place"><span class={["num rank-n", { podium: m.rank <= 3 }]}>#{m.rank}</span> of {m.n_ranked}{m.final ? '' : ' so far'}</p>
+						{:else if profile.user.founder}
+							<p class="place">Scored, not ranked</p>
+						{:else if !m.qualified}
+							<p class="place">Not ranked</p>
+						{:else}
+							<p class="place">Not ranked yet</p>
+						{/if}
+						<p>
+							{m.n_resolved} question{m.n_resolved === 1 ? '' : 's'} resolved. Beat the crowd on {m.n_beat}.
+							{#if !m.qualified && !profile.user.founder}A rank needs at least 3.{/if}
+						</p>
+						{#if m.best}
+							<p>Best call: <a href="/q/{m.best.slug}">{m.best.title}</a> <span class="num pos">{signed(m.best.relative)}</span> vs. the crowd.</p>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<div class="grid">
 		<section aria-labelledby="calib-h">
 			<h2 id="calib-h" class="label">Calibration</h2>
@@ -255,6 +296,40 @@
 	}
 	.ruled tbody tr:last-child td {
 		border-bottom: 1px solid var(--line);
+	}
+	.recap {
+		margin: 0 0 var(--s7);
+	}
+	.months {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: var(--s5) var(--s6);
+	}
+	.months li {
+		padding-top: var(--s4);
+		border-top: 1px solid var(--line);
+	}
+	.months h3 {
+		margin: 0 0 var(--s2);
+		font-size: var(--fs-md);
+	}
+	.months p {
+		margin: 0 0 var(--s2);
+	}
+	.place {
+		font-size: var(--fs-lg);
+		font-weight: 600;
+		color: #fff;
+	}
+	.rank-n {
+		font-size: var(--fs-xl);
+		letter-spacing: -0.03em;
+	}
+	.rank-n.podium {
+		color: var(--brand);
 	}
 	.stat-label {
 		font-size: var(--fs-sm);

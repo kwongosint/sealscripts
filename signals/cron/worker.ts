@@ -4,9 +4,11 @@
 //   1. close open questions whose close_time has passed
 //   2. snapshot quiet open questions (none in 60 min) and refresh sparklines
 //   3. score resolved questions (scored = 0) in batches; rebuild leaderboard rows
-//   4. at 04:00–04:09 UTC, delete expired sessions
+//   4. once an hour, freeze the standings of a finished month (see server/monthly.ts)
+//   5. at 04:00–04:09 UTC, delete expired sessions
 
 import * as S from '../server/scoring';
+import { freezeFinishedMonth } from '../server/monthly';
 import { type Env, all, first, run, batch, stmt, insertMany, now, flushUsage } from '../server/db';
 
 const SCORE_USERS_PER_RUN = 200;
@@ -124,10 +126,11 @@ export async function tick(env: Env, at: Date = new Date()): Promise<Record<stri
 	const closed = await closeDue(db, t);
 	const snapshots = await snapshotQuiet(db, t);
 	const scoring = await scoreBatch(db, t);
+	const monthFrozen = at.getUTCMinutes() < 10 ? await freezeFinishedMonth(db, t) : null;
 	let sessionsDeleted = 0;
 	if (at.getUTCHours() === 4 && at.getUTCMinutes() < 10) sessionsDeleted = await cleanSessions(db, t);
 	await flushUsage(db, true);
-	return { closed, snapshots, ...scoring, sessionsDeleted };
+	return { closed, snapshots, ...scoring, monthFrozen, sessionsDeleted };
 }
 
 export default {

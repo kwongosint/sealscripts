@@ -43,6 +43,11 @@
 			resolved questions. Being right early, and consistently, is what moves you up.
 		</li>
 		<li>
+			<strong>Monthly standings</strong> use the same score, counting only the questions resolved in that calendar month (UTC), with
+			a minimum of three. Everyone starts fresh each month. When a month ends and its questions are scored, its standings are final
+			and never change. Your profile keeps a recap of every month: your rank, how often you beat the crowd, and your best call.
+		</li>
+		<li>
 			<strong>Calibration</strong> on your profile shows, for forecasts in each 10% band, how often the event actually happened. If your
 			70% forecasts come true about 70% of the time, you're well calibrated.
 		</li>

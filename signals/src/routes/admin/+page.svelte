@@ -2,12 +2,12 @@
 	import { onMount } from 'svelte';
 	import { api, errorMessage, type Question, type Status } from '#lib/api.ts';
 	import { auth, refreshAuth } from '#lib/auth.svelte.ts';
-	import { REGIONS, CATEGORIES, STATUS_LABEL, pct, fmtDate, toLocalInput, fromLocalInput } from '#lib/format.ts';
+	import { REGIONS, CATEGORIES, STATUS_LABEL, pct, fmtDate, fmtMonth, toLocalInput, fromLocalInput } from '#lib/format.ts';
 	import { readLibrary } from '#lib/library.ts';
 
 	type Row = Pick<
 		Question,
-		'id' | 'slug' | 'title' | 'status' | 'resolution' | 'region' | 'category' | 'open_time' | 'close_time' | 'resolve_by' | 'featured' | 'n_forecasters' | 'community_p' | 'scored'
+		'id' | 'slug' | 'title' | 'status' | 'resolution' | 'region' | 'category' | 'open_time' | 'close_time' | 'resolve_by' | 'featured' | 'n_forecasters' | 'community_p' | 'scored' | 'resolved_at'
 	>;
 	type Usage = {
 		day: string;
@@ -92,6 +92,21 @@
 
 	const shown = $derived(filter === 'all' ? rows : rows.filter((r) => r.status === filter));
 	const pending = $derived(rows.filter((r) => r.status === 'resolved' && !r.scored).length);
+
+	// Monthly pipeline: a question counts toward the month it is resolved in (UTC).
+	const monthKey = (t: number) => new Date(t * 1000).toISOString().slice(0, 7);
+	const pipeline = $derived.by(() => {
+		const d = new Date();
+		const thisM = d.toISOString().slice(0, 7);
+		const nextM = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString().slice(0, 7);
+		const live = (r: Row) => r.status === 'open' || r.status === 'closed';
+		const count = (m: string) => ({
+			resolved: rows.filter((r) => r.status === 'resolved' && r.resolved_at && monthKey(r.resolved_at) === m).length,
+			due: rows.filter((r) => live(r) && monthKey(r.resolve_by) === m).length,
+			drafts: rows.filter((r) => r.status === 'draft' && monthKey(r.resolve_by) === m).length
+		});
+		return { thisM, nextM, now: count(thisM), next: count(nextM) };
+	});
 
 	function newQuestion() {
 		form = blank();
@@ -430,6 +445,18 @@
 			<button class="btn secondary" type="button" onclick={() => (resolving = null)}>Cancel</button>
 		</form>
 	{/if}
+
+	<section class="panel pipeline" aria-labelledby="pipe-h">
+		<h2 id="pipe-h">Monthly pipeline</h2>
+		<p>
+			<strong>{fmtMonth(pipeline.thisM)}:</strong> {pipeline.now.resolved} resolved, {pipeline.now.due} open or closed with a resolve-by date this month,
+			{pipeline.now.drafts} drafts.
+		</p>
+		<p>
+			<strong>{fmtMonth(pipeline.nextM)}:</strong> {pipeline.next.due} open or closed with a resolve-by date next month, {pipeline.next.drafts} drafts.
+			Forecasters need at least 3 questions resolved in a month to be ranked, so aim for 5 or more.
+		</p>
+	</section>
 
 	<section aria-labelledby="list-h">
 		<div class="list-head">
