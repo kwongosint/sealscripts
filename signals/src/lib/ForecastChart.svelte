@@ -1,7 +1,7 @@
 <script lang="ts">
-	// A question's whole life on one timeline: opened → closes, with a "Today" marker.
-	// The crowd (red) and the viewer's own forecast (white) are stepped lines that
-	// carry on up to today. No clock times: only the open and close dates. uPlot.
+	// The crowd (red) and the viewer's own forecast (white) as stepped lines that carry
+	// on up to today (or the close). The time axis covers only the span with data, edge
+	// to edge, and shows no dates; hovering shows the date. uPlot.
 	import uPlot from 'uplot';
 	import 'uplot/dist/uPlot.min.css';
 	import { onDestroy } from 'svelte';
@@ -26,11 +26,13 @@
 	let readout = $state('');
 
 	const day = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-	const shortDay = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 	// Where the lines stop: today while open, the close time once closed.
 	const today = $derived(Math.min(Math.max(now, start), end));
-	const isOpen = $derived(now < end);
+	// Where they start: the first point of either line.
+	const first = $derived(Math.min(...[...community, ...mine].map((s) => s.t).filter((t) => t >= start && t <= today), today));
+	const from = $derived(first);
+	const to = $derived(Math.max(today, first + 60_000));
 
 	/** Step value of `series` at time t (null before its first point). */
 	function stepAt(series: { t: number; p: number }[], t: number): number | null {
@@ -45,11 +47,11 @@
 	function buildData(): uPlot.AlignedData {
 		const comm = community.slice().sort((a, b) => a.t - b.t);
 		const me = mine.slice().sort((a, b) => a.t - b.t);
-		const xs = new Set<number>([start, today, end]);
+		const xs = new Set<number>([from, to]);
 		for (const s of comm) if (s.t >= start && s.t <= today) xs.add(s.t);
 		for (const m of me) if (m.t >= start && m.t <= today) xs.add(m.t);
 		const x = Array.from(xs).sort((a, b) => a - b);
-		const after = (t: number) => t > today; // nothing is drawn past today
+		const after = (t: number) => t > to;
 		return [
 			x.map((t) => t / 1000),
 			x.map((t) => (after(t) ? null : stepAt(comm, t))),
@@ -73,7 +75,6 @@
 		const muted = css.getPropertyValue('--text-muted').trim() || '#8f8f8f';
 		const line = css.getPropertyValue('--line').trim() || '#2c2c30';
 		const font = `12px ${css.getPropertyValue('--font-ui').trim() || 'sans-serif'}`;
-		const todayS = today / 1000;
 
 		const opts: uPlot.Options = {
 			width,
@@ -81,7 +82,7 @@
 			padding: [12, 8, 10, 0],
 			legend: { show: false },
 			cursor: { x: false, y: false, drag: { x: false, y: false }, points: { size: 9 } },
-			scales: { x: { time: true, range: () => [start / 1000, end / 1000] }, y: { range: [0, 100] } },
+			scales: { x: { time: true, range: () => [from / 1000, to / 1000] }, y: { range: [0, 100] } },
 			axes: [
 				// No time labels along the bottom; the dates sit under the chart in HTML.
 				{ show: false },
@@ -102,33 +103,6 @@
 				{ label: 'You', stroke: '#ffffff', width: 2, paths: uPlot.paths.stepped!({ align: 1 }), points: { show: true, size: 9, fill: '#ffffff', stroke: '#ffffff', filter: lastPoint }, spanGaps: false }
 			],
 			hooks: {
-				// The open-to-close frame and the Today marker, drawn under the lines.
-				drawAxes: [
-					(u) => {
-						const ctx = u.ctx;
-						const { left, top, width: w, height: h } = u.bbox;
-						ctx.save();
-						ctx.strokeStyle = line;
-						ctx.lineWidth = 1;
-						ctx.beginPath();
-						ctx.moveTo(left, top);
-						ctx.lineTo(left, top + h);
-						ctx.moveTo(left + w, top);
-						ctx.lineTo(left + w, top + h);
-						ctx.stroke();
-						if (isOpen) {
-							const x = Math.round(u.valToPos(todayS, 'x', true)) + 0.5;
-							ctx.strokeStyle = muted;
-							ctx.setLineDash([4 * devicePixelRatio, 4 * devicePixelRatio]);
-							ctx.beginPath();
-							ctx.moveTo(x, top);
-							ctx.lineTo(x, top + h);
-							ctx.stroke();
-							ctx.setLineDash([]);
-						}
-						ctx.restore();
-					}
-				],
 				setCursor: [
 					(u) => {
 						const i = u.cursor.idx;
@@ -145,18 +119,15 @@
 		};
 		chart?.destroy();
 		chart = new uPlot(opts, buildData(), el);
-		plotW = u_plotWidth(chart);
 	}
-
-	let plotW = $state(600);
-	const u_plotWidth = (u: uPlot) => u.bbox.width / devicePixelRatio;
 
 	$effect(() => {
 		void community;
 		void mine;
 		void start;
 		void end;
-		void today;
+		void from;
+		void to;
 		render();
 	});
 
@@ -170,15 +141,11 @@
 
 	onDestroy(() => chart?.destroy());
 
-	// Position of the Today label along the timeline, as a percentage.
-	const todayPct = $derived(((today - start) / Math.max(1, end - start)) * 100);
-	// Room for an inline "Today" label: about 120px clear of both end labels.
-	const todayInline = $derived(isOpen && (todayPct / 100) * plotW > 130 && (1 - todayPct / 100) * plotW > 130);
 
 	const summary = $derived.by(() => {
 		const last = community.length ? community[community.length - 1] : null;
 		const myLast = mine.length ? mine[mine.length - 1] : null;
-		let s = `Timeline from ${day(start)} to ${day(end)}.`;
+		let s = 'Chart of the forecast over time.';
 		if (last) s += ` Crowd forecast ${Math.round(last.p * 100)}%.`;
 		if (myLast) s += ` Your forecast ${Math.round(myLast.p * 100)}%.`;
 		return s;
@@ -187,17 +154,9 @@
 
 <figure class="chart" aria-label={summary}>
 	<div bind:this={el} class="plot"></div>
-	<div class="dates" aria-hidden="true">
-		<span>Opened {shortDay(start)}</span>
-		{#if todayInline}
-			<span class="today" style="left: {todayPct}%">Today</span>
-		{/if}
-		<span>{isOpen ? 'Closes' : 'Closed'} {shortDay(end)}</span>
-	</div>
 	<div class="key" aria-hidden="true">
-		<span><i class="crowd"></i>Crowd</span>
+		{#if community.length}<span><i class="crowd"></i>Crowd</span>{/if}
 		{#if mine.length}<span><i class="you"></i>You</span>{/if}
-		{#if isOpen && !todayInline}<span><i class="today-key"></i>Today</span>{/if}
 	</div>
 	<p class="readout" aria-hidden="true">{readout}</p>
 	<figcaption class="visually-hidden">{summary}</figcaption>
@@ -211,26 +170,10 @@
 		width: 100%;
 		min-height: 180px;
 	}
-	.dates {
-		position: relative;
-		display: flex;
-		justify-content: space-between;
-		margin: var(--s2) 0 0 46px;
-		font-family: var(--font-ui);
-		font-size: var(--fs-sm);
-		font-weight: 600;
-		color: var(--text);
-	}
-	.dates .today {
-		position: absolute;
-		top: 0;
-		transform: translateX(-50%);
-		color: var(--text);
-	}
 	.key {
 		display: flex;
 		gap: var(--s5);
-		margin: var(--s4) 0 0 46px;
+		margin: var(--s3) 0 0 46px;
 		font-family: var(--font-ui);
 		font-size: var(--fs-sm);
 		color: var(--text);
@@ -249,12 +192,6 @@
 	.key i.you {
 		height: 2px;
 		background: #fff;
-	}
-	.key i.today-key {
-		width: 0;
-		background: none;
-		height: 14px;
-		border-left: 1px dashed var(--text-muted);
 	}
 	.readout {
 		margin: var(--s2) 0 0 46px;
