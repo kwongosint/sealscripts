@@ -29,7 +29,7 @@
 			{:else if p !== null}
 				<span class="figure num">{Math.round(p * 100)}<span class="unit">%</span></span>
 			{:else}
-				<span class="figure none">No crowd yet</span>
+				<span class="figure none">{q.n_forecasters ? `${q.n_forecasters} of 3 forecasters` : 'No forecasts yet'}</span>
 			{/if}
 		</div>
 		{#if live && p !== null}

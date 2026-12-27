@@ -3,7 +3,7 @@
 	import { api, errorMessage, type Question, type MyForecast, type Score } from '#lib/api.ts';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { md } from '#lib/markdown.ts';
-	import { pct, num, signed, fmtDate, fmtDateTime } from '#lib/format.ts';
+	import { pct, num, signed, fmtDate, fmtDateTime, fmtMonth } from '#lib/format.ts';
 	import ForecastChart from '#lib/ForecastChart.svelte';
 	import FounderLabel from '#lib/FounderLabel.svelte';
 	import { ui } from '#lib/ui.svelte.ts';
@@ -98,6 +98,16 @@
 	const communitySeries = $derived(snapshots.map((s) => ({ t: s.t * 1000, p: s.community_p })).filter((s) => s.t < closeMs));
 	const mySeries = $derived(mine.map((f) => ({ t: f.created_at * 1000, p: f.probability })));
 	const myLatest = $derived(mine.length ? mine[mine.length - 1] : null);
+	const MIN_CROWD = 3; // matches MIN_FORECASTERS in server/scoring.ts
+	const fmtMonthOf = (t: number) => fmtMonth(new Date(t * 1000).toISOString().slice(0, 7));
+	// Instant feedback while a question is open: the Brier score each outcome would give right now.
+	const whatIf = $derived.by(() => {
+		if (!q || !myLatest || q.status !== 'open') return null;
+		const p = myLatest.probability;
+		const c = q.community_p;
+		const row = (label: string, o: number) => ({ label, brier: (p - o) ** 2, rel: c === null ? null : (c - o) ** 2 - (p - o) ** 2 });
+		return { crowd: c, rows: [row('YES', 1), row('NO', 0)] };
+	});
 	const canForecast = $derived(!!q && q.status === 'open' && nowMs < closeMs);
 	const embedCode = $derived(
 		q ? `<iframe src="${page.url.origin}/embed/q/${q.slug}" width="360" height="190" style="border:0" title="${q.title.replace(/"/g, '&quot;')}"></iframe>` : ''
@@ -176,9 +186,20 @@
 					<div class="big num">{Math.round(q.community_p * 100)}<span>%</span></div>
 					<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={chartEnd} />
 				{:else}
-					<p class="no-crowd">
-						{canForecast ? 'No crowd forecast yet. Be one of the first three.' : 'No crowd forecast. Fewer than three people forecast.'}
-					</p>
+					<div class="gathering">
+						<div class="big num">{q.n_forecasters}<span class="of">of {MIN_CROWD}</span></div>
+						<div class="slots" aria-hidden="true">
+							{#each Array(MIN_CROWD) as _, i}<span class={{ filled: i < q.n_forecasters }}></span>{/each}
+						</div>
+						<p class="no-crowd">
+							{#if canForecast}
+								{q.n_forecasters === 0 ? 'Nobody has forecast yet.' : `${q.n_forecasters} ${q.n_forecasters === 1 ? 'person has' : 'people have'} forecast so far.`}
+								The crowd forecast appears once {MIN_CROWD} people have, so nobody can work out anyone else's number.
+							{:else}
+								Fewer than {MIN_CROWD} people forecast, so there is no crowd forecast.
+							{/if}
+						</p>
+					</div>
 				{/if}
 			</section>
 
@@ -252,6 +273,30 @@
 
 				{#if myLatest}
 					<p>Your {q.status === 'open' ? 'current' : 'final'} forecast: <strong class="num">{pct(myLatest.probability)}</strong></p>
+				{/if}
+
+				{#if whatIf}
+					<section class="what-if" aria-labelledby="whatif-h">
+						<h3 id="whatif-h">If it closed at these numbers</h3>
+						<table>
+							<thead>
+								<tr><th scope="col">Outcome</th><th class="num" scope="col">Your Brier</th>{#if whatIf.crowd !== null}<th class="num" scope="col">vs. crowd</th>{/if}</tr>
+							</thead>
+							<tbody>
+								{#each whatIf.rows as r (r.label)}
+									<tr>
+										<th scope="row">{r.label}</th>
+										<td class="num">{num(r.brier)}</td>
+										{#if r.rel !== null}<td class="num {r.rel > 0 ? 'pos' : r.rel < 0 ? 'neg' : ''}">{signed(r.rel)}</td>{/if}
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+						<p>
+							Lower Brier is better.{' '}{#if whatIf.crowd !== null}A positive number means you'd beat the crowd.{:else}You'll see how you compare once the crowd forecast appears.{/if}{' '}Your real score also counts how early you forecast.
+						</p>
+						<p>This question resolves by {fmtMonthOf(q.resolve_by)}, so it counts toward that month's standings.</p>
+					</section>
 				{/if}
 
 				{#if canForecast}
@@ -384,8 +429,49 @@
 		overflow-wrap: anywhere;
 	}
 	.no-crowd {
-		font-size: var(--fs-lg);
-		margin: 0;
+		margin: 0 0 var(--s5);
+		max-width: 34rem;
+	}
+	.gathering .big {
+		margin-bottom: var(--s3);
+	}
+	.gathering .big .of {
+		vertical-align: baseline;
+		margin-left: 0.2em;
+		font-size: 0.4em;
+		letter-spacing: -0.02em;
+		color: #fff;
+	}
+	.slots {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 4px;
+		max-width: 22rem;
+		margin: var(--s3) 0 var(--s5);
+	}
+	.slots span {
+		height: 6px;
+		border-radius: 2px;
+		background: var(--line);
+	}
+	.slots span.filled {
+		background: var(--brand);
+	}
+	.what-if {
+		margin: var(--s5) 0;
+		padding-top: var(--s4);
+		border-top: 1px solid var(--line);
+	}
+	.what-if h3 {
+		margin: 0 0 var(--s3);
+		font-size: var(--fs-md);
+	}
+	.what-if table {
+		width: 100%;
+		margin-bottom: var(--s3);
+	}
+	.what-if p {
+		margin: 0 0 var(--s3);
 	}
 	.criteria,
 	.background,
