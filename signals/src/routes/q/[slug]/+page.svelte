@@ -194,7 +194,9 @@
 						{/if}
 					</p>
 				{/if}
-				<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={closeMs} now={nowMs} />
+				{#if communitySeries.length || mySeries.length}
+					<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={closeMs} now={nowMs} />
+				{/if}
 			</section>
 
 			<div class="rest">
