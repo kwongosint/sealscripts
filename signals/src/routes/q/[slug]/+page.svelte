@@ -94,11 +94,9 @@
 	const closeMs = $derived((q?.close_time ?? Date.now() / 1000) * 1000);
 	const openMs = $derived(q ? q.open_time * 1000 : Date.now() - 86400e3);
 	let nowMs = $state(Date.now());
-	const chartEnd = $derived(q?.status === 'open' ? Math.min(nowMs, closeMs) : closeMs);
 	const communitySeries = $derived(snapshots.map((s) => ({ t: s.t * 1000, p: s.community_p })).filter((s) => s.t < closeMs));
 	const mySeries = $derived(mine.map((f) => ({ t: f.created_at * 1000, p: f.probability })));
 	const myLatest = $derived(mine.length ? mine[mine.length - 1] : null);
-	const MIN_CROWD = 3; // matches MIN_FORECASTERS in server/scoring.ts
 	const fmtMonthOf = (t: number) => fmtMonth(new Date(t * 1000).toISOString().slice(0, 7));
 	// Instant feedback while a question is open: the Brier score each outcome would give right now.
 	const whatIf = $derived.by(() => {
@@ -181,29 +179,22 @@
 		<div class="layout">
 			<section class="community" aria-labelledby="community-h">
 				<h2 id="community-h" class="label">
-					Community forecast{#if q.community_p !== null}{q.status === 'open' ? '' : ' at close'} from <span class="num">{q.n_forecasters}</span> forecaster{q.n_forecasters === 1 ? '' : 's'}{/if}
+					Community forecast{q.status === 'open' ? '' : ' at close'}
 				</h2>
 				{#if q.community_p !== null}
 					<div class="big num">{Math.round(q.community_p * 100)}<span>%</span></div>
-					<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={chartEnd} />
 				{:else}
-					<div class="gathering">
-						<div class="big num">{q.n_forecasters}<span class="of">of {MIN_CROWD}</span></div>
-						<div class="slots" aria-hidden="true">
-							{#each Array(MIN_CROWD) as _, i}<span class={{ filled: i < q.n_forecasters }}></span>{/each}
-						</div>
-						<p class="no-crowd">
-							{#if canForecast}
-								{q.n_forecasters === 0 ? 'Nobody has forecast yet.' : `${q.n_forecasters} ${q.n_forecasters === 1 ? 'person has' : 'people have'} forecast so far.`}
-								The crowd forecast appears once {MIN_CROWD} people have, so nobody can work out anyone else's number.
-							{:else if notYetOpen}
-								Forecasting opens on {fmtDate(q.open_time)}. The crowd forecast appears once {MIN_CROWD} people have forecast.
-							{:else}
-								Fewer than {MIN_CROWD} people forecast, so there is no crowd forecast.
-							{/if}
-						</p>
-					</div>
+					<p class="no-crowd">
+						{#if notYetOpen}
+							Forecasting opens on {fmtDate(q.open_time)}.
+						{:else if canForecast}
+							The crowd forecast appears once a few more people have forecast.
+						{:else}
+							Too few people forecast for a crowd forecast.
+						{/if}
+					</p>
 				{/if}
+				<ForecastChart community={communitySeries} mine={mySeries} start={openMs} end={closeMs} now={nowMs} />
 			</section>
 
 			<div class="rest">
@@ -436,31 +427,6 @@
 	.no-crowd {
 		margin: 0 0 var(--s5);
 		max-width: 34rem;
-	}
-	.gathering .big {
-		margin-bottom: var(--s3);
-	}
-	.gathering .big .of {
-		vertical-align: baseline;
-		margin-left: 0.2em;
-		font-size: 0.4em;
-		letter-spacing: -0.02em;
-		color: #fff;
-	}
-	.slots {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 4px;
-		max-width: 22rem;
-		margin: var(--s3) 0 var(--s5);
-	}
-	.slots span {
-		height: 6px;
-		border-radius: 2px;
-		background: var(--line);
-	}
-	.slots span.filled {
-		background: var(--brand);
 	}
 	.what-if {
 		margin: var(--s5) 0;

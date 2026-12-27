@@ -198,7 +198,7 @@
 	async function setStatus(r: Row, action: 'open' | 'start' | 'close' | 'annul') {
 		const verb = { open: 'Open', start: 'Open now', close: 'Close', annul: 'Annul' }[action];
 		const done = {
-			open: r.open_time * 1000 > Date.now() ? `Scheduled. It starts taking forecasts on ${fmtDate(r.open_time)}.` : 'Opened.',
+			open: 'Opened. It is taking forecasts now.',
 			start: 'Opened. It is taking forecasts now.',
 			close: 'Closed. Scoring waits until you resolve it.',
 			annul: 'Annulled. It will not be scored.'
