@@ -1,6 +1,6 @@
 # Sealscripts main site
 
-The site at sealscripts.com: static Astro, hosted on Cloudflare Pages, with posts edited in the browser through Pages CMS. Signals is a separate project in `../signals` and shares no code with this one.
+The site at sealscripts.com: static Astro, hosted on Cloudflare, with posts edited in the browser through Pages CMS. Signals is a separate project in `../signals` and shares no code with this one.
 
 | To change | Edit |
 | --- | --- |
@@ -51,30 +51,26 @@ npm run preview
 
 Running it again never overwrites a post or image unless you add `--force`.
 
-## 2. Create the Cloudflare Pages project
+## 2. Create the Cloudflare project
 
-Merge this work into `main` first.
+Cloudflare's dashboard now creates Workers rather than Pages projects from a repository. This site runs on a Worker that only serves the built files; `wrangler.jsonc` tells Cloudflare where they are.
 
-1. Cloudflare dashboard, same account as Signals: **Workers & Pages → Create → Pages → Import an existing Git repository**. Cloudflare steers new projects to Workers, so the Pages link can be small.
-2. Give Cloudflare access to `kwongosint/sealscripts` only, and pick it.
-3. Settings:
+1. Cloudflare dashboard, same account as Signals: **Workers & Pages → Create → From Git repository**, and pick `kwongosint/sealscripts`.
+2. Settings (for an existing project: **Settings → Build**):
 
    | Setting | Value |
    | --- | --- |
-   | Project name | `sealscripts` |
+   | Project name | `sealscripts` (must match `name` in `wrangler.jsonc`) |
    | Production branch | `main` |
-   | Framework preset | Astro |
-   | Root directory (advanced) | `site` |
+   | Root directory | `site` |
    | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Environment variables | none |
+   | Deploy command | `npx wrangler deploy` |
+   | Build variables | none |
 
    The Node version comes from `.node-version`.
-4. Deploy, and check the `*.pages.dev` address it gives you.
-5. **Settings → Build → Build watch paths**: include `site/*`. Changes to Signals then don't rebuild this site.
-6. Optional: turn on **Web Analytics** in the project's **Metrics** tab. It uses no cookies and needs no code.
-
-Signals is deployed by its own command, so this project doesn't affect it.
+3. Deploy, and check the `*.workers.dev` address it gives you.
+4. **Settings → Build → Build watch paths**: include `site/*`. Changes to Signals then don't rebuild this site.
+5. Optional: turn on Cloudflare **Web Analytics** for sealscripts.com. It uses no cookies.
 
 ## 3. Connect Pages CMS
 
@@ -94,7 +90,7 @@ Good to know:
 - The date only sets the order of posts, newest first. It isn't shown on the site or in the RSS feed. A future date does not delay a post. Keep it as a draft until you want it live.
 - Make cover images 16:9 and at least 2240 px wide. Other shapes are cropped to 16:9.
 - Images must be JPG, PNG, WebP, GIF or AVIF, under 15 MB. The iPhone's HEIC format isn't accepted.
-- If a post doesn't appear, look at the latest deployment in Cloudflare Pages. When a build fails, the previous version of the site stays up.
+- If a post doesn't appear, look at the latest deployment of the `sealscripts` project in Cloudflare. When a build fails, the previous version of the site stays up.
 - For a guide, paste the product's Polar checkout link. Polar takes the payment and delivers the file.
 
 ## 4. Move the domain to Cloudflare DNS
@@ -135,8 +131,8 @@ If something breaks, compare the records again. You can also set the nameservers
 
 **C. Put the new site on the domain**
 
-1. In the Pages project: **Custom domains → Set up a domain → `sealscripts.com`**. Let Cloudflare replace the Squarespace `A` records. If it reports a conflict, delete those `A` records and try again.
-2. Do the same for `www.sealscripts.com`.
+1. In the `sealscripts` project: **Domains → add a custom domain → `sealscripts.com`**. If it reports a conflict, delete the four Squarespace `A` records on `@` and try again.
+2. Do the same for `www.sealscripts.com`. The record to delete there is the `www` CNAME.
 3. Send `www` to the main address: **Rules → Redirect Rules**, use the "Redirect from WWW to root" template.
 4. Don't touch the MX, TXT or `signals` records.
 
