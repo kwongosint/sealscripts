@@ -7,6 +7,8 @@ import { services } from '../site.config';
 export const slots: Record<string, 'line' | 'block' | 'meta'> = {
 	'home hero headline': 'line',
 	'home hero line': 'line',
+	'home signals text': 'line',
+	'home guides coming soon': 'line',
 	'newsletter heading': 'line',
 	'newsletter text': 'line',
 	...Object.fromEntries(
