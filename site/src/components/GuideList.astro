@@ -11,7 +11,7 @@ const { guides, heading: Heading = 'h2' } = Astro.props;
 
 {
 	guides.length === 0 ? (
-		<p class="missing">[GUIDES]</p>
+		<p>No guides yet.</p>
 	) : (
 		<ul class="plain-list">
 			{guides.map(({ id, data }) => (

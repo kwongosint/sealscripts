@@ -19,7 +19,7 @@ const shareImage = cover && (await getImage({ src: cover, width: 1200, height: 6
 <Base title={title} description={excerpt} image={shareImage?.src} type="article">
 	<article>
 		<div class="wrap">
-			<Cover post={post} banner eager sizes="(min-width: 90rem) 84rem, 100vw" />
+			<Cover post={post} eager sizes="(min-width: 90rem) 84rem, 100vw" />
 		</div>
 		<div class="wrap text">
 			<h1>{title}</h1>

@@ -15,6 +15,3 @@ export const getGuides = async () =>
 
 /** A slot's text, or undefined if it is empty in copy.md. */
 export const copyText = async (name: string) => (await getEntry('copy', name))?.data.text || undefined;
-
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
-export const formatDate = (d: Date) => dateFormat.format(d);

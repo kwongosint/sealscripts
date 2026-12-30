@@ -10,6 +10,7 @@
  *   --out <dir>   write under another folder instead of this site
  * Prints a report and saves it as import-report.txt.
  */
+import { createHash } from 'node:crypto';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,7 +56,7 @@ const decode = (s) =>
 		const code = dec ? Number(dec) : parseInt(hex, 16);
 		return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
 	});
-const plain = (html) => decode(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+const plain = (html) => decode(html.replace(/<\/?(?:p|div|br|li|ul|ol|h[1-6])\b[^>]*>/gi, ' ').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 const slugify = (s) =>
 	s
 		.normalize('NFKD')
@@ -110,14 +111,30 @@ for (const item of items) {
 
 // ---------- images ----------
 
-const report = { written: [], skipped: [], drafts: [], noCover: [], noAlt: [], noExcerpt: [], noCountry: [], embeds: [], failed: [], redirects: [] };
+const report = { written: [], skipped: [], empty: [], drafts: [], noCover: [], noAlt: [], noExcerpt: [], noCountry: [], embeds: [], failed: [], redirects: [] };
 const downloaded = new Map(); // url → filename or null
 const usedNames = new Set();
+const byContent = new Map(); // hash → filename, because Squarespace often keeps one picture at two addresses
+const responses = new Map(); // url → promise, so a post's images download at the same time
 
 const normaliseUrl = (src) => {
-	const s = src.trim().replace(/^\/\//, 'https://');
+	const s = src.trim().replace(/^\/\//, 'https://').replace(/^http:(?=\/\/images\.squarespace-cdn\.com\/)/i, 'https:');
 	return /^https?:\/\//i.test(s) ? s : undefined;
 };
+
+function load(url) {
+	if (!responses.has(url)) {
+		const response = fetch(url, { signal: AbortSignal.timeout(30_000) }).then(async (res) => ({
+			ok: res.ok,
+			status: res.status,
+			type: (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase(),
+			data: res.ok ? Buffer.from(await res.arrayBuffer()) : Buffer.alloc(0),
+		}));
+		response.catch(() => {}); // reported by fetchImage
+		responses.set(url, response);
+	}
+	return responses.get(url);
+}
 
 /** Downloads one image. Returns its filename, or null (and reports it) if it can't. */
 async function fetchImage(src, slug) {
@@ -131,22 +148,29 @@ async function fetchImage(src, slug) {
 	if (downloaded.has(url)) return downloaded.get(url) ?? fail('failed earlier');
 	downloaded.set(url, null);
 	try {
-		const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+		const res = await load(url);
 		if (!res.ok) return fail(`HTTP ${res.status}`);
-		const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+		const { type, data } = res;
 		const ext = IMAGE_TYPES[type];
 		if (!ext) return fail(`not a supported image: ${type || 'unknown type'}`);
-		const data = Buffer.from(await res.arrayBuffer());
 		if (data.length === 0 || data.length > MAX_IMAGE_BYTES) return fail(`size ${data.length} bytes`);
 
+		const hash = createHash('sha256').update(data).digest('hex');
+		if (byContent.has(hash)) {
+			downloaded.set(url, byContent.get(hash));
+			return byContent.get(hash);
+		}
+
 		const original = slugify(path.parse(safeDecode(new URL(url).pathname)).name.replaceAll('+', ' ')) || 'image';
-		let name = `${slug}-${original}`.slice(0, 120);
-		for (let n = 2; usedNames.has(`${name}.${ext}`); n++) name = `${name.replace(/~\d+$/, '')}~${n}`;
+		const stem = `${slug}-${original}`.slice(0, 120);
+		let name = stem;
+		for (let n = 2; usedNames.has(`${name}.${ext}`); n++) name = `${stem}-${n}`;
 		const file = `${name}.${ext}`;
 		usedNames.add(file);
 		const target = path.join(imageDir, file);
 		if (opts.force || !(await exists(target))) await writeFile(target, data);
 		downloaded.set(url, file);
+		byContent.set(hash, file);
 		return file;
 	} catch (error) {
 		return fail(error.name === 'TimeoutError' ? 'timed out' : (error.cause?.code ?? error.message));
@@ -167,6 +191,11 @@ function convert(html) {
 		// The post title is the page's only h1.
 		filter: 'h1',
 		replacement: (content) => (content.trim() ? `\n\n## ${content.trim()}\n\n` : ''),
+	});
+	md.addRule('empty-emphasis', {
+		// A lone italic or bold full stop would come out as _._
+		filter: (node) => /^(EM|I|STRONG|B)$/.test(node.nodeName) && !/[\p{L}\p{N}]/u.test(node.textContent) && !node.querySelector('img'),
+		replacement: (content) => content,
 	});
 	md.addRule('image', {
 		filter: 'img',
@@ -202,7 +231,12 @@ function convert(html) {
 	if (!/<(p|div|br|h[1-6]|ul|ol|figure|section)\b/i.test(source)) {
 		source = source.split(/\n\s*\n/).map((p) => `<p>${p}</p>`).join('');
 	}
-	return { markdown: md.turndown(source).trim(), images, embeds };
+	let markdown = md.turndown(source).trim();
+	// The post title is the only h1, so the largest heading in the text should be h2.
+	const levels = [...markdown.matchAll(/^(#{2,6}) /gm)].map((m) => m[1].length);
+	const shift = levels.length ? Math.min(...levels) - 2 : 0;
+	if (shift > 0) markdown = markdown.replace(/^#{2,6}(?= )/gm, (h) => h.slice(shift));
+	return { markdown, images, embeds };
 }
 
 // ---------- write posts ----------
@@ -217,6 +251,10 @@ for (const item of items) {
 	const status = val(item['wp:status']);
 	if (status === 'trash' || status === 'auto-draft') continue;
 
+	if (!val(item.title).trim() && !plain(val(item['content:encoded']))) {
+		report.empty.push(val(item['wp:post_name']));
+		continue;
+	}
 	const title = plain(val(item.title)) || 'Untitled';
 	const rawName = safeDecode(val(item['wp:post_name'])) || title;
 	const base = slugify(rawName.split('/').filter(Boolean).pop() ?? '') || slugify(title) || `post-${val(item['wp:post_id']) || usedSlugs.size + 1}`;
@@ -244,20 +282,10 @@ for (const item of items) {
 	// Cover: the post's own thumbnail, else an attached image, else the first image in the text.
 	const id = val(item['wp:post_id']);
 	let coverSrc = attachments.get(meta._thumbnail_id) || attachmentByPost.get(id);
-	const coverInBody = images.findIndex((i) => i.src === coverSrc);
-	let coverAlt = images[coverInBody]?.alt ?? '';
-	let coverIndex = coverInBody;
-	if (!coverSrc && images.length) {
-		coverSrc = images[0].src;
-		coverAlt = images[0].alt;
-		coverIndex = 0;
-	}
+	const coverAlt = images.find((i) => i.src === coverSrc || !coverSrc)?.alt ?? '';
+	coverSrc ||= images[0]?.src;
+	if (!opts['no-images']) for (const src of [coverSrc, ...images.map((i) => i.src)]) if (src && normaliseUrl(src)) load(normaliseUrl(src));
 	const cover = coverSrc ? await fetchImage(coverSrc, slug) : null;
-	// Don't show the same picture twice in a row at the top of the post.
-	if (cover && coverIndex >= 0) {
-		const mark = `\u0000${coverIndex}\u0000`;
-		if (markdown.startsWith(mark)) markdown = markdown.slice(mark.length).trim();
-	}
 
 	for (const [i, image] of images.entries()) {
 		const mark = `\u0000${i}\u0000`;
@@ -267,6 +295,9 @@ for (const item of items) {
 		const target = name ? `../../assets/blog/${name}` : `<${image.src.replace(/[<>\s]/g, encodeURIComponent)}>`;
 		markdown = markdown.replace(mark, () => `![${image.alt.replace(/[[\]\\]/g, '\\$&')}](${target})`);
 	}
+
+	// Don't show the cover again as the first thing in the post.
+	if (cover) markdown = markdown.replace(/^!\[[^\n]*\]\(([^)\n]+)\)\s*/, (whole, target) => (target === `../../assets/blog/${cover}` ? '' : whole));
 
 	for (const [, src] of markdown.matchAll(/<img\b[^>]*?\bsrc="([^"]+)"/gi)) report.failed.push(`${slug}: ${src} (inside a table, still on its old address)`);
 
@@ -306,6 +337,7 @@ const section = (title, lines) => (lines.length ? `\n${title} (${lines.length})\
 const text = [
 	section('Posts written', report.written),
 	section('Already there, left alone (use --force to overwrite)', report.skipped),
+	section('Left out: no title and no text', report.empty),
 	section('Imported as drafts', report.drafts),
 	section('Images not downloaded: add these by hand', [...new Set(report.failed)]),
 	section('No cover image', report.noCover),
