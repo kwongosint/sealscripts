@@ -4,7 +4,7 @@ date: 2026-12-27
 cover: "../../assets/blog/how-foreign-brands-get-their-chinese-names-banner.webp"
 cover_alt: ""
 excerpt: "In 1920s Shanghai, shopkeepers gave Coca-Cola a homemade Chinese name that meant \"bite the wax tadpole.\" Here's how foreign brands get their Chinese names, why New Balance and Michael Jordan ended up in court over theirs, and what a small brand should do before someone else picks a name for it."
-countries: []
+countries: [China]
 draft: false
 ---
 

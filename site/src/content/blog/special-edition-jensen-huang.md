@@ -4,7 +4,7 @@ date: 2026-12-11
 cover: "../../assets/blog/special-edition-jensen-huang-images.webp"
 cover_alt: ""
 excerpt: "Jensen Huang is heading towards an uncertain future after his session in Washington. The NVIDIA board is being sued. And the effects of the crisis are falling on Southeast Asia for its involvement. Here’s what’s important for you and your business, and what you need to know if you’re considering a new sector in the region."
-countries: []
+countries: [China, Singapore, Malaysia]
 draft: false
 ---
 

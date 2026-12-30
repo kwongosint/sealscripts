@@ -4,7 +4,7 @@ date: 2026-12-24
 cover: "../../assets/blog/inside-the-national-subsidy-banner.webp"
 cover_alt: ""
 excerpt: "China's trade-in subsidy drove more than 2.2 trillion yuan in sales through November, but that's about 12% less than last year. Appliance and car sales fell anyway, phones were the bright spot, and spending on services kept growing faster than spending on goods. Here's what that means for small brands selling into China."
-countries: []
+countries: [China]
 draft: false
 ---
 

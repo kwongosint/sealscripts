@@ -4,7 +4,7 @@ date: 2026-12-17
 cover: "../../assets/blog/xiaohongshu-and-doubao-banner.webp"
 cover_alt: ""
 excerpt: "At 11:40 p.m. in Chengdu, Lin asks Doubao for a sunscreen shortlist, then checks it on Xiaohongshu before she buys anything. Here's how Chinese shoppers really decide, and why a US brand can be popular on one app and invisible on the other."
-countries: []
+countries: [China]
 draft: false
 ---
 

@@ -4,7 +4,7 @@ date: 2026-12-20
 cover: "../../assets/blog/malaysias-75-export-jump-banner.webp"
 cover_alt: ""
 excerpt: "Malaysia's exports jumped 75% in November, their fastest growth since 1974. Here's what's really behind the number, and what it means for small US businesses that buy from or sell to Malaysia."
-countries: []
+countries: [Malaysia]
 draft: false
 ---
 

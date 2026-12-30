@@ -4,7 +4,7 @@ date: 2026-11-30
 cover: "../../assets/blog/what-the-january-10-trade-deadline-means-for-small-importers-signing-ceremony-phase-one-trade-deal-between-the-us-and-ch.webp"
 cover_alt: ""
 excerpt: "The trade truce that pauses a long list of tariffs and countermeasures between the United States and China expires on January 10, 2027. Separately, on November 25 the US proposed new Section 301 tariffs on Chinese goods that are likely to take effect early next year. A further truce extension is roughly an even chance and mainly affects US companies selling into China."
-countries: []
+countries: [China]
 draft: false
 ---
 

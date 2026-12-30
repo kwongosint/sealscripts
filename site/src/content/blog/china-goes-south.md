@@ -4,7 +4,7 @@ date: 2026-12-06
 cover: "../../assets/blog/china-goes-south-images-1.webp"
 cover_alt: ""
 excerpt: "China is moving more of its trade through Southeast Asia. Washington's new tariff case is following it, all the way to a Malaysia–Singapore economic zone."
-countries: []
+countries: [China, Malaysia, Singapore]
 draft: false
 ---
 

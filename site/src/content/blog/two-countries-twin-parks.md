@@ -4,7 +4,7 @@ date: 2026-12-03
 cover: "../../assets/blog/two-countries-twin-parks-hafizh-maryansyah-t65n-p4nbdi-unsplash.webp"
 cover_alt: ""
 excerpt: "China and Indonesia are building paired industrial zones under \"Two Countries, Twin Parks,\" and some Chinese suppliers will pitch them to US buyers as a way around China's tariffs. But US customs looks at where a product is really made, and Washington has just proposed raising Indonesia's tariff too. Here's what the program is, who's already there, and how to price your 2027 orders."
-countries: []
+countries: [China, Indonesia]
 draft: false
 ---
 

@@ -4,7 +4,7 @@ date: 2026-12-13
 cover: "../../assets/blog/the-emotional-value-economy-in-china-banner.webp"
 cover_alt: ""
 excerpt: "China's young shoppers are cutting back on almost everything except the things that make them feel good. But in a market this fast and this crowded, even feelings get copied."
-countries: []
+countries: [China]
 draft: false
 ---
 
