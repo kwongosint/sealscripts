@@ -15,11 +15,11 @@ countries:
   - Malaysia
 draft: false
 ---
-_What the NVIDIA crisis means for your business_
-
-![Jensen Huang seated in a black leather jacket, with white flowers beside him](../../assets/blog/special-edition-jensen-huang-images-2.webp)
+*What the NVIDIA crisis means for your business*
 
 ## On Capitol Hill
+
+![](../../assets/blog/jensen-huang-stanford-2026-04-09-011.jpg)
 
 Last week went like this for Nvidia CEO Jensen Huang.
 
@@ -63,7 +63,7 @@ Here's the part we care about.
 
 Whatever happens to Huang, the policy aftershocks are already landing, and most of them reach well past Nvidia.
 
-### 1\. Southeast Asia just became a licensing zone
+### 1. Southeast Asia just became a licensing zone
 
 On November 19, the US began requiring a license to ship advanced AI chips and servers to Malaysia, Singapore, Indonesia, Thailand and Brazil, and even to move them around inside those countries.
 
@@ -77,27 +77,27 @@ Malaysia's central bank governor still expects data center investment to stay st
 
 **What it means for you:** if you rent computing power, resell servers or build products that run on AI hardware in the region, expect your suppliers to start asking who you are, where you're headquartered and what the capacity is for. That's the rule doing its job, not a sign they suspect you.
 
-### 2\. Circle January 10, 2027
+### 2. Circle January 10, 2027
 
 Two clocks run out on the same day. The US-China trade truce, struck in Busan in October 2025, has been extended to January 10 ([SCMP](https://www.scmp.com/economy/global-economy/article/3368663/what-2-month-trade-truce-extension-between-china-and-us-reveals-rifts-persist)). So has the pause on Washington's “affiliates rule,” which would automatically extend Entity List restrictions to any company at least 50% owned by a listed one. That rule was due to snap back on November 10 before Commerce pushed it back ([Squire Patton Boggs](https://www.squirepattonboggs.com/insights/publications/bis-extends-suspension-of-affiliates-rule/)).
 
 **What it means for you:** if the affiliates rule returns, checking a buyer's name won't be enough. You'll also need to know who owns them. Start asking now, while it's a courtesy rather than a scramble.
 
-### 3\. The tariff rulebook got rewritten
+### 3. The tariff rulebook got rewritten
 
-In February, the Supreme Court ruled 6-3 that the president can't impose tariffs under IEEPA, the emergency-powers law behind the Liberation Day reciprocal tariffs and the fentanyl tariffs on China. The administration answered with a temporary global tariff under Section 122 ([USSC](https://www.ussc.edu.au/by-the-numbers-how-do-the-new-section-122-tariffs-compare-to-ieepa-tariffs)) and has said it intends to use Section 301 tariffs to replace the ones the courts threw out ([Reuters via Express Tribune](https://tribune.com.pk/story/2639445/china-extends-us-trade-truce-by-two-months)). Section 232 national security tariffs weren't part of the case, including a narrow 25% tariff on certain advanced chips that took effect in January ([White & Case](https://www.whitecase.com/insight-alert/president-trump-orders-narrowly-targeted-25-section-232-tariff-certain-advanced)). Trade lawyers generally consider 232 tariffs the hardest to beat in court ([CSIS](https://www.csis.org/analysis/section-232-explained)).
+In February, the Supreme Court ruled 6-3 that the president can't impose tariffs under IEEPA, the emergency-powers law behind the Liberation Day reciprocal tariffs and the fentanyl tariffs on China. The administration answered with a temporary global tariff under Section 122 ([USSC](https://www.ussc.edu.au/by-the-numbers-how-do-the-new-section-122-tariffs-compare-to-ieepa-tariffs)) and has said it intends to use Section 301 tariffs to replace the ones the courts threw out ([Reuters via Express Tribune](https://tribune.com.pk/story/2639445/china-extends-us-trade-truce-by-two-months)). Section 232 national security tariffs weren't part of the case, including a narrow 25% tariff on certain advanced chips that took effect in January ([White &amp; Case](https://www.whitecase.com/insight-alert/president-trump-orders-narrowly-targeted-25-section-232-tariff-certain-advanced)). Trade lawyers generally consider 232 tariffs the hardest to beat in court ([CSIS](https://www.csis.org/analysis/section-232-explained)).
 
 At the same time, the White House has turned its attention to transshipment. An August report titled “The Great Transshipment Scam” named 40 economies, putting Malaysia, Indonesia, Thailand and Vietnam in its second tier and Singapore in its third. It announced no tariffs, but it did float an AI-powered system to scan trade data for rerouted goods. Singapore responded that it takes trade compliance seriously, and Beijing said it firmly opposes the approach ([Fortune](https://fortune.com/2026/08/17/china-europe-singapore-us-white-house-report-great-transshipment-scam/)).
 
 **What it means for you:** the legal basis for tariffs is shifting toward laws built around national security and unfair trade, so expect more product-by-product and country-by-country rules. And a “Made in Vietnam” label will get a closer look than it used to. Keep records showing where your product was actually made.
 
-### 4\. Selling to China now comes with a cut
+### 4. Selling to China now comes with a cut
 
 In December 2025, Washington agreed to let Nvidia sell its H200 chips to vetted Chinese customers, with the US taking 25% of those sales ([TechCrunch](https://techcrunch.com/?p=3073906)). It hasn't moved much product. According to Nvidia's quarterly filing, H200 shipments to China were under 1% of its data center revenue in the quarter ending in July, partly because Beijing restricted purchases ([Coinpaper via KuCoin](https://www.kucoin.com/news/flash/nvidia-s-china-h200-chip-sales-remain-minimal-despite-u-s-licensing)).
 
 **What it means for you:** market access between the US and China is now negotiated product by product, and either capital can close a door you thought was open. If China is a big share of your sales, plan for a second market.
 
-### 5\. Your supply chain may soon have to show where things end up
+### 5. Your supply chain may soon have to show where things end up
 
 The Chip Security Act, which would require location verification on export-controlled AI chips, passed the House Foreign Affairs Committee in March ([House China Committee](https://chinaselectcommittee.house.gov/media/press-releases/house-committee-passes-chip-security-act)) and is one of three chip-security bills being weighed for the Senate's defense bill ([MIT Technology Review](https://www.technologyreview.com/2026/11/12/1148483/nvidia-chip-tracking/)). Nvidia isn't waiting. It says cloud providers outside the US will have to run software that verifies each GPU's identity and location ([TechRepublic](https://www.techrepublic.com/article/news-nvidia-senate-chip-smuggling-apac-china/)).
 
@@ -119,39 +119,32 @@ Our take: hubs that move a lot of legitimate trade also attract people trying to
 
 You're probably not selling AI chips. But the habits that would have helped here scale all the way down.
 
-**1\. Screen who you sell to, and who owns them.** Selling US-controlled items to a company on the Entity List takes a license that's usually denied. The 50% ownership rule is paused until January 10, but it's still on the books ([Squire Patton Boggs](https://www.squirepattonboggs.com/insights/publications/bis-extends-suspension-of-affiliates-rule/)). The US government's free Consolidated Screening List lets you check a name in a minute. Check the parent company too.
+**1. Screen who you sell to, and who owns them.** Selling US-controlled items to a company on the Entity List takes a license that's usually denied. The 50% ownership rule is paused until January 10, but it's still on the books ([Squire Patton Boggs](https://www.squirepattonboggs.com/insights/publications/bis-extends-suspension-of-affiliates-rule/)). The US government's free Consolidated Screening List lets you check a name in a minute. Check the parent company too.
 
-**2\. Ask where it's really going.** The Singapore server case turns on whether buyers misled suppliers about the real end user ([The Star](https://www.thestar.com.my/tech/tech-news/2025/03/06/singapore-adds-charges-against-men-suspected-of-server-fraud)). The red flags are familiar: a buyer who's vague about what the product is for, wants it shipped to a third country, pays from an unrelated company, or orders things that don't fit their business. Any one of them is worth a question.
+**2. Ask where it's really going.** The Singapore server case turns on whether buyers misled suppliers about the real end user ([The Star](https://www.thestar.com.my/tech/tech-news/2025/03/06/singapore-adds-charges-against-men-suspected-of-server-fraud)). The red flags are familiar: a buyer who's vague about what the product is for, wants it shipped to a third country, pays from an unrelated company, or orders things that don't fit their business. Any one of them is worth a question.
 
-**3\. Keep your origin paperwork.** With transshipment in the spotlight, keep records of where your goods were made and where their key parts came from. If you buy from a factory in Southeast Asia, ask how much of the work actually happens there.
+**3. Keep your origin paperwork.** With transshipment in the spotlight, keep records of where your goods were made and where their key parts came from. If you buy from a factory in Southeast Asia, ask how much of the work actually happens there.
 
-**4\. Know your cloud.** If you rent computing power or run AI tools on servers in Southeast Asia, expect your provider to ask where you're headquartered and what you're using it for. Answer clearly and keep a copy.
+**4. Know your cloud.** If you rent computing power or run AI tools on servers in Southeast Asia, expect your provider to ask where you're headquartered and what you're using it for. Answer clearly and keep a copy.
 
-**5\. Friendly isn't the same as checked.** Relationships matter in business everywhere, and especially across Asia. But Huang told senators the Megaspeed account was handled by his team and that he never suspected anything. Whatever the full story turns out to be, the lesson holds: write your partner checks down, and run them no matter who's friends with whom.
+**5. Friendly isn't the same as checked.** Relationships matter in business everywhere, and especially across Asia. But Huang told senators the Megaspeed account was handled by his team and that he never suspected anything. Whatever the full story turns out to be, the lesson holds: write your partner checks down, and run them no matter who's friends with whom.
 
-**6\. Travel light.** Huang acknowledged his phone and devices weren't always in his possession, while Nvidia's own general counsel takes loaner devices on China trips ([Scripps News](https://www.scrippsnews.com/politics/congress/lawmakers-raise-new-concerns-ahead-of-nvidia-ceo-jensen-huangs-senate-testimony)). Our data-security post has the full travel checklist.
+**6. Travel light.** Huang acknowledged his phone and devices weren't always in his possession, while Nvidia's own general counsel takes loaner devices on China trips ([Scripps News](https://www.scrippsnews.com/politics/congress/lawmakers-raise-new-concerns-ahead-of-nvidia-ceo-jensen-huangs-senate-testimony)). Our data-security post has the full travel checklist.
 
-**7\. Don't overcorrect.** None of this makes Singapore, Malaysia or China off-limits. Most everyday goods don't need an export license to go there, and the region's governments are tightening enforcement, not looking away. What every US exporter does need is to stay away from listed parties and to know, roughly, where their product ends up.
+**7. Don't overcorrect.** None of this makes Singapore, Malaysia or China off-limits. Most everyday goods don't need an export license to go there, and the region's governments are tightening enforcement, not looking away. What every US exporter does need is to stay away from listed parties and to know, roughly, where their product ends up.
 
 If you're not sure whether your products, buyers or distributors need a closer look, that's exactly what our Security Consult covers.
 
 ## What's next
 
--   **December 17:** Commerce Secretary Howard Lutnick goes before the same Senate committee, which wants answers on how his department handled the Megaspeed probe. He posted on X that he has “nothing to hide” ([Briefs](https://www.briefs.co/?p=35092)).
-    
--   **January 10, 2027:** the US-China trade truce and the pause on the 50% affiliates rule both run out unless they're extended again.
-    
--   **January 19, 2027:** comments close on the November 19 chip rule for Southeast Asia, so its details could still change ([The Edge Malaysia](https://theedgemalaysia.com/node/827037)).
-    
--   **The Senate's defense bill:** whether chip-tracking requirements make it in.
-    
--   **The criminal case:** the US investigation into Megaspeed is still open, and so are Singapore's court cases on the server shipments.
-    
--   **The corporate fallout:** California's attorney general has subpoenaed Nvidia, and a shareholder class action has been proposed ([Washington Times](https://www.washingtontimes.com/news/2026/nov/24/timeline-nvidias-megaspeed-probe-jensen-huangs-reported-affair-return/)).
-    
--   **The politics:** Democrats on the committee focused on Nvidia's ties to the administration, while President Trump publicly defended Huang ([NPR via OPB](https://www.opb.org/article/2026/12/03/four-takeaways-from-nvidia-ceo-jensen-huangs-senate-testimony/)). Senators from both parties pressed Huang on export controls all the same.
-    
+- **December 17:** Commerce Secretary Howard Lutnick goes before the same Senate committee, which wants answers on how his department handled the Megaspeed probe. He posted on X that he has “nothing to hide” ([Briefs](https://www.briefs.co/?p=35092)).
+- **January 10, 2027:** the US-China trade truce and the pause on the 50% affiliates rule both run out unless they're extended again.
+- **January 19, 2027:** comments close on the November 19 chip rule for Southeast Asia, so its details could still change ([The Edge Malaysia](https://theedgemalaysia.com/node/827037)).
+- **The Senate's defense bill:** whether chip-tracking requirements make it in.
+- **The criminal case:** the US investigation into Megaspeed is still open, and so are Singapore's court cases on the server shipments.
+- **The corporate fallout:** California's attorney general has subpoenaed Nvidia, and a shareholder class action has been proposed ([Washington Times](https://www.washingtontimes.com/news/2026/nov/24/timeline-nvidias-megaspeed-probe-jensen-huangs-reported-affair-return/)).
+- **The politics:** Democrats on the committee focused on Nvidia's ties to the administration, while President Trump publicly defended Huang ([NPR via OPB](https://www.opb.org/article/2026/12/03/four-takeaways-from-nvidia-ceo-jensen-huangs-senate-testimony/)). Senators from both parties pressed Huang on export controls all the same.
 
 We'll update this as the story develops.
 
-_Seal Scripts provides research and analysis, not legal advice. Several claims in this story are allegations or anonymously sourced reports, and we've labeled them that way. Megaspeed denies wrongdoing, and no court has ruled on whether any chips were diverted. Trade rules here are current as of December 8, 2026, and several are temporary. For export-control or tariff questions about your own business, talk to a qualified trade attorney._
+*Seal Scripts provides research and analysis, not legal advice. Several claims in this story are allegations or anonymously sourced reports, and we've labeled them that way. Megaspeed denies wrongdoing, and no court has ruled on whether any chips were diverted. Trade rules here are current as of December 8, 2026, and several are temporary. For export-control or tariff questions about your own business, talk to a qualified trade attorney.*
