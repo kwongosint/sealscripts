@@ -2,7 +2,7 @@
 title: "Inside China's 2.2 Trillion Yuan Shopping Subsidy"
 date: 2026-12-24
 cover: "../../assets/blog/inside-the-national-subsidy-banner.webp"
-cover_alt: ""
+cover_alt: "JD.com display of washing machines and other home appliances in a large modern hall"
 excerpt: "China's trade-in subsidy drove more than 2.2 trillion yuan in sales through November, but that's about 12% less than last year. Appliance and car sales fell anyway, phones were the bright spot, and spending on services kept growing faster than spending on goods. Here's what that means for small brands selling into China."
 countries: [China]
 draft: false
@@ -20,7 +20,7 @@ Buy your washing machine now.
 
 It worked. People bought washing machines.
 
-![](../../assets/blog/inside-the-national-subsidy-img-4012.webp)
+![Two women hosting a Haier livestream sale in a kitchen, with viewer comments on screen](../../assets/blog/inside-the-national-subsidy-img-4012.webp)
 
 But it wasn’t actually true. December 31 is just when each year’s round of the subsidy ends, and on December 10 Beijing confirmed the program would carry on into 2027. The _Economic Daily_ went as far as calling the countdown talk a sales gimmick.
 
@@ -38,13 +38,13 @@ The rules depend on what you’re buying. For appliances and cars, it really is 
 
 The money comes from special long-term government bonds. Funding doubled from 2024 to 2025, then was cut once this year.
 
-![](../../assets/blog/inside-the-national-subsidy-tab-1-chart-9.webp)
+![Bar chart of Beijing's trade-in budget: 150 billion yuan in 2024, 300 billion in 2025, 250 billion in 2026; 2027 not announced](../../assets/blog/inside-the-national-subsidy-tab-1-chart-9.webp)
 
 So what did the money buy? The results were mixed. Among larger retailers, appliance sales fell 3.7% from January through November, and car sales fell 16.0%. Phones and other telecom gear were the exception, up 15.1%. Cars did keep going electric: in November, 72.6% of new passenger cars sold were electric or plug-in hybrids.
 
 That drop doesn’t prove the subsidy failed. Sales might have fallen further without it. One likely reason is that earlier rounds had already used up a lot of the replacement demand. In 2025, appliance sales at larger retailers rose 11% to a record of more than 1 trillion yuan. Many families who were going to replace a fridge had already done it.
 
-![](../../assets/blog/inside-the-national-subsidy-declan-sun-f1rpag9ve6g-unsplash.webp)
+![Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor](../../assets/blog/inside-the-national-subsidy-declan-sun-f1rpag9ve6g-unsplash.webp)
 
 Zoom out and the picture is flat. Sales of goods grew 0.8% this year, or 1.0% once you add restaurants. The everyday things nobody subsidizes did better than the big-ticket ones: food was up 5.8%, drinks 4.6% and clothing 3.5%.
 
@@ -56,7 +56,7 @@ Spending on services grew 4.9%, much faster than goods. That’s a little slower
 
 And for the 16th month in a row, retail sales in towns and the countryside grew faster than in cities: 2.2% against 0.8%.
 
-![](../../assets/blog/inside-the-national-subsidy-tab-1-chart-10.webp)
+![Bar chart of retail sales growth in China, January to November 2026: services 4.9%, towns and countryside 2.2%, all retail 1.0%, cities 0.8%, goods only 0.8%](../../assets/blog/inside-the-national-subsidy-tab-1-chart-10.webp)
 
 None of this shows people moving their fridge savings into ski trips, and I don’t want to overclaim. What it does show is that even with a big subsidy behind goods, services grew faster.
 
@@ -64,7 +64,7 @@ None of this shows people moving their fridge savings into ski trips, and I don�
 
 You can see it in the plan for 2027. At its big year-end economic meeting on December 10, the leadership said it would “optimize” the trade-in program. That keeps it alive, but it’s a long way from expanding it. The same plan named where it wants spending to grow next: the “silver economy” (products and services for older people), experiences, travel and wellness, and home services. The Commerce Ministry repeated that list ten days later.
 
-![](../../assets/blog/inside-the-national-subsidy-ereng-hu-nempie1lc5u-unsplash.webp)
+![Woman in outdoor clothing balancing on a pipe on a green hillside](../../assets/blog/inside-the-national-subsidy-ereng-hu-nempie1lc5u-unsplash.webp)
 
 Nobody has said how big next year’s subsidy will be. A few Chinese economists have floated letting it cover services like travel. That’s just an idea for now, not a plan. But the priorities on paper are clearly moving from things toward experiences, even if the money hasn’t followed yet.
 
@@ -74,7 +74,7 @@ If you sell candles or skincare, the subsidy itself was never going to help you.
 
 The shift around it matters more. If you sell something people experience instead of store in a cupboard, like classes, travel, wellness, design or anything aimed at older customers, services are growing faster than goods, and Beijing says it wants to push them further next year. If you sell products, it’s worth knowing that spending in towns and the countryside is growing faster than in cities. The cities still account for most of the money, but the smaller markets are less crowded with foreign brands.
 
-![](../../assets/blog/inside-the-national-subsidy-eric-prouzet-hd5ux3feslu-unsplash.webp)
+![People buying vegetables from a street seller in a narrow lane hung with red lanterns](../../assets/blog/inside-the-national-subsidy-eric-prouzet-hd5ux3feslu-unsplash.webp)
 
 ### What is China’s consumer goods trade-in program?
 

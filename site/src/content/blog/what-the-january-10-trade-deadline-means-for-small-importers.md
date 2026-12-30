@@ -2,7 +2,7 @@
 title: "What the January 10 Trade Deadline Means for Small Importers"
 date: 2026-11-30
 cover: "../../assets/blog/what-the-january-10-trade-deadline-means-for-small-importers-signing-ceremony-phase-one-trade-deal-between-the-us-and-ch.webp"
-cover_alt: ""
+cover_alt: "Two men in suits shaking hands at the signing of the phase one US–China trade deal"
 excerpt: "The trade truce that pauses a long list of tariffs and countermeasures between the United States and China expires on January 10, 2027. Separately, on November 25 the US proposed new Section 301 tariffs on Chinese goods that are likely to take effect early next year. A further truce extension is roughly an even chance and mainly affects US companies selling into China."
 countries: [China]
 draft: false
@@ -14,7 +14,7 @@ Two US–China tariff clocks are now running at once. The trade truce that pause
 
 The truce dates back to the Busan agreement of late 2025. It was due to end on November 10, 2026, and both governments formally rolled it forward two months, to January 10, 2027 ([Supply Chain Dive via Yahoo Finance](https://finance.yahoo.com/economy/policy/articles/us-china-officially-extend-trade-140000886.html); [StockAnalysis](https://stockanalysis.com/news/china-extends-tariff-suspension/)). When Presidents Trump and Xi met at APEC in Shenzhen on November 19, they produced no trade deal and no further extension ([China Briefing](https://www.china-briefing.com/news/us-china-relations-in-the-trump-2-0-implications/)).
 
-![](../../assets/blog/what-the-january-10-trade-deadline-means-for-small-importers-purple-and-white-modern-problem-and-solution-table-graph.webp)
+![Paused until January 10, 2027: China's extra 24% tariff on US goods, export controls and port fees; US shipping probe fees and the Affiliates Rule. Still in place: China's 10% tariff on US goods; US Section 301 and Section 232 tariffs](../../assets/blog/what-the-january-10-trade-deadline-means-for-small-importers-purple-and-white-modern-problem-and-solution-table-graph.webp)
 
 Sources: [Yahoo Finance](https://finance.yahoo.com/economy/policy/articles/us-china-officially-extend-trade-140000886.html), [China Briefing](https://www.china-briefing.com/news/us-china-relations-in-the-trump-2-0-implications/), [StockAnalysis](https://stockanalysis.com/news/china-extends-tariff-suspension/).
 

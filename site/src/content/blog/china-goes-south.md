@@ -2,7 +2,7 @@
 title: "China Goes South. Washington Follows."
 date: 2026-12-06
 cover: "../../assets/blog/china-goes-south-images-1.webp"
-cover_alt: ""
+cover_alt: "US and Chinese delegations facing each other across a long table at the G20 in Germany"
 excerpt: "China is moving more of its trade through Southeast Asia. Washington's new tariff case is following it, all the way to a Malaysia–Singapore economic zone."
 countries: [China, Malaysia, Singapore]
 draft: false
@@ -28,7 +28,7 @@ On November 25, 2026, USTR proposed new Section 301 tariffs on 14 economies over
 
 Singapore’s findings go further. USTR named their financial support schemes and its agreement with Malaysia on the Johor-Singapore Special Economic Zone as government interventions that promote excess capacity ([Asia News Network](https://asianews.network/?p=317550)).
 
-![](../../assets/blog/china-goes-south-screenshot-2026-12-06-070204.webp)
+![US tariffs. Singapore: 12.5% today, up to 20% proposed. Malaysia: 10% today, up to 18% proposed, possibly 25%](../../assets/blog/china-goes-south-screenshot-2026-12-06-070204.webp)
 
 The new rates would generally replace the existing forced-labor tariffs rather than stack on top of them ([Brownstein](https://www.bhfs.com/insight/white-house-releases-findings-of-section-301-investigation-proposes-higher-brazil-tariffs/)). Comments are due January 5, with hearings from January 25 ([Wiley](https://www.wiley.law/alert-USTR-Announces-Affirmative-Section-301-Determinations-and-Proposes-New-Tariffs-on-14-Trading-Partners-to-Address-Structural-Excess-Capacity)).
 

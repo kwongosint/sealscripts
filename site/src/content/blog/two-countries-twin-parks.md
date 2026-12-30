@@ -2,7 +2,7 @@
 title: "Two Countries, Twin Parks: Why \"Made in Indonesia\" Isn't a Tariff Escape Hatch"
 date: 2026-12-03
 cover: "../../assets/blog/two-countries-twin-parks-hafizh-maryansyah-t65n-p4nbdi-unsplash.webp"
-cover_alt: ""
+cover_alt: "Container ship loaded with blue and red containers, with cranes behind it"
 excerpt: "China and Indonesia are building paired industrial zones under \"Two Countries, Twin Parks,\" and some Chinese suppliers will pitch them to US buyers as a way around China's tariffs. But US customs looks at where a product is really made, and Washington has just proposed raising Indonesia's tariff too. Here's what the program is, who's already there, and how to price your 2027 orders."
 countries: [China, Indonesia]
 draft: false
@@ -18,7 +18,7 @@ Indonesia is still a real second source. It works best for goods that are genuin
 
 Each country hosts an industrial park tied to its partner's, with shared planning, faster approvals and a customs "green channel" between them. Fujian Province proposed it in 2019, copying an earlier China–Malaysia pairing ([China Report ASEAN](https://www.koreaherald.com/article/10517782)). The two governments formalized it in a joint statement on November 9, 2024 ([Antara](https://en.antaranews.com/news/431723/indonesia-secures-us496-bln-investment-commitments-under-tctp-scheme)).
 
-![](../../assets/blog/two-countries-twin-parks-screenshot-2026-12-03-071411.webp)
+![Parks by country. China: Yuanhong Investment Zone, Fuzhou, Fujian. Indonesia: Bintan Industrial Estate, Aviarna Industrial Estate, Batang, and a Madura (Bangkalan) zone agreed in August 2026](../../assets/blog/two-countries-twin-parks-screenshot-2026-12-03-071411.webp)
 
 The plan names five supply chains: marine fisheries, tropical agriculture, light industry and textiles, machinery and electronics, and green mining. Chinese firms have pledged about US$4.96 billion so far, but Indonesia's own economic ministry calls these an initial phase that still has to turn into real projects ([Antara](https://en.antaranews.com/news/431723/indonesia-secures-us496-bln-investment-commitments-under-tctp-scheme); [RRI](https://rri.co.id/en/business/2631688/indonesia-china-sign-agreement-on-first-twin-parks-industrial-zone-in-madura)).
 
@@ -47,7 +47,7 @@ For China, and for Fujian in particular, it secures fish, coconuts, minerals and
 
 The gap between Indonesian and Chinese tariffs looks wide today and is likely to narrow in 2027 (moderate confidence). Indonesia's US tariff has changed four times this year:
 
-![](../../assets/blog/two-countries-twin-parks-screenshot-2026-12-03-072410.webp)
+![US tariff on Indonesia in 2026: 19% on February 19, 10% from February 20–24, 10% on July 24, and 18–25% proposed on November 25](../../assets/blog/two-countries-twin-parks-screenshot-2026-12-03-072410.webp)
 
 The November proposal is the same package Sunday's post covered for China. It matters here for a second reason: USTR's findings against Indonesia include investment from "non-market economies," and its findings against China cite Beijing encouraging production in third countries. That is close to a description of Twin Parks. Comments are due January 5, 2027, with hearings from January 25.
 

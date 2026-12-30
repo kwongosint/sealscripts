@@ -2,13 +2,13 @@
 title: "How foreign brands get their Chinese names"
 date: 2026-12-27
 cover: "../../assets/blog/how-foreign-brands-get-their-chinese-names-banner.webp"
-cover_alt: ""
+cover_alt: "Busy street in China lined with Chinese shop signs and green trees"
 excerpt: "In 1920s Shanghai, shopkeepers gave Coca-Cola a homemade Chinese name that meant \"bite the wax tadpole.\" Here's how foreign brands get their Chinese names, why New Balance and Michael Jordan ended up in court over theirs, and what a small brand should do before someone else picks a name for it."
 countries: [China]
 draft: false
 ---
 
-![](../../assets/blog/how-foreign-brands-get-their-chinese-names-calvin-hanson-83kyxlfvly8-unsplash.webp)
+![Glass Coca-Cola bottle with the brand's Chinese name, 可口可樂, on it](../../assets/blog/how-foreign-brands-get-their-chinese-names-calvin-hanson-83kyxlfvly8-unsplash.webp)
 
 In 1927, Coca-Cola started selling in Shanghai and ran into a problem nobody had planned for.
 
@@ -40,7 +40,7 @@ Some ignore the sound entirely and go for meaning. BMW is 宝马 (bǎomǎ), “p
 
 Other names do both. Nike is 耐克 (nàikè), which sounds like Nike and means roughly “endure and overcome.” IKEA is 宜家 (yíjiā), close to the sound and meaning something like “right for the home.” This is the type of name Coca-Cola set in 1928.
 
-![](../../assets/blog/how-foreign-brands-get-their-chinese-names-ikea-shenzhen.webp)
+![IKEA store in Shenzhen at night, with its Chinese name 宜家家居 on the front](../../assets/blog/how-foreign-brands-get-their-chinese-names-ikea-shenzhen.webp)
 
 There’s one more test people forget, which is how the name sounds out loud to a regular person. When Microsoft brought its search engine to China, “Bing” was a problem, because bìng (病) is the word for illness. It went with 必应 (bìyìng), “certain to respond,” instead. Airbnb had the opposite problem in 2017. Its new name, 爱彼迎 (àibǐyíng), was meant to mean “welcome each other with love,” but Chinese social media mostly made fun of it for being hard to say, and a few people joked that it sounded like a brand of condoms. Nobody at headquarters would have caught either of those from a dictionary.
 
@@ -66,7 +66,7 @@ If you sell in Singapore or Malaysia, your Chinese name matters there too.
 
 Both countries have large Chinese-speaking communities, and plenty of shoppers there read Chinese menus, signs and labels every day. A name also has to survive more than Mandarin. Cantonese and Hokkien are widely spoken in both countries, and the same characters can sound quite different in each.
 
-![](../../assets/blog/how-foreign-brands-get-their-chinese-names-sam-yroh8a-s04-unsplash.webp)
+![Street-level shops with Chinese signs, including a clinic's blue and white banner](../../assets/blog/how-foreign-brands-get-their-chinese-names-sam-yroh8a-s04-unsplash.webp)
 
 The trademark rules are similar, too. Singapore, Malaysia and Indonesia all generally work on a first-to-file basis, like China.
 

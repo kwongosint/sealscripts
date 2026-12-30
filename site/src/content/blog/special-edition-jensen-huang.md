@@ -2,7 +2,7 @@
 title: "Special Edition: Jensen Huang"
 date: 2026-12-11
 cover: "../../assets/blog/special-edition-jensen-huang-images.webp"
-cover_alt: ""
+cover_alt: "Jensen Huang in a black leather jacket, speaking"
 excerpt: "Jensen Huang is heading towards an uncertain future after his session in Washington. The NVIDIA board is being sued. And the effects of the crisis are falling on Southeast Asia for its involvement. Here’s what’s important for you and your business, and what you need to know if you’re considering a new sector in the region."
 countries: [China, Singapore, Malaysia]
 draft: false
@@ -10,7 +10,7 @@ draft: false
 
 _What the NVIDIA crisis means for your business_
 
-![](../../assets/blog/special-edition-jensen-huang-images-2.webp)
+![Jensen Huang seated in a black leather jacket, with white flowers beside him](../../assets/blog/special-edition-jensen-huang-images-2.webp)
 
 ## On Capitol Hill
 
@@ -28,7 +28,7 @@ The effects of this crisis are landing on Southeast Asia right now, and the habi
 
 ## How we got here
 
-![](../../assets/blog/special-edition-jensen-huang-tab-1-widget-2.webp)
+![Timeline of the Nvidia and Megaspeed story, from Megaspeed becoming an Nvidia partner in fall 2023 to the House interviews and Senate hearing on December 1–3, 2026](../../assets/blog/special-edition-jensen-huang-tab-1-widget-2.webp)
 
 The short version: back in 2024, the Department of Commerce began to look at Megaspeed, a Singapore cloud company that bought Nvidia hardware.
 
@@ -102,7 +102,7 @@ Megaspeed is based in Singapore, and the boxed-up Nvidia equipment was at its da
 
 In a separate case, Singapore prosecutors say local firms fraudulently obtained US servers that were then sent to Malaysia, in transactions worth about $390 million ([Reuters via AOL](https://www.aol.com/news/singapore-prosecutors-us-server-fraud-040051970.html)). Singapore's home affairs minister said the servers came from Dell and Supermicro and may have contained Nvidia chips ([Reuters via AOL](https://www.aol.com/news/servers-used-singapore-fraud-case-073455924.html)). A fifth person was charged in that case in November ([Malay Mail](https://www.malaymail.com/amp/news/singapore/2026/11/13/fifth-person-faces-41-charges-in-singapores-nvidia-linked-server-probe/243128)).
 
-![](../../assets/blog/special-edition-jensen-huang-tab-1-widget-3.webp)
+![Route in Singapore's server case: US server makers, then Singapore firms, then Malaysia, then an unknown final stop](../../assets/blog/special-edition-jensen-huang-tab-1-widget-3.webp)
 
 Here's the nuance that tends to get lost. Singapore opened that investigation on an anonymous tip, not at another country's request, and the minister said so publicly ([Singapore MHA](https://www.mha.gov.sg/media-room/newsroom/transcript-of-media-conference-with-mr-k-shanmugam-minister-for-home-affairs-and-minister-for-law-regarding-the-case-involving-the-three-men-who-were-charged-on-27-february-2025-for-fraud-by-false-representation/)). Singapore has also said only about 1% of Nvidia's chips physically came into the country to run in its data centers ([The Star](https://www.thestar.com.my/aseanplus/aseanplus-news/2026/04/03/one-more-individual-with-ai-chip-fraud-charged)). Big “Singapore” sales figures often reflect where a customer is billed, not where the hardware ends up.
 

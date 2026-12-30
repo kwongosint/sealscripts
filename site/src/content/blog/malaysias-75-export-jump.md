@@ -2,7 +2,7 @@
 title: "Malaysia’s 75% Export Jump"
 date: 2026-12-20
 cover: "../../assets/blog/malaysias-75-export-jump-banner.webp"
-cover_alt: ""
+cover_alt: "Rows of stacked shipping containers seen from above"
 excerpt: "Malaysia's exports jumped 75% in November, their fastest growth since 1974. Here's what's really behind the number, and what it means for small US businesses that buy from or sell to Malaysia."
 countries: [Malaysia]
 draft: false
@@ -20,13 +20,13 @@ The honest answer is a bit of both, and neither is quite what the headline sugge
 
 November didn’t come out of nowhere. Exports have grown every month this year, and the growth sped up from spring onward.
 
-![](../../assets/blog/malaysias-75-export-jump-tab-1-chart-7.webp)
+![Bar chart of Malaysia's monthly exports in 2026, rising from RM147 billion in January to RM239 billion in October and RM237 billion in November, up 75.4% on a year earlier](../../assets/blog/malaysias-75-export-jump-tab-1-chart-7.webp)
 
 The dashed line is last November. Every month since April has cleared it by a wide margin, and October was actually slightly bigger than November in raw value. The 75% headline is partly about how weak last year was.
 
 Where the goods went tells the same story. The fastest growth went to the places at the center of the AI supply chain.
 
-![](../../assets/blog/malaysias-75-export-jump-tab-1-chart-8.webp)
+![Bar chart of growth in Malaysia's exports by market, November 2026: Taiwan 169.9%, United States 108.0%, Thailand 103.8%, Singapore 100.1%, Indonesia 72.2%, Hong Kong 61.7%, Japan 52.1%, European Union 47.2%, China 42.9%](../../assets/blog/malaysias-75-export-jump-tab-1-chart-8.webp)
 
 Taiwan, home to the world’s biggest chipmakers, saw the fastest growth. The US became Malaysia’s largest single market, at RM41.9 billion in November. Singapore doubled, and Indonesia grew faster than the overall total. China, Malaysia’s long-time top partner, grew the slowest of the big markets, at 42.9%.
 
@@ -38,7 +38,7 @@ Malaysia has spent decades as one of the places where the world’s chips get pa
 
 Electrical and electronics exports more than doubled in November, up 108.7% to RM122.7 billion. They now make up more than half of everything Malaysia ships. The trade ministry credited sustained global chip demand and faster adoption of AI.
 
-![](../../assets/blog/malaysias-75-export-jump-laura-ockel-0gw-p-rqq8k-unsplash.webp)
+![Close-up of a silicon wafer covered in rows of chips](../../assets/blog/malaysias-75-export-jump-laura-ockel-0gw-p-rqq8k-unsplash.webp)
 
 You can see the same boom on the import side. Imports of capital goods, the machines and equipment that go into factories and data centers, rose 119.4%, according to [The Edge](https://theedgemalaysia.com/node/830287). Malaysia isn’t just shipping AI hardware, but rather building the places that run it, especially around Johor.
 

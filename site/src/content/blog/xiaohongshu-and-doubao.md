@@ -2,7 +2,7 @@
 title: "Fifteen Minutes on Lin’s Phone: How Chinese Shoppers Really Decide"
 date: 2026-12-17
 cover: "../../assets/blog/xiaohongshu-and-doubao-banner.webp"
-cover_alt: ""
+cover_alt: "Hand holding a bank card in front of a laptop showing an online shop"
 excerpt: "At 11:40 p.m. in Chengdu, Lin asks Doubao for a sunscreen shortlist, then checks it on Xiaohongshu before she buys anything. Here's how Chinese shoppers really decide, and why a US brand can be popular on one app and invisible on the other."
 countries: [China]
 draft: false
@@ -22,7 +22,7 @@ Lin’s screen fills with notes, not links. A nurse in Wuhan has tested four sun
 
 This is what Xiaohongshu is for, and a lot of people use it this way. The company said in May 2026 that it had passed 400 million monthly users running about 800 million searches a day. Roughly 70% of them are women.
 
-![](../../assets/blog/xiaohongshu-and-doubao-tab-1-chart-5.webp)
+![Bar chart of Xiaohongshu's daily searches: 300 million in mid-2023, 600 million in Q4 2024, 800 million in May 2026](../../assets/blog/xiaohongshu-and-doubao-tab-1-chart-5.webp)
 
 The Baidu line is a 2024 figure, so the comparison isn’t perfect, but the direction is hard to miss. Daxue Consulting worked out that daily users run five to six searches each, which is how people use a search engine, not a social feed.
 
@@ -32,7 +32,7 @@ Lin isn’t naive about any of it. She skips anything that reads like a brochure
 
 By midnight, Lin has saved three notes and narrowed it down to one sunscreen. Chinese internet slang has a perfect word for what just happened to her: 种草 (zhòngcǎo), “planting grass.” A note plants a small seed of wanting. If the product disappoints, or a better note talks her out of it, she 拔草 (bácǎo), “pulls the grass,” and moves on.
 
-![](../../assets/blog/xiaohongshu-and-doubao-tab-1-widget-6.webp)
+![Loop: a shopper sees a note, searches the app, compares real notes, buys or skips, then posts her own note for the next shopper](../../assets/blog/xiaohongshu-and-doubao-tab-1-widget-6.webp)
 
 Lin buys it. Two weeks later, still not sunburned, she posts her own note: the bottle on her bathroom shelf and three honest sentences, including a complaint about the cap. Next summer, that note will turn up in a stranger’s search. That’s why good products build momentum on Xiaohongshu over time, and why bad ones get found out fast.
 
@@ -40,7 +40,7 @@ Lin buys it. Two weeks later, still not sunburned, she posts her own note: the b
 
 Now rewind to the start, and the five names Doubao gave Lin in four seconds. Doubao is ByteDance’s AI assistant (ByteDance also owns Douyin, China’s TikTok), and in under two years it has become one of the most-used apps in the country. In our experience, the habit Lin showed is extremely common: ask Doubao for the shortlist, then check it on Xiaohongshu.
 
-![](../../assets/blog/xiaohongshu-and-doubao-tab-1-chart-6.webp)
+![Bar chart of Doubao's monthly users: 60 million in November 2024, 226 million in December 2025, 345 million in March 2026, 419 million in September 2026](../../assets/blog/xiaohongshu-and-doubao-tab-1-chart-6.webp)
 
 These figures come from different trackers, so trust the trend more than any single bar.
 

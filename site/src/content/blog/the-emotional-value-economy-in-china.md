@@ -2,13 +2,13 @@
 title: "The Emotional Value Economy in China"
 date: 2026-12-13
 cover: "../../assets/blog/the-emotional-value-economy-in-china-banner.webp"
-cover_alt: ""
+cover_alt: "Two Labubu plush toys, the larger one in a grey hooded outfit"
 excerpt: "China's young shoppers are cutting back on almost everything except the things that make them feel good. But in a market this fast and this crowded, even feelings get copied."
 countries: [China]
 draft: false
 ---
 
-![](../../assets/blog/the-emotional-value-economy-in-china-declan-sun-o9icq-jylpy-unsplash.webp)
+![Four Labubu plush toys, three of them in a round bamboo basket](../../assets/blog/the-emotional-value-economy-in-china-declan-sun-o9icq-jylpy-unsplash.webp)
 
 Weng Huayu is a college sophomore from Beijing. In 2023, she bought a plush orange from Jellycat, the British toy brand, and told China Daily her attachment to it goes well beyond a toy ([China Daily](https://www.chinadailyhk.com/upload/main/pdf/2025/04/03/699ca7e5b4d69ea289e59ee8c598a14a.pdf)). An ordinary plush toy in China sells for about 50 yuan. A 31-centimeter Jellycat goes for 399 yuan for more, and it sells out ([China Daily](https://epaper.chinadaily.com.cn/a/202504/03/WS67edd81fa3101d7a97b6b350.html)).
 
@@ -28,7 +28,7 @@ Three things are driving it, according to Chinese researchers and the brands tha
 
 It adds up, too. The research firm iiMedia puts China's emotion-driven consumption market at 2.31 trillion yuan in 2024, up from 1.63 trillion in 2022 ([CGTN](https://news.cgtn.com/news/2026-02-13/Emotional-economy-Adults-are-fueling-China-s-plush-toy-boom-1KIMh8bibXG/share_amp.html)), and expects it to pass 4.5 trillion yuan by 2029 ([People's Daily](https://ydyl.gansu.gov.cn/enggsydyl/jmhz/202606/t20260616_37404.html)).
 
-![](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart.webp)
+![Bar chart of emotion-driven spending in China: 1.63 trillion yuan in 2022, 2.31 trillion in 2024, 4.50 trillion forecast for 2029](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart.webp)
 
 Take the forecast with some salt: "emotional consumption" is a loose category, and research firms draw its edges differently. But even the 2024 figure is roughly $320 billion of spending driven by how things make people feel, growing while the wider retail market barely moves.
 
@@ -36,7 +36,7 @@ Take the forecast with some salt: "emotional consumption" is a loose category, a
 
 Labubu, the toothy monster plush, made Pop Mart the face of this economy in 2025. Then the craze cooled. In the third quarter of 2026, Pop Mart's revenue fell 45 to 50% from a year earlier, and the company has called 2026 "a year of adjustment" ([The Edge Malaysia](https://theedgemalaysia.com/node/823464)).
 
-![](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart-1.webp)
+![Bar chart of Pop Mart's revenue growth on a year earlier: up 245 to 250% in Q3 2025, up 75 to 80% in Q1 2026, down 45 to 50% in Q3 2026](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart-1.webp)
 
 It's less dramatic than it looks. Because the year-earlier quarter was the biggest in the company's history, Pop Mart is still selling roughly 70 to 90% more than it did in the same quarter of 2024, and sales at its own stores in mainland China fell only 5 to 10% ([Inside Retail](https://insideretail.com.au/business/can-pop-mart-sustain-growth-as-the-labubu-craze-fades-202610)). The people who came for the hype left. The people who came for the habit stayed.
 
@@ -44,17 +44,17 @@ Even at its peak, Labubu had company. When Labubu took off in 2025, knockoffs ni
 
 That speed has a name, too: 内卷 (nèijuǎn), or "involution." It describes competition so intense that everyone works harder and earns less. Chinese social media has a joke about it: in other countries, governments step in to stop companies from avoiding competition; in China, the government steps in to stop them from competing too hard ([Reuters, via Yahoo Finance](https://finance.yahoo.com/news/explainer-involution-chinas-race-bottom-230746633.html)).
 
-![](../../assets/blog/the-emotional-value-economy-in-china-tab-1-widget-4.webp)
+![Cycle: a hit appears, everyone piles in, a price war starts, margins vanish, then Beijing steps in or the next hit starts it again](../../assets/blog/the-emotional-value-economy-in-china-tab-1-widget-4.webp)
 
 It isn't just toys. In February 2025, JD.com jumped into food delivery against Meituan and Alibaba. By the end of the year, the three had spent nearly 80 billion yuan on subsidies and marketing, according to an estimate by The Paper ([Sixth Tone](https://www.sixthtone.com/news/1017919/no-free-lunch%3A-china%E2%80%99s-takeout-war-wraps-up-without-a-winner)). Shoppers got one-yuan lattes. The companies got this:
 
-![](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart-2.webp)
+![Bar chart of Meituan's result: 35.8 billion yuan profit in 2024, 23.4 billion yuan loss in 2025](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart-2.webp)
 
 Meituan went from a 35.8 billion yuan profit in 2024 ([SCMP](https://www.scmp.com/tech/article/3343538/chinas-meituan-warns-us35-billion-loss-amid-intense-food-delivery-price-war)) to a 23.4 billion yuan loss in 2025 ([Caixin](https://www.caixinglobal.com/2026-03-27/meituan-swings-to-3-billion-loss-as-delivery-price-war-bites-102427802.html)). Car makers fought the same kind of war, and some parts suppliers waited more than 240 days to be paid ([Caixin](https://www.caixinglobal.com/2025-07-24/in-depth-china-intensifies-war-on-toxic-competition-as-economy-suffers-102344636.html)).
 
 Beijing has noticed. In July 2025 the government launched an "anti-involution" campaign against race-to-the-bottom pricing ([HSBC](https://www.hsbc.com.my/wealth/insights/market-outlook/china-in-focus/china-anti-involution-push-stepping-up-a-gear/)). Car makers promised to pay suppliers within 60 days ([People's Daily](https://en.people.cn/n3/2025/0723/c90000-20343939.html)), and in January 2026 regulators opened an investigation into the food delivery market ([ProMarket](https://www.promarket.org/2026/02/10/china-seeks-to-save-innovation-by-choking-competition/)). Factory prices, a rough gauge of price wars, finally stopped falling:
 
-![](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart-3.webp)
+![Line chart of China's factory prices on a year earlier: down 3.6% in July 2025, up 0.5% in March 2026, up 5.7% in October and 5.3% in November 2026](../../assets/blog/the-emotional-value-economy-in-china-tab-1-chart-3.webp)
 
 Don't read that chart as "involution is over." Much of the 2026 rise came from higher global energy and metals prices, and November's reading eased as oil fell ([MENAFN](https://menafn.com/1112087077/Chinas-Producer-Inflation-Eases-as-Global-Oil-Prices-Decline)). One consultancy expects factory prices to start falling again in 2027 ([Reuters, via Zawya](https://www.zawya.com/en/world/chinas-producer-price-inflation-eases-in-november-amid-lower-oil-prices-soft-demand-2884433)). In February, HSBC judged that the campaign had made limited tangible progress so far ([HSBC](https://www.hsbc.com.my/wealth/insights/market-outlook/china-in-focus/china-anti-involution-push-stepping-up-a-gear/)).
 
