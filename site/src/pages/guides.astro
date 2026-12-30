@@ -1,0 +1,18 @@
+---
+import GuideList from '../components/GuideList.astro';
+import Base from '../layouts/Base.astro';
+import { copyText, getGuides } from '../lib/content';
+---
+
+<Base title="Guides" description={await copyText('guides description')}>
+	<div class="wrap">
+		<h1 class="page-title">Guides</h1>
+		<GuideList guides={await getGuides()} />
+	</div>
+</Base>
+
+<style>
+	.wrap {
+		padding-bottom: var(--section);
+	}
+</style>

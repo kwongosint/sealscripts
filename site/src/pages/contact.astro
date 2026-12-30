@@ -1,0 +1,60 @@
+---
+import Copy from '../components/Copy.astro';
+import Base from '../layouts/Base.astro';
+import { copyText } from '../lib/content';
+import { site } from '../site.config';
+
+const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : undefined;
+---
+
+<Base title="Contact" description={await copyText('contact description')} popup={false}>
+	<div class="wrap">
+		<h1 class="page-title">Contact</h1>
+		<div class="prose"><Copy name="contact text" /></div>
+		<form action={action} method="post">
+			<label for="name">Name</label>
+			<input id="name" name="name" autocomplete="name" required />
+			<label for="email">Email</label>
+			<input id="email" name="email" type="email" autocomplete="email" required />
+			<label for="message">Message</label>
+			<textarea id="message" name="message" rows="7" required></textarea>
+			{/* Spam trap: people never see this field, and Formspree drops messages that fill it in. */}
+			<input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+			{!action && <p class="missing">[ID: Formspree form]</p>}
+			<button class="button" disabled={!action}>Send</button>
+		</form>
+	</div>
+</Base>
+
+<style>
+	.wrap {
+		padding-bottom: var(--section);
+	}
+	form {
+		max-width: var(--measure);
+		margin-top: var(--s5);
+	}
+	label {
+		display: block;
+		margin-bottom: 0.35rem;
+	}
+	input,
+	textarea {
+		display: block;
+		width: 100%;
+		margin-bottom: var(--s4);
+		padding: 0.75rem;
+		border: 1px solid #8a7e70;
+		border-radius: 0;
+		background: #fffdf9;
+	}
+	textarea {
+		resize: vertical;
+	}
+	.missing {
+		margin-bottom: var(--s3);
+	}
+	.trap {
+		display: none;
+	}
+</style>

@@ -1,0 +1,16 @@
+---
+/** One slot from content/copy.md, or a visible [COPY: …] placeholder if it is empty. */
+import { getEntry, render } from 'astro:content';
+import { slots } from '../lib/copy-slots';
+
+interface Props {
+	name: string;
+}
+const { name } = Astro.props;
+if (!(name in slots)) throw new Error(`Unknown copy slot: ${name}`);
+const entry = await getEntry('copy', name);
+const text = entry?.data.text;
+const Content = text && slots[name] === 'block' ? (await render(entry!)).Content : undefined;
+---
+
+{Content ? <Content /> : text ? text : <span class="missing">[COPY: {name}]</span>}

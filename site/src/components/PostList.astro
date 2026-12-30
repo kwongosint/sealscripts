@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Cover from './Cover.astro';
+import PostMeta from './PostMeta.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+	/** Shown in the placeholder when there are no posts. */
+	label?: string;
+	heading?: 'h2' | 'h3';
+	/** The six posts on the home page: one, then two, then three. */
+	front?: boolean;
+	/** True when this list is the first thing on the page. */
+	eager?: boolean;
+}
+const { posts, label = 'blog', heading: Heading = 'h2', front = false, eager = false } = Astro.props;
+---
+
+{
+	posts.length === 0 ? (
+		<p class="missing">[POSTS: {label}]</p>
+	) : (
+		<ul class:list={['plain-list', 'posts', { front }]}>
+			{posts.map((post, i) => (
+				<li>
+					<a href={`/blog/${post.id}`}>
+						<Cover
+							post={post}
+							decorative
+							eager={eager && i === 0}
+							sizes={i === 0 ? '(min-width: 90rem) 84rem, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
+							banner={i === 0}
+						/>
+						<Heading>{post.data.title}</Heading>
+					</a>
+					<PostMeta post={post} />
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.posts {
+		display: grid;
+		gap: var(--s6) clamp(1.5rem, 4vw, 4rem);
+	}
+	li {
+		min-width: 0;
+	}
+	a {
+		display: block;
+		text-decoration: none;
+	}
+	a:hover :is(h2, h3) {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.12em;
+	}
+	h2,
+	h3 {
+		margin-block: var(--s3) var(--s1);
+		font-size: var(--fs-h3);
+		line-height: 1.15;
+	}
+	li:first-child :is(h2, h3) {
+		max-width: 22ch;
+		font-size: var(--fs-h2);
+	}
+	@media (min-width: 48rem) {
+		.posts {
+			grid-template-columns: 1fr 1fr;
+		}
+		/* The newest post leads at full width, like a magazine front. */
+		li:first-child {
+			grid-column: 1 / -1;
+		}
+		.front {
+			grid-template-columns: repeat(6, 1fr);
+		}
+		.front li:nth-child(n + 2) {
+			grid-column: span 3;
+		}
+		.front li:nth-child(n + 4) {
+			grid-column: span 2;
+		}
+	}
+</style>

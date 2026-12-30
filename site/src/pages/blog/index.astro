@@ -1,0 +1,6 @@
+---
+import BlogIndex from '../../components/BlogIndex.astro';
+import { getPosts } from '../../lib/content';
+---
+
+<BlogIndex posts={await getPosts()} />

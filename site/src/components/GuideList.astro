@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	guides: CollectionEntry<'guides'>[];
+	heading?: 'h2' | 'h3';
+}
+const { guides, heading: Heading = 'h2' } = Astro.props;
+---
+
+{
+	guides.length === 0 ? (
+		<p class="missing">[GUIDES]</p>
+	) : (
+		<ul class="plain-list">
+			{guides.map(({ id, data }) => (
+				<li>
+					{data.cover ? (
+						<Image
+							src={data.cover}
+							alt={data.cover_alt ?? ''}
+							widths={[400, 800, 1200].filter((w) => w <= data.cover!.width).concat(data.cover.width < 1200 ? data.cover.width : [])}
+							sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 45vw, 100vw"
+						/>
+					) : (
+						<div class="missing missing-image">[IMAGE: guide cover]</div>
+					)}
+					<Heading id={id}>{data.title}</Heading>
+					<p>{data.price ?? <span class="missing">[PRICE]</span>}</p>
+					{data.polar_url ? (
+						<a class="button" href={data.polar_url} aria-describedby={id}>
+							Buy
+						</a>
+					) : (
+						<p class="missing">[URL: Polar checkout]</p>
+					)}
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	ul {
+		display: grid;
+		gap: var(--s6) clamp(1.5rem, 4vw, 4rem);
+	}
+	li {
+		min-width: 0;
+	}
+	img,
+	.missing-image {
+		width: 100%;
+	}
+	.missing-image {
+		aspect-ratio: 4 / 5;
+	}
+	h2,
+	h3 {
+		margin-block: var(--s3) var(--s1);
+		font-size: var(--fs-h3);
+		line-height: 1.2;
+	}
+	p {
+		margin-bottom: var(--s3);
+	}
+	@media (min-width: 40rem) {
+		ul {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	@media (min-width: 64rem) {
+		ul {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+</style>

@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { copyText } from '../lib/content';
+import { countries, countrySlug, type Country } from '../site.config';
+import PostList from './PostList.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+	country?: Country;
+}
+const { posts, country } = Astro.props;
+const filters = [
+	{ label: 'All', href: '/blog', active: !country },
+	...countries.map((c) => ({ label: c, href: `/blog/country/${countrySlug(c)}`, active: c === country })),
+];
+---
+
+<Base title={country ? `Blog: ${country}` : 'Blog'} description={await copyText('blog description')}>
+	<div class="wrap">
+		<h1 class="page-title">Blog{country && <span class="visually-hidden">: {country}</span>}</h1>
+		<nav aria-label="Country">
+			<ul class="plain-list">
+				{filters.map((f) => <li><a href={f.href} aria-current={f.active ? 'page' : undefined}>{f.label}</a></li>)}
+			</ul>
+		</nav>
+		<PostList posts={posts} label={country ?? 'blog'} eager />
+	</div>
+</Base>
+
+<style>
+	.wrap {
+		padding-bottom: var(--section);
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s1) var(--s4);
+		padding-bottom: var(--s5);
+	}
+	a {
+		display: block;
+		padding-block: 0.35rem;
+		text-decoration: none;
+	}
+	a:hover,
+	a[aria-current] {
+		text-decoration: underline;
+	}
+</style>

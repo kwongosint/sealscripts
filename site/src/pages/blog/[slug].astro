@@ -1,0 +1,45 @@
+---
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Cover from '../../components/Cover.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import PostMeta from '../../components/PostMeta.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+	return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { title, excerpt, cover } = post.data;
+const { Content } = await render(post);
+const shareImage = cover && (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'jpeg', layout: 'none' }));
+---
+
+<Base title={title} description={excerpt} image={shareImage?.src} type="article">
+	<article>
+		<div class="wrap">
+			<Cover post={post} banner eager sizes="(min-width: 90rem) 84rem, 100vw" />
+		</div>
+		<div class="wrap text">
+			<h1>{title}</h1>
+			<PostMeta post={post} />
+			<div class="prose body"><Content /></div>
+		</div>
+	</article>
+	<Newsletter />
+</Base>
+
+<style>
+	.text {
+		max-width: calc(var(--measure) + 2 * var(--gutter));
+		padding-block: var(--s5) var(--section);
+	}
+	h1 {
+		margin-bottom: var(--s3);
+		font-size: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem);
+	}
+	.body {
+		margin-top: var(--s5);
+	}
+</style>

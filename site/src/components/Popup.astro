@@ -1,0 +1,88 @@
+---
+import { site } from '../site.config';
+import Copy from './Copy.astro';
+import SubstackForm from './SubstackForm.astro';
+---
+
+<dialog id="newsletter-popup" aria-labelledby="popup-heading" data-delay={site.popup.delaySeconds}>
+	<div class="inner">
+		<form method="dialog"><button>Close</button></form>
+		<h2 id="popup-heading"><Copy name="popup heading" /></h2>
+		<p><Copy name="popup text" /></p>
+		<SubstackForm deferred />
+	</div>
+</dialog>
+
+<script>
+	const KEY = 'newsletter-popup-shown';
+	const dialog = document.querySelector<HTMLDialogElement>('#newsletter-popup')!;
+
+	// If storage is blocked we can't remember the visitor, so never show it rather than show it on every page.
+	const alreadyShown = () => {
+		try {
+			return localStorage.getItem(KEY) !== null;
+		} catch {
+			return true;
+		}
+	};
+
+	const show = () => {
+		if (alreadyShown()) return;
+		// Don't interrupt someone who is using the menu, another tab or the signup form on the page.
+		const busy = document.hidden || document.querySelector(':popover-open') || document.activeElement?.tagName === 'IFRAME';
+		if (busy) {
+			setTimeout(show, 5000);
+			return;
+		}
+		try {
+			localStorage.setItem(KEY, '1');
+		} catch {
+			return;
+		}
+		const frame = dialog.querySelector<HTMLIFrameElement>('iframe[data-src]');
+		if (frame) frame.src = frame.dataset.src!;
+		dialog.showModal();
+	};
+
+	if (!alreadyShown()) setTimeout(show, Number(dialog.dataset.delay) * 1000);
+
+	// A click on the dialog element itself is a click on the backdrop: .inner covers the rest.
+	dialog.addEventListener('click', (event) => {
+		if (event.target === dialog) dialog.close();
+	});
+</script>
+
+<style>
+	dialog {
+		width: min(34rem, calc(100vw - 2rem));
+		max-height: calc(100dvh - 2rem);
+		padding: 0;
+		border: 0;
+		background: var(--paper);
+		color: var(--ink);
+	}
+	dialog::backdrop {
+		background: rgb(29 25 22 / 0.45);
+	}
+	.inner {
+		padding: var(--s3) var(--s4) var(--s4);
+	}
+	form {
+		text-align: right;
+	}
+	button {
+		min-height: 2.75rem;
+		padding: 0 0 0 var(--s3);
+		border: 0;
+		background: none;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+	h2 {
+		margin-block: var(--s2);
+	}
+	p {
+		margin-bottom: var(--s4);
+	}
+</style>

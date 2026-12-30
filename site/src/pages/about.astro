@@ -1,0 +1,6 @@
+---
+import TextPage from '../layouts/TextPage.astro';
+import { copyText } from '../lib/content';
+---
+
+<TextPage title="About" copy="about body" description={await copyText('about description')} />

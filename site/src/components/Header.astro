@@ -1,0 +1,114 @@
+---
+import { site } from '../site.config';
+import Asterisk from './Asterisk.astro';
+
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const nav = [
+	['Services', '/services'],
+	['Blog', '/blog'],
+	['Guides', '/guides'],
+	['About', '/about'],
+	['Signals', site.signalsUrl],
+	['Contact', '/contact'],
+];
+const current = (href: string) => (path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined);
+---
+
+<header class="wrap">
+	<a class="wordmark" href="/" aria-label="seal scripts">seal scripts<Asterisk /></a>
+	<button class="menu" type="button" popovertarget="site-nav">Menu</button>
+	{/* On phones this is a popover, so Esc and tapping outside close it without any script. */}
+	<nav id="site-nav" popover aria-label="Main">
+		<ul class="plain-list">
+			{nav.map(([label, href]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s4);
+		padding-block: var(--s4);
+	}
+	.wordmark {
+		display: inline-flex;
+		align-items: flex-start;
+		gap: 0.12em;
+		font-family: var(--serif);
+		font-size: 1.75rem;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.wordmark:hover {
+		color: var(--ink);
+	}
+	.wordmark :global(.asterisk) {
+		width: 0.5em;
+		margin-top: 0.18em;
+	}
+	ul {
+		display: flex;
+		gap: clamp(1.25rem, 2.4vw, 2.25rem);
+	}
+	nav a {
+		text-decoration: none;
+	}
+	nav a:hover,
+	nav a[aria-current] {
+		text-decoration: underline;
+	}
+	.menu {
+		display: none;
+		min-height: 2.75rem;
+		padding: 0 0 0 var(--s3);
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	@media (min-width: 48rem) {
+		nav,
+		nav[popover]:not(:popover-open) {
+			display: block;
+			position: static;
+			width: auto;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			overflow: visible;
+		}
+	}
+	@media (max-width: 47.99rem) {
+		.menu {
+			display: block;
+		}
+		nav {
+			inset: 4.75rem 0 auto 0;
+			width: 100%;
+			max-width: none;
+			margin: 0;
+			padding: var(--s3) var(--gutter) var(--s5);
+			border: 0;
+			border-block: 1px solid var(--line);
+			background: var(--paper);
+			color: var(--ink);
+		}
+		ul {
+			flex-direction: column;
+			gap: 0;
+		}
+		nav a {
+			display: block;
+			padding-block: var(--s2);
+			font-family: var(--serif);
+			font-size: 1.75rem;
+			line-height: 1.3;
+		}
+	}
+</style>
