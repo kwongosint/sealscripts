@@ -4,6 +4,7 @@ import ServiceArt from '../components/art/ServiceArt.astro';
 import Voyage from '../components/art/Voyage.astro';
 import Copy from '../components/Copy.astro';
 import Newsletter from '../components/Newsletter.astro';
+import Photos from '../components/Photos.astro';
 import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
 import { copyText, getGuides, getPosts } from '../lib/content';
@@ -25,6 +26,8 @@ const guides = await getGuides();
 			{countries.map((c) => <li><a href={`/blog/country/${countrySlug(c)}`}>{c}</a></li>)}
 		</ul>
 	</section>
+
+	<Photos />
 
 	<section class="wrap section">
 		<h2>Services</h2>
