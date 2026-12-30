@@ -114,7 +114,7 @@ The registration stays at Squarespace. Only the nameservers change. Do this once
 | `google._domainkey` or any `…._domainkey` | TXT or CNAME | DKIM mail signature |
 | `_dmarc` | TXT | Mail policy |
 | `@` → `google-site-verification=…` and similar | TXT | Proof of ownership for Google and others |
-| `_atproto` | TXT | Your Bluesky handle, if it is your domain |
+| `_atproto` | TXT | **Your Bluesky handle is sealscripts.com. It can stop verifying without this record** |
 | `signals` → `signals.pages.dev` (or the address shown there now) | CNAME | **Signals goes offline without it** |
 | `@` → Squarespace addresses (usually four) | A | Keeps the old site up during the move |
 | `www` → Squarespace | CNAME | Same |

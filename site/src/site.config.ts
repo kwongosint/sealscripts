@@ -6,15 +6,15 @@ export const site = {
 	email: 'jude@sealscripts.com',
 	signalsUrl: 'https://signals.sealscripts.com',
 
-	// PLACEHOLDER: your publication's address, e.g. 'https://yourname.substack.com' (no slash at the end).
+	// Your publication's address, e.g. 'https://yourname.substack.com' (no slash at the end).
 	// Used for the footer link and for the signup form.
-	substackUrl: '',
-	// PLACEHOLDER: full profile addresses.
-	linkedinUrl: '',
-	blueskyUrl: '',
+	substackUrl: 'https://sealscripts.substack.com',
+	// Full profile addresses.
+	linkedinUrl: 'https://www.linkedin.com/company/sealscripts/',
+	blueskyUrl: 'https://bsky.app/profile/sealscripts.com',
 
-	// PLACEHOLDER: the last part of your Formspree form address. For https://formspree.io/f/abcdwxyz use 'abcdwxyz'.
-	formspreeId: '',
+	// The last part of your Formspree form address. For https://formspree.io/f/abcdwxyz use 'abcdwxyz'.
+	formspreeId: 'xdezjobd',
 
 	// Newsletter popup, shown once per visitor.
 	popup: {
