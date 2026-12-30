@@ -1,13 +1,20 @@
 ---
 title: "Special Edition: Jensen Huang"
 date: 2026-12-11
-cover: "../../assets/blog/special-edition-jensen-huang-images.webp"
-cover_alt: "Jensen Huang in a black leather jacket, speaking"
-excerpt: "Jensen Huang is heading towards an uncertain future after his session in Washington. The NVIDIA board is being sued. And the effects of the crisis are falling on Southeast Asia for its involvement. Here’s what’s important for you and your business, and what you need to know if you’re considering a new sector in the region."
-countries: [China, Singapore, Malaysia]
+cover: ../../assets/blog/jensen-huang-stanford-2026-04-09-011.jpg
+cover_alt: Jensen Huang in a black leather jacket, speaking
+excerpt: >-
+  Jensen Huang is heading towards an uncertain future after his session in
+  Washington. The NVIDIA board is being sued. And the effects of the crisis are
+  falling on Southeast Asia for its involvement. Here’s what’s important for you
+  and your business, and what you need to know if you’re considering a new
+  sector in the region.
+countries:
+  - China
+  - Singapore
+  - Malaysia
 draft: false
 ---
-
 _What the NVIDIA crisis means for your business_
 
 ![Jensen Huang seated in a black leather jacket, with white flowers beside him](../../assets/blog/special-edition-jensen-huang-images-2.webp)
