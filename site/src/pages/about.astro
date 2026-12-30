@@ -1,6 +1,31 @@
 ---
-import TextPage from '../layouts/TextPage.astro';
+import mall from '../assets/site/mall.webp';
+import Copy from '../components/Copy.astro';
+import LogoPhoto from '../components/LogoPhoto.astro';
+import Base from '../layouts/Base.astro';
 import { copyText } from '../lib/content';
 ---
 
-<TextPage title="About" copy="about body" description={await copyText('about description')} />
+<Base title="About" description={await copyText('about description')}>
+	<div class="wrap">
+		<div>
+			<h1 class="page-title">About</h1>
+			<div class="prose"><Copy name="about body" /></div>
+		</div>
+		<LogoPhoto src={mall} alt="Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor" position="50% 88%" sizes="(min-width: 60rem) 40rem, 100vw" eager />
+	</div>
+</Base>
+
+<style>
+	.wrap {
+		display: grid;
+		gap: var(--s5) var(--s6);
+		padding-bottom: var(--section);
+	}
+	@media (min-width: 60rem) {
+		.wrap {
+			grid-template-columns: minmax(0, var(--measure)) 1fr;
+			align-items: center;
+		}
+	}
+</style>

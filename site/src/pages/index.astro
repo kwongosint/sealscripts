@@ -1,6 +1,10 @@
 ---
+import lane from '../assets/site/lane.webp';
+import Asterisk from '../components/Asterisk.astro';
 import Copy from '../components/Copy.astro';
+import Countries from '../components/Countries.astro';
 import GuideList from '../components/GuideList.astro';
+import LogoPhoto from '../components/LogoPhoto.astro';
 import Newsletter from '../components/Newsletter.astro';
 import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
@@ -12,21 +16,41 @@ const guides = await getGuides();
 ---
 
 <Base description={await copyText('home description')}>
-	<section class="wrap hero">
-		<h1><Copy name="home hero headline" /></h1>
-		<p><Copy name="home hero line" /></p>
-		<a class="button" href="/contact">Contact</a>
+	<section class="hero">
+		<div class="wrap">
+			<div class="words">
+				<h1><Copy name="home hero headline" /></h1>
+				<p><Copy name="home hero line" /></p>
+				<a class="button" href="/contact">Contact</a>
+			</div>
+			<div class="art">
+				<div class="lane">
+					<LogoPhoto src={lane} alt="People buying vegetables from a street seller in a narrow lane hung with red lanterns" position="62% 50%" sizes="(min-width: 60rem) 44rem, 90vw" eager />
+				</div>
+				<Asterisk />
+			</div>
+		</div>
 	</section>
 
-	<section class="wrap section services">
-		<h2>Services</h2>
+	<section class="services" aria-labelledby="services-heading">
+		<div class="wrap"><h2 id="services-heading">Services</h2></div>
 		<ul class="plain-list">
-			{services.map((s) => <li><a href={`/services#${serviceId(s)}`}><Copy name={`services ${s} title`} /></a></li>)}
+			{
+				services.map((s) => (
+					<li>
+						<a class="wrap" href={`/services#${serviceId(s)}`}>
+							<Copy name={`services ${s} title`} />
+							<Asterisk />
+						</a>
+					</li>
+				))
+			}
 		</ul>
 	</section>
 
 	<section class="wrap section">
 		<h2>Blog</h2>
+		<div class="countries"><Countries /></div>
 		<PostList posts={posts} heading="h3" front />
 	</section>
 
@@ -42,37 +66,100 @@ const guides = await getGuides();
 
 <style>
 	.hero {
-		padding-block: clamp(3.5rem, 2rem + 8vw, 9rem) var(--s6);
+		overflow: hidden;
+		background: var(--pink);
+	}
+	.hero .wrap {
+		display: grid;
+		gap: var(--s5);
+		padding-block: clamp(3rem, 2rem + 4vw, 6rem);
 	}
 	.hero h1 {
-		max-width: 16ch;
-		font-size: var(--fs-hero);
-		line-height: 1;
-		letter-spacing: -0.03em;
+		font-size: clamp(3rem, 1.9rem + 4.6vw, 6.25rem);
+		line-height: 0.98;
+		letter-spacing: -0.04em;
 	}
 	.hero p {
-		max-width: 36rem;
+		max-width: 32rem;
 		margin-block: var(--s4) var(--s5);
-		font-size: 1.25rem;
+		font-size: 1.3125rem;
+		line-height: 1.5;
 	}
-	.services li {
-		border-top: 1px solid var(--line);
+	.art {
+		position: relative;
+		padding-bottom: 12%;
 	}
-	.services li:last-child {
-		border-bottom: 1px solid var(--line);
+	.lane {
+		width: 92%;
+		margin-left: auto;
 	}
-	.services a {
-		display: block;
-		padding-block: var(--s4);
-		font-family: var(--serif);
-		font-size: var(--fs-h3);
-		line-height: 1.2;
-		text-decoration: none;
+	.art > :global(.asterisk) {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 38%;
+	}
+	/* The red logo turns as you scroll, where the browser can do it. */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: scroll()) {
+			.art > :global(.asterisk) {
+				animation: turn linear;
+				animation-timeline: scroll();
+				animation-range: 0 100vh;
+			}
+		}
+	}
+	@keyframes turn {
+		to {
+			transform: rotate(180deg);
+		}
 	}
 	@media (min-width: 60rem) {
-		.services {
-			display: grid;
-			grid-template-columns: 1fr 2fr;
+		.hero .wrap {
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
 		}
+	}
+
+	.services {
+		padding-top: var(--section);
+	}
+	.services h2 {
+		margin-bottom: var(--s5);
+	}
+	.services li:nth-child(1) {
+		background: var(--butter);
+	}
+	.services li:nth-child(2) {
+		background: var(--leaf);
+	}
+	.services li:nth-child(3) {
+		background: var(--sky);
+	}
+	.services li:nth-child(4) {
+		background: var(--pink);
+	}
+	.services a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s4);
+		padding-block: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
+		font-family: var(--serif);
+		font-size: clamp(2rem, 1.3rem + 3vw, 4.25rem);
+		font-weight: 500;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		text-decoration: none;
+	}
+	.services a:hover {
+		color: var(--ink);
+	}
+	.services a :global(.asterisk) {
+		flex: none;
+		width: 1.1em;
+	}
+	.countries {
+		margin-bottom: var(--s6);
 	}
 </style>

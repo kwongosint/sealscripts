@@ -1,5 +1,6 @@
 ---
 import { site } from '../site.config';
+import Asterisk from './Asterisk.astro';
 import Copy from './Copy.astro';
 import SubstackForm from './SubstackForm.astro';
 ---
@@ -7,6 +8,7 @@ import SubstackForm from './SubstackForm.astro';
 <dialog id="newsletter-popup" aria-labelledby="popup-heading" data-delay={site.popup.delaySeconds}>
 	<div class="inner">
 		<form method="dialog"><button>Close</button></form>
+		<Asterisk />
 		<h2 id="popup-heading"><Copy name="popup heading" /></h2>
 		<p><Copy name="popup text" /></p>
 		<SubstackForm deferred />
@@ -58,7 +60,8 @@ import SubstackForm from './SubstackForm.astro';
 		max-height: calc(100dvh - 2rem);
 		padding: 0;
 		border: 0;
-		background: var(--paper);
+		border-radius: var(--round);
+		background: var(--butter);
 		color: var(--ink);
 	}
 	dialog::backdrop {
@@ -78,6 +81,9 @@ import SubstackForm from './SubstackForm.astro';
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 		cursor: pointer;
+	}
+	.inner :global(.asterisk) {
+		width: 3.5rem;
 	}
 	h2 {
 		margin-block: var(--s2);

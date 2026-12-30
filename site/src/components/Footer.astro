@@ -1,4 +1,5 @@
 ---
+import Asterisk from './Asterisk.astro';
 import { site } from '../site.config';
 
 const social = [
@@ -21,13 +22,14 @@ const social = [
 			<li><a href="/privacy">Privacy</a></li>
 			<li><a href="/terms">Terms</a></li>
 		</ul>
+		<p class="big" aria-hidden="true">seal scripts<Asterisk /></p>
 	</div>
 </footer>
 
 <style>
 	footer {
-		border-top: 1px solid var(--line);
-		padding-block: var(--s5);
+		background: var(--pink);
+		padding-block: var(--s5) var(--s4);
 		font-size: var(--fs-small);
 	}
 	.disclaimer {
@@ -38,5 +40,21 @@ const social = [
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--s2) var(--s4);
+	}
+	.big {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.08em;
+		margin-top: var(--s5);
+		font-family: var(--serif);
+		font-size: min(16.5vw, 15.5rem);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.05em;
+		white-space: nowrap;
+	}
+	.big :global(.asterisk) {
+		width: 0.62em;
+		margin-top: 0.12em;
 	}
 </style>

@@ -1,0 +1,34 @@
+---
+/** A photo cut into the shape of the logo. */
+import { Image } from 'astro:assets';
+
+interface Props {
+	src: ImageMetadata;
+	alt: string;
+	sizes: string;
+	/** Which part of the photo to keep, as in CSS object-position. */
+	position?: string;
+	eager?: boolean;
+}
+const { src, alt, sizes, position = 'center', eager = false } = Astro.props;
+---
+
+<Image
+	class="logo-photo"
+	src={src}
+	alt={alt}
+	widths={[400, 800, 1200, 1600].filter((w) => w <= src.width)}
+	sizes={sizes}
+	loading={eager ? 'eager' : 'lazy'}
+	fetchpriority={eager ? 'high' : 'auto'}
+	style={`object-position: ${position}`}
+/>
+
+<style>
+	.logo-photo {
+		width: 100%;
+		aspect-ratio: var(--logo-ratio);
+		object-fit: cover;
+		clip-path: var(--logo-shape);
+	}
+</style>

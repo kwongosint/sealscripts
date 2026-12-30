@@ -29,8 +29,24 @@ import { serviceId, services } from '../site.config';
 	section {
 		display: grid;
 		gap: var(--s4) var(--s6);
-		padding-block: var(--s6);
-		border-top: 1px solid var(--line);
+		margin-bottom: var(--s4);
+		padding: clamp(1.75rem, 1rem + 3vw, 4rem);
+		border-radius: calc(var(--round) * 1.5);
+	}
+	section:nth-of-type(1) {
+		background: var(--butter);
+	}
+	section:nth-of-type(2) {
+		background: var(--leaf);
+	}
+	section:nth-of-type(3) {
+		background: var(--sky);
+	}
+	section:nth-of-type(4) {
+		background: var(--pink);
+	}
+	.button {
+		margin-top: var(--s4);
 	}
 	@media (min-width: 60rem) {
 		section {
