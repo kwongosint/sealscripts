@@ -91,8 +91,8 @@ To publish a post, on a computer or phone:
 
 Good to know:
 
-- A future date does not delay a post. Keep it as a draft until you want it live.
-- Cover images look best at 2400 px wide or more, landscape. They are cropped at the edges, and resized for you.
+- The date only sets the order of posts, newest first. It isn't shown on the site or in the RSS feed. A future date does not delay a post. Keep it as a draft until you want it live.
+- Make cover images 16:9 and at least 2240 px wide. Other shapes are cropped to 16:9.
 - Images must be JPG, PNG, WebP, GIF or AVIF, under 15 MB. The iPhone's HEIC format isn't accepted.
 - If a post doesn't appear, look at the latest deployment in Cloudflare Pages. When a build fails, the previous version of the site stays up.
 - For a guide, paste the product's Polar checkout link. Polar takes the payment and delivers the file.

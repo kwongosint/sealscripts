@@ -1,23 +1,16 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate } from '../lib/content';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
 }
-const { date, countries } = Astro.props.post.data;
+const { countries } = Astro.props.post.data;
 ---
 
-<p>
-	<time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
-	{countries.length > 0 && <span>{countries.join(', ')}</span>}
-</p>
+{countries.length > 0 && <p>{countries.join(', ')}</p>}
 
 <style>
 	p {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--s4);
 		color: var(--muted);
 		font-size: var(--fs-small);
 	}

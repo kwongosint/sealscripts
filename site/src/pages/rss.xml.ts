@@ -17,7 +17,6 @@ export const GET: APIRoute = async (context) => {
 			<title>${escape(data.title)}</title>
 			<link>${url(`/blog/${id}`)}</link>
 			<guid>${url(`/blog/${id}`)}</guid>
-			<pubDate>${data.date.toUTCString()}</pubDate>
 			${data.excerpt ? `<description>${escape(data.excerpt)}</description>` : ''}
 			${data.countries.map((c) => `<category>${c}</category>`).join('')}
 		</item>`,
