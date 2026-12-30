@@ -13,6 +13,14 @@ Market entry for China and Southeast Asia
 
 Sealscripts is an agency for brands that want to sell in China, Singapore, Malaysia and Indonesia, or that already do.
 
+## home signals text
+
+Our forecasting site for business, trade, markets and economics in China and Southeast Asia.
+
+## home guides coming soon
+
+Our paid guides are coming soon.
+
 ## newsletter heading
 
 Monthly newsletter

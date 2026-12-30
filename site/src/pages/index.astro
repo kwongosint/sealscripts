@@ -1,13 +1,13 @@
 ---
+import MoreArt from '../components/art/MoreArt.astro';
 import ServiceArt from '../components/art/ServiceArt.astro';
 import Voyage from '../components/art/Voyage.astro';
 import Copy from '../components/Copy.astro';
-import GuideList from '../components/GuideList.astro';
 import Newsletter from '../components/Newsletter.astro';
 import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
 import { copyText, getGuides, getPosts } from '../lib/content';
-import { countries, countrySlug, serviceId, services } from '../site.config';
+import { countries, countrySlug, serviceId, services, site } from '../site.config';
 
 const posts = (await getPosts()).slice(0, 3);
 const guides = await getGuides();
@@ -47,12 +47,33 @@ const guides = await getGuides();
 		<PostList posts={posts} heading="h3" row />
 	</section>
 
-	{guides.length > 0 && (
-		<section class="wrap section">
-			<h2>Guides</h2>
-			<GuideList guides={guides} heading="h3" />
+	<div class="wrap more">
+		<section class="signals">
+			<div>
+				<h2>Signals</h2>
+				<p><Copy name="home signals text" /></p>
+				<a class="button" href={site.signalsUrl}>Signals</a>
+			</div>
+			<MoreArt name="signals" />
 		</section>
-	)}
+		<section class="guides">
+			<div>
+				<h2>Guides</h2>
+				{/* Until the first guide is published this says so. After that it lists the first three. */}
+				{guides.length === 0 ? (
+					<p><Copy name="home guides coming soon" /></p>
+				) : (
+					<Fragment>
+						<ul class="plain-list">
+							{guides.slice(0, 3).map(({ id, data }) => <li><a href={`/guides#${id}`}>{data.title}</a></li>)}
+						</ul>
+						<a class="button" href="/guides">Guides</a>
+					</Fragment>
+				)}
+			</div>
+			<MoreArt name="guides" />
+		</section>
+	</div>
 
 	<Newsletter />
 </Base>
@@ -139,7 +160,42 @@ const guides = await getGuides();
 	.security-advisory a {
 		background: var(--pink);
 	}
+	.more {
+		display: grid;
+		gap: var(--s4);
+		padding-bottom: var(--section);
+	}
+	.more section {
+		display: grid;
+		align-content: space-between;
+		gap: var(--s5);
+		padding: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+		border-radius: calc(var(--round) * 1.5);
+	}
+	.more h2 {
+		margin-bottom: var(--s3);
+	}
+	.more p,
+	.more ul {
+		max-width: 26rem;
+		margin-bottom: var(--s4);
+		font-size: var(--fs-read);
+		line-height: 1.5;
+	}
+	.more :global(svg) {
+		max-width: 26rem;
+		margin-inline: auto;
+	}
+	.signals {
+		background: var(--lilac);
+	}
+	.guides {
+		background: var(--peach);
+	}
 	@media (min-width: 48rem) {
+		.more {
+			grid-template-columns: 1fr 1fr;
+		}
 		/* The middle of the drawing is open sky, so the button can sit in it. */
 		.hero .wrap {
 			position: relative;

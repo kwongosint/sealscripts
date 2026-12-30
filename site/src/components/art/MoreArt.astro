@@ -1,0 +1,51 @@
+---
+/** Drawings for the Signals and Guides cards on the home page. */
+interface Props {
+	name: 'signals' | 'guides';
+}
+const { name } = Astro.props;
+---
+
+<svg viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+	{name === 'signals' ? (
+		<Fragment>
+			{/* A telescope on a hill, looking at the sun coming out from behind a cloud */}
+			<circle cx="312" cy="78" r="46" fill="#ffda73" />
+			<path d="M268 134a24 24 0 0 1 2-48 34 34 0 0 1 64-8 28 28 0 0 1 24 56z" fill="#fff6ea" />
+			<path d="M10 284Q180 200 390 284z" fill="#3e9a69" />
+			<path d="M148 176l-42 84M148 176l42 80M148 176v78" stroke="#7a5236" stroke-width="10" stroke-linecap="round" />
+			<g transform="rotate(-24 148 168)">
+				<rect x="36" y="154" width="26" height="28" rx="6" fill="#1d1916" />
+				<rect x="58" y="148" width="70" height="40" rx="5" fill="#e8506c" />
+				<rect x="122" y="140" width="96" height="56" rx="6" fill="#ff3131" />
+				<rect x="122" y="140" width="14" height="56" fill="#ffda73" />
+				<rect x="212" y="132" width="22" height="72" rx="6" fill="#1d1916" />
+			</g>
+			<circle cx="148" cy="180" r="13" fill="#1d1916" />
+		</Fragment>
+	) : (
+		<Fragment>
+			{/* A folded map with a route and a pin, on a pile of guidebooks */}
+			<path d="M40 280h320" stroke="#e8506c" stroke-width="10" stroke-linecap="round" />
+			<rect x="84" y="240" width="232" height="36" rx="6" fill="#3b7dc0" />
+			<path d="M108 240h14v36h-14z" fill="#c3e0f6" />
+			<rect x="102" y="204" width="206" height="36" rx="6" fill="#ffda73" />
+			<path d="M276 204h14v36h-14z" fill="#ff9a3d" />
+			<path d="M92 76l72-24v132l-72 20z" fill="#fff6ea" />
+			<path d="M164 52l72 24v128l-72-20z" fill="#c9e5b8" />
+			<path d="M236 76l72-24v132l-72 20z" fill="#fff6ea" />
+			<path d="M92 150q36-26 72-14v48l-72 20zM236 158q34 8 72-30v56l-72 20z" fill="#6db9e4" />
+			<path d="M116 122q26-34 58-8t56 18 30-28" fill="none" stroke="#1d1916" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14" />
+			<path d="M270 104q-32-36-32-58a32 32 0 0 1 64 0q0 22-32 58z" fill="#ff3131" />
+			<circle cx="270" cy="46" r="12" fill="#fff6ea" />
+		</Fragment>
+	)}
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>
