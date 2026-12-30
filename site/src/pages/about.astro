@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import lauPaSat from '../assets/site/lau-pa-sat-singapore.jpg';
+import Voyage from '../components/art/Voyage.astro';
 import Copy from '../components/Copy.astro';
 import Base from '../layouts/Base.astro';
 import { copyText } from '../lib/content';
@@ -8,30 +7,23 @@ import { copyText } from '../lib/content';
 
 <Base title="About" description={await copyText('about description')}>
 	<div class="wrap">
-		<div>
-			<h1 class="page-title">About</h1>
-			<div class="prose"><Copy name="about body" /></div>
-		</div>
-		<Image src={lauPaSat} alt="Crowds eating satay at long tables outside the Lau Pa Sat food hall at night" widths={[400, 800, 1200]} sizes="(min-width: 60rem) 40rem, 100vw" loading="eager" />
+		<h1 class="page-title">About</h1>
+		<div class="prose"><Copy name="about body" /></div>
 	</div>
+	<div class="scene"><Voyage /></div>
 </Base>
 
 <style>
 	.wrap {
-		display: grid;
-		gap: var(--s5) var(--s6);
 		padding-bottom: var(--section);
 	}
-	img {
-		width: 100%;
-		aspect-ratio: 3 / 4;
-		object-fit: cover;
-		border-radius: calc(var(--round) * 1.5);
+	.scene {
+		overflow: hidden;
+		padding-top: var(--s5);
+		background: var(--butter);
 	}
-	@media (min-width: 60rem) {
-		.wrap {
-			grid-template-columns: minmax(0, var(--measure)) 1fr;
-			align-items: center;
-		}
+	/* The sun is the same yellow as this background, so make it white here. */
+	.scene :global(.sun) {
+		fill: var(--paper);
 	}
 </style>

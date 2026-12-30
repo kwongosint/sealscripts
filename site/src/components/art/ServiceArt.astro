@@ -1,0 +1,89 @@
+---
+/** One drawing for each service, by its id from site.config.ts. */
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+---
+
+<svg viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+	{id === 'social-and-growth' && (
+		<Fragment>
+			{/* A phone showing a drink, with hearts and a comment */}
+			<g transform="rotate(-8 200 160)">
+				<rect x="128" y="18" width="150" height="272" rx="24" fill="#1d1916" />
+				<rect x="139" y="30" width="128" height="248" rx="14" fill="#fff6ea" />
+				<circle cx="203" cy="146" r="54" fill="#ffcbd5" />
+				<path d="M212 62l-10 50" stroke="#ff3131" stroke-width="9" stroke-linecap="round" />
+				<path d="M170 112h66l-9 86q-1 8-9 8h-30q-8 0-9-8z" fill="#e0a56d" />
+				<path d="M170 112h66l-2 20h-62z" fill="#fff" />
+				<rect x="163" y="102" width="80" height="13" rx="6.500" fill="#e8506c" />
+				<g fill="#4a2c1c"><circle cx="189" cy="194" r="6" /><circle cx="203" cy="196" r="6" /><circle cx="217" cy="194" r="6" /><circle cx="195" cy="182" r="6" /><circle cx="210" cy="183" r="6" /></g>
+				<rect x="154" y="226" width="98" height="10" rx="5" fill="#ecd9c0" />
+				<rect x="154" y="246" width="62" height="10" rx="5" fill="#ecd9c0" />
+			</g>
+			<g fill="#ff3131">
+				<path d="M330 96c-22-16-28-30-18-39 7-6 15-3 18 4 3-7 11-10 18-4 10 9 4 23-18 39z" />
+				<path d="M330 96c-22-16-28-30-18-39 7-6 15-3 18 4 3-7 11-10 18-4 10 9 4 23-18 39z" transform="translate(148 104) scale(.52)" fill="#e8506c" />
+			</g>
+			<path d="M34 112h70q14 0 14 14v30q0 14-14 14H76l-20 20v-20H34q-14 0-14-14v-30q0-14 14-14z" fill="#fff6ea" />
+			<g fill="#1d1916"><circle cx="48" cy="141" r="6" /><circle cx="69" cy="141" r="6" /><circle cx="90" cy="141" r="6" /></g>
+		</Fragment>
+	)}
+	{id === 'due-diligence' && (
+		<Fragment>
+			{/* A factory under a magnifying glass */}
+			<path d="M20 272h360" stroke="#3e9a69" stroke-width="10" stroke-linecap="round" />
+			<path d="M272 70h34l6 100h-46z" fill="#c43a55" />
+			<path d="M270 90h38l1 16h-40z" fill="#fff6ea" />
+			<path d="M50 268V150l64-44v44l64-44v44l64-44v44h92v118z" fill="#e8506c" />
+			<path d="M50 150l64-44v44zM114 150l64-44v44zM178 150l64-44v44z" fill="#c3e0f6" />
+			<g fill="#ffda73"><path d="M76 180h34v30H76zM264 180h40v30h-40z" /></g>
+			<path d="M264 226h40v42h-40z" fill="#1d1916" />
+			<path d="M228 244l58 40" stroke="#1d1916" stroke-width="22" stroke-linecap="round" />
+			<circle cx="184" cy="206" r="66" fill="#1d1916" />
+			<circle cx="184" cy="206" r="53" fill="#fff6ea" />
+			<path d="M158 208l19 20 35-42" fill="none" stroke="#3e9a69" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
+		</Fragment>
+	)}
+	{id === 'market-research' && (
+		<Fragment>
+			{/* A market stall */}
+			<path d="M20 280h360" stroke="#3b7dc0" stroke-width="10" stroke-linecap="round" />
+			<path d="M74 92h12v186H74zM314 92h12v186h-12z" fill="#7a5236" />
+			<path d="M62 200h276v76H62z" fill="#ff9a3d" />
+			<path d="M62 200h276v14H62z" fill="#d97716" />
+			<g fill="#ff3131"><circle cx="98" cy="184" r="17" /><circle cx="132" cy="184" r="17" /><circle cx="115" cy="158" r="17" /></g>
+			<g fill="#3e9a69"><path d="M168 200q-4-46 32-46t32 46z" /></g>
+			<path d="M184 200q-2-38 16-46M200 154v46M216 200q2-38-16-46" stroke="#a9d592" stroke-width="5" fill="none" />
+			<g fill="#ffda73"><circle cx="268" cy="184" r="17" /><circle cx="302" cy="184" r="17" /><circle cx="285" cy="158" r="17" /></g>
+			<path d="M78 34h244l28 62H50z" fill="#fff6ea" />
+			<path d="M118.700 34h40.700L150 96h-50zM200 34h40.700L250 96h-50zM281.300 34H322l28 62h-50z" fill="#e8506c" />
+			{[0, 1, 2, 3, 4, 5].map((n) => <path d={`M${50 + n * 50} 95h50v6a25 25 0 0 1-50 0z`} fill={n % 2 ? '#e8506c' : '#fff6ea'} />)}
+			<path d="M176 228h48q6 0 6 6v26q0 6-6 6h-48q-6 0-6-6v-26q0-6 6-6z" fill="#fff6ea" />
+			<path d="M184 256v-8M200 256v-14M216 256v-20" stroke="#1d1916" stroke-width="7" stroke-linecap="round" />
+		</Fragment>
+	)}
+	{id === 'security-advisory' && (
+		<Fragment>
+			{/* An umbrella keeping a parcel dry */}
+			<path d="M40 276h320" stroke="#e8506c" stroke-width="10" stroke-linecap="round" />
+			<g stroke="#3b7dc0" stroke-width="8" stroke-linecap="round"><path d="M44 60l-10 24M80 20l-10 24M44 160l-10 24M356 40l-10 24M376 116l-10 24M318 10l-8 18M364 196l-10 24" /></g>
+			<path d="M214 60v196q0 20 18 20t18-18" fill="none" stroke="#7a5236" stroke-width="10" stroke-linecap="round" />
+			<path d="M66 156a148 128 0 0 1 296 0q-24-20-49 0-25-20-50 0-25-20-49 0-25-20-49 0-25-20-50 0-25-20-49 0z" fill="#ff3131" />
+			<path d="M165 156q2-92 49-128 47 36 49 128-25-20-49 0-25-20-49 0z" fill="#ffda73" />
+			<path d="M214 14v16" stroke="#7a5236" stroke-width="10" stroke-linecap="round" />
+			<path d="M96 186h100v86H96z" fill="#d9a066" />
+			<path d="M96 186h100v18H96z" fill="#c08748" />
+			<path d="M136 186h20v86h-20z" fill="#fff6ea" />
+		</Fragment>
+	)}
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+</style>

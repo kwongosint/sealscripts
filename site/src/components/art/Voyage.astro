@@ -1,0 +1,154 @@
+---
+/** The home page drawing: a cargo ship and one landmark for each country, in the order of `countries`. */
+const views = [
+	{ name: 'wide', w: 1440, h: 470, sea: 340, scale: 1, xs: [180, 540, 900, 1260], ship: [720, 456, 0.95], sun: [720, 215, 150], palms: [40, 345, 1075, 1400] },
+	{ name: 'tall', w: 390, h: 318, sea: 186, scale: 0.42, xs: [49, 146, 244, 341], ship: [195, 306, 0.62], sun: [195, 92, 62], palms: [] },
+];
+// Landmark sizes, matching the symbols below.
+const landmarks = [
+	{ id: 'china', sw: 240, sh: 340 },
+	{ id: 'singapore', sw: 300, sh: 230 },
+	{ id: 'malaysia', sw: 240, sh: 330 },
+	{ id: 'indonesia', sw: 240, sh: 270 },
+];
+---
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+	<defs>
+		{/* Oriental Pearl Tower, Shanghai */}
+		<symbol id="lm-china" viewBox="-120 -340 240 340" overflow="visible">
+			<path d="M0-338v60" stroke="#c43a55" stroke-width="7" stroke-linecap="round" />
+			<circle cx="0" cy="-268" r="16" fill="#e8506c" />
+			<path d="M-9-260h18l5 60h-28z" fill="#fff6ea" />
+			<path d="M-24-190h12v130h-12zM-6-190h12v130h-12zM12-190h12v130h-12z" fill="#fff6ea" />
+			<circle cx="0" cy="-196" r="31" fill="#e8506c" />
+			<path d="M-30-190a31 31 0 0 0 60 0z" fill="#c43a55" />
+			<path d="M-18-62-62 0h20L0-52 42 0h20L18-62z" fill="#fff6ea" />
+			<path d="M-7-60h14V0H-7z" fill="#fff6ea" />
+			<circle cx="0" cy="-74" r="42" fill="#e8506c" />
+			<path d="M-41-66a42 42 0 0 0 82 0z" fill="#c43a55" />
+		</symbol>
+		{/* Marina Bay Sands, Singapore */}
+		<symbol id="lm-singapore" viewBox="-150 -230 300 230" overflow="visible">
+			{[-88, 0, 88].map((x) => (
+				<g transform={`translate(${x})`}>
+					<path d="M-22-186h44L34 0H-34q14-90 12-186z" fill="#3b7dc0" />
+					<path d="M2-186h20L34 0H8q4-90-6-186z" fill="#2c639e" />
+					<path d="M-23-150h42M-25-116h48M-27-82h54M-30-48h60" stroke="#c3e0f6" stroke-width="5" />
+				</g>
+			))}
+			<path d="M-146-212q146 14 292-6-12 32-44 34h-206q-34-2-42-28z" fill="#fff6ea" />
+			<path d="M-96-211v-14M-52-209v-14M40-210v-14M84-213v-14" stroke="#7a5236" stroke-width="5" />
+			<g fill="#3e9a69"><circle cx="-96" cy="-229" r="11" /><circle cx="-52" cy="-227" r="11" /><circle cx="40" cy="-228" r="11" /><circle cx="84" cy="-231" r="11" /></g>
+		</symbol>
+		{/* Petronas Towers, Kuala Lumpur */}
+		<symbol id="lm-malaysia" viewBox="-120 -330 240 330" overflow="visible">
+			<path d="M-34-150h68v16h-68z" fill="#fff6ea" />
+			<path d="M-22-134 0-108l22-26" fill="none" stroke="#fff6ea" stroke-width="7" />
+			{[-54, 54].map((x) => (
+				<g transform={`translate(${x})`}>
+					<path d="M0-328v50" stroke="#2c7a50" stroke-width="6" stroke-linecap="round" />
+					<path d="M-10-284h20l5 28h-30z" fill="#3e9a69" />
+					<path d="M-20-256h40v32h-40z" fill="#3e9a69" />
+					<path d="M-28-224h56v44h-56z" fill="#3e9a69" />
+					<path d="M-35-180h70V0h-70z" fill="#3e9a69" />
+					<path d="M8-256h12v32h8v44h7V0H8z" fill="#2c7a50" />
+					<path d="M-20-240h40M-28-202h56M-35-160h70M-35-126h70M-35-92h70M-35-58h70M-35-24h70" stroke="#c9e5b8" stroke-width="5" />
+				</g>
+			))}
+		</symbol>
+		{/* Monas, Jakarta */}
+		<symbol id="lm-indonesia" viewBox="-120 -270 240 270" overflow="visible">
+			<path d="M0-268c22 22 22 36 12 48h-24c-10-12-10-26 12-48z" fill="#ffb52e" />
+			<path d="M-22-222h44l-7 14h-30z" fill="#e0901a" />
+			<path d="M-10-208h20l10 142h-40z" fill="#fff6ea" />
+			<path d="M2-208h8l10 142H4z" fill="#ecd9c0" />
+			<path d="M-84-78h168q-14 36-50 40h-68q-36-4-50-40z" fill="#fff6ea" />
+			<path d="M-84-78h168l-3 9H-81z" fill="#ecd9c0" />
+			<path d="M-26-38h52v20h-52z" fill="#ecd9c0" />
+			<path d="M-64-18H64V0H-64z" fill="#fff6ea" />
+		</symbol>
+		<symbol id="palm" viewBox="-40 -90 80 90" overflow="visible">
+			<path d="M-3 0q-6-34 4-62" fill="none" stroke="#7a5236" stroke-width="8" stroke-linecap="round" />
+			<path d="M1-62q-20-22-40-4 20-4 40 4zm0 0q-8-28-32-24 20 6 32 24zm0 0q20-22 40-4-20-4-40 4zm0 0q8-28 32-24-20 6-32 24z" fill="#3e9a69" />
+		</symbol>
+		<symbol id="ship" viewBox="-190 -170 380 170" overflow="visible">
+			<g>
+				<path d="M-104-92h58v34h-58z" fill="#ffda73" /><path d="M-42-92h58v34h-58z" fill="#3e9a69" /><path d="M20-92h58v34H20z" fill="#e8506c" /><path d="M82-92h46v34H82z" fill="#c3e0f6" />
+				<path d="M-104-130h58v34h-58z" fill="#c3e0f6" /><path d="M-42-130h58v34h-58z" fill="#ff9a3d" /><path d="M20-130h58v34H20z" fill="#ffda73" />
+				<g stroke="#1d1916" stroke-opacity=".16" stroke-width="4"><path d="M-90-86v22M-75-86v22M-60-86v22M-28-86v22M-13-86v22M2-86v22M34-86v22M49-86v22M64-86v22M96-86v22M112-86v22M-90-124v22M-75-124v22M-60-124v22M-28-124v22M-13-124v22M2-124v22M34-124v22M49-124v22M64-124v22" /></g>
+			</g>
+			<path d="M-160-122h46v64h-46z" fill="#fff6ea" />
+			<path d="M-166-130h58v10h-58z" fill="#1d1916" />
+			<path d="M-152-112h12v12h-12zM-134-112h12v12h-12zM-152-90h12v12h-12zM-134-90h12v12h-12z" fill="#3b7dc0" />
+			<path d="M-150-158h18v28h-18z" fill="#ff3131" />
+			<path d="M-178-58h356q-8 44-40 58h-292q-22-16-24-58z" fill="#ff3131" />
+			<path d="M-174-28h340q-10 20-28 28h-292q-14-10-20-28z" fill="#c92020" />
+			<g fill="#fff6ea"><circle cx="112" cy="-42" r="5" /><circle cx="132" cy="-42" r="5" /><circle cx="152" cy="-42" r="5" /></g>
+		</symbol>
+	</defs>
+</svg>
+
+{
+	views.map(({ name, w, h, sea, scale, xs, ship, sun, palms }) => (
+		<svg class={name} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+			<circle class="sun" cx={sun[0]} cy={sun[1]} r={sun[2]} fill="#ffda73" />
+			<path d={`M0 ${sea}Q${w * 0.12} ${sea - 34 * scale} ${w * 0.25} ${sea - 14 * scale}T${w * 0.5} ${sea - 12 * scale}T${w * 0.75} ${sea - 14 * scale}T${w} ${sea - 20 * scale}V${sea + 20}H0z`} fill="#a9d592" />
+			{landmarks.map(({ id, sw, sh }, i) => (
+				<use href={`#lm-${id}`} x={xs[i] - (sw * scale) / 2} y={sea - 6 * scale - sh * scale} width={sw * scale} height={sh * scale} />
+			))}
+			{palms.map((x) => <use href="#palm" x={x - 40} y={sea - 92} width="80" height="90" />)}
+			<path d={`M0 ${sea}H${w}V${h}H0z`} fill="#6db9e4" />
+			<g class="sail">
+				<use href="#ship" x={ship[0] - 190 * ship[2]} y={ship[1] - 166 * ship[2]} width={380 * ship[2]} height={170 * ship[2]} />
+			</g>
+			<path d={`M0 ${ship[1] - 12}${Array.from({ length: Math.ceil(w / 60) }, () => 'q15 -12 30 0t30 0').join('')}V${h}H0z`} fill="#4fa3d3" />
+		</svg>
+	))
+}
+
+<style>
+	.defs {
+		position: absolute;
+	}
+	.wide,
+	.tall {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: hidden;
+	}
+	.wide {
+		display: none;
+	}
+	@media (min-width: 48rem) {
+		.wide {
+			display: block;
+		}
+		.tall {
+			display: none;
+		}
+	}
+	/* The ship sails in once, when it is first on screen, then stays. Without script it is simply there. */
+	@media (prefers-reduced-motion: no-preference) {
+		.sail:global(.go) {
+			animation: sail 4.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+		}
+	}
+	@keyframes sail {
+		from {
+			transform: translateX(-75%);
+		}
+	}
+</style>
+
+<script>
+	const seen = new IntersectionObserver((entries) => {
+		for (const { isIntersecting, target } of entries) {
+			if (!isIntersecting) continue;
+			target.classList.add('go');
+			seen.unobserve(target);
+		}
+	});
+	document.querySelectorAll('.sail').forEach((ship) => seen.observe(ship));
+</script>

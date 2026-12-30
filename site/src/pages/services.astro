@@ -1,4 +1,5 @@
 ---
+import ServiceArt from '../components/art/ServiceArt.astro';
 import Copy from '../components/Copy.astro';
 import Base from '../layouts/Base.astro';
 import { copyText } from '../lib/content';
@@ -11,10 +12,11 @@ import { serviceId, services } from '../site.config';
 		{
 			services.map((s) => (
 				<section id={serviceId(s)}>
-					<h2><Copy name={`services ${s} title`} /></h2>
-					<div class="prose">
-						<Copy name={`services ${s} body`} />
+					<div>
+						<h2><Copy name={`services ${s} title`} /></h2>
+						<div class="prose"><Copy name={`services ${s} body`} /></div>
 					</div>
+					<div class="art"><ServiceArt id={serviceId(s)} /></div>
 				</section>
 			))
 		}
@@ -33,6 +35,13 @@ import { serviceId, services } from '../site.config';
 		padding: clamp(1.75rem, 1rem + 3vw, 4rem);
 		border-radius: calc(var(--round) * 1.5);
 	}
+	h2 {
+		margin-bottom: var(--s4);
+	}
+	.art {
+		width: min(100%, 24rem);
+		margin-inline: auto;
+	}
 	section:nth-of-type(1) {
 		background: var(--butter);
 	}
@@ -50,7 +59,8 @@ import { serviceId, services } from '../site.config';
 	}
 	@media (min-width: 60rem) {
 		section {
-			grid-template-columns: 1fr minmax(0, var(--measure));
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
 		}
 	}
 </style>
