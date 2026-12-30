@@ -1,71 +1,78 @@
 ---
 import { Image } from 'astro:assets';
-import hike from '../assets/site/hike.webp';
-import lane from '../assets/site/lane.webp';
-import mall from '../assets/site/mall.webp';
+import blokM from '../assets/site/blok-m-jakarta.jpg';
+import chinatown from '../assets/site/chinatown-singapore.jpg';
+import lauPaSat from '../assets/site/lau-pa-sat-singapore.jpg';
 import Copy from '../components/Copy.astro';
 import GuideList from '../components/GuideList.astro';
 import Newsletter from '../components/Newsletter.astro';
 import PostList from '../components/PostList.astro';
+import Scene from '../components/Scene.astro';
 import Base from '../layouts/Base.astro';
 import { copyText, getGuides, getPosts } from '../lib/content';
 import { serviceId, services } from '../site.config';
 
-const posts = (await getPosts()).slice(0, 6);
+const posts = (await getPosts()).slice(0, 3);
 const guides = await getGuides();
 
-// The home page photos: one wide, two below it.
-const photos = [
-	{ src: lane, alt: 'People buying vegetables from a street seller in a narrow lane hung with red lanterns', position: '60% 60%' },
-	{ src: mall, alt: 'Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor', position: '50% 88%' },
-	{ src: hike, alt: 'Woman in outdoor clothing balancing on a pipe on a green hillside', position: '50% 30%' },
+// The services are told two to a photo. Don't use photos from blog posts here.
+const scenes = [
+	{
+		src: lauPaSat,
+		alt: 'Crowds eating satay at long tables outside the Lau Pa Sat food hall at night',
+		caption: 'Lau Pa Sat, Singapore',
+		position: '50% 78%',
+		services: services.slice(0, 2),
+	},
+	{
+		src: blokM,
+		alt: 'Customers and staff in red shirts at a busy food stall',
+		caption: 'Blok M, Jakarta',
+		position: '40% 60%',
+		services: services.slice(2),
+	},
 ];
 ---
 
 <Base description={await copyText('home description')}>
 	<section class="hero">
-		<div class="wrap">
-			<div class="words">
-				<h1><Copy name="home hero headline" /></h1>
-				<p><Copy name="home hero line" /></p>
-				<a class="button" href="/contact">Contact</a>
-			</div>
-			<div class="photos">
-				{
-					photos.map(({ src, alt, position }, i) => (
-						<Image
-							src={src}
-							alt={alt}
-							widths={[400, 800, 1200, 1600]}
-							sizes={i === 0 ? '(min-width: 60rem) 40rem, 100vw' : '(min-width: 60rem) 20rem, 50vw'}
-							loading="eager"
-							fetchpriority={i === 0 ? 'high' : 'auto'}
-							style={`object-position: ${position}`}
-						/>
-					))
-				}
-			</div>
+		<div class="words">
+			<h1><Copy name="home hero headline" /></h1>
+			<p><Copy name="home hero line" /></p>
+			<a class="button" href="/contact">Contact</a>
 		</div>
+		<figure>
+			<Image
+				src={chinatown}
+				alt="People shopping on a street of painted shophouses and market stalls, under rows of hanging signs"
+				widths={[480, 800, 1200, chinatown.width]}
+				sizes="(min-width: 60rem) 55vw, 100vw"
+				loading="eager"
+				fetchpriority="high"
+			/>
+			<figcaption>Chinatown, Singapore</figcaption>
+		</figure>
 	</section>
 
-	<section class="services" aria-labelledby="services-heading">
-		<div class="wrap"><h2 id="services-heading">Services</h2></div>
-		<ul class="plain-list">
-			{
-				services.map((s) => (
-					<li>
-						<a class="wrap" href={`/services#${serviceId(s)}`}>
-							<Copy name={`services ${s} title`} />
-						</a>
-					</li>
-				))
-			}
-		</ul>
+	<section aria-labelledby="services-heading">
+		<h2 id="services-heading" class="visually-hidden">Services</h2>
+		{
+			scenes.map(({ services, ...photo }) => (
+				<Scene {...photo}>
+					{services.map((s) => (
+						<article class={`card ${serviceId(s)}`}>
+							<h3><a href={`/services#${serviceId(s)}`}><Copy name={`services ${s} title`} /></a></h3>
+							<div class="prose"><Copy name={`services ${s} body`} /></div>
+						</article>
+					))}
+				</Scene>
+			))
+		}
 	</section>
 
 	<section class="wrap section">
-		<h2>Blog</h2>
-		<PostList posts={posts} heading="h3" front />
+		<h2><a class="blog" href="/blog">Blog</a></h2>
+		<PostList posts={posts} heading="h3" row />
 	</section>
 
 	{guides.length > 0 && (
@@ -80,79 +87,98 @@ const photos = [
 
 <style>
 	.hero {
+		display: grid;
 		background: var(--pink);
 	}
-	.hero .wrap {
-		display: grid;
-		gap: var(--s5);
-		padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+	.words {
+		padding: clamp(3rem, 2rem + 4vw, 6rem) var(--gutter);
 	}
 	.hero h1 {
-		font-size: clamp(3rem, 1.9rem + 4.6vw, 6.25rem);
+		font-size: clamp(3rem, 1.2rem + 4.3vw, 6rem);
 		line-height: 0.98;
 		letter-spacing: -0.04em;
 	}
-	.hero p {
+	.words p {
 		max-width: 32rem;
 		margin-block: var(--s4) var(--s5);
 		font-size: 1.3125rem;
 		line-height: 1.5;
 	}
-	.photos {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: var(--s2);
+	.hero figure {
+		position: relative;
+		margin: 0;
 	}
-	.photos img {
+	.hero img {
 		width: 100%;
-		aspect-ratio: 1;
+		aspect-ratio: 4 / 5;
 		object-fit: cover;
-		border-radius: var(--round);
+		object-position: 50% 85%;
 	}
-	.photos img:first-child {
-		grid-column: 1 / -1;
-		aspect-ratio: 16 / 10;
+	figcaption {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		padding: var(--s1) var(--gutter);
+		background: var(--paper);
+		font-size: var(--fs-small);
 	}
 	@media (min-width: 60rem) {
-		.hero .wrap {
+		.hero {
 			grid-template-columns: 1fr 1fr;
-			align-items: center;
+			min-height: min(58rem, calc(100svh - 5.5rem));
+		}
+		.words {
+			align-self: center;
+			padding-left: max(var(--gutter), (100vw - var(--page)) / 2); /* in line with the header */
+		}
+		.hero img {
+			position: absolute;
+			inset: 0;
+			height: 100%;
+			aspect-ratio: auto;
+		}
+		.hero figcaption {
+			padding-inline: var(--s3);
 		}
 	}
 
-	.services {
-		padding-top: var(--section);
+	.card {
+		width: min(100%, 34rem);
+		padding: clamp(1.75rem, 1rem + 2.5vw, 3rem);
+		border-radius: calc(var(--round) * 1.5);
 	}
-	.services h2 {
-		margin-bottom: var(--s5);
+	.card:nth-child(even) {
+		justify-self: end;
 	}
-	.services li:nth-child(1) {
-		background: var(--butter);
+	.card h3 {
+		margin-bottom: var(--s4);
+		font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem);
+		line-height: 1;
 	}
-	.services li:nth-child(2) {
-		background: var(--leaf);
-	}
-	.services li:nth-child(3) {
-		background: var(--sky);
-	}
-	.services li:nth-child(4) {
-		background: var(--pink);
-	}
-	.services a {
-		display: block;
-		padding-block: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
-		font-family: var(--serif);
-		font-size: clamp(2rem, 1.3rem + 3vw, 4.25rem);
-		font-weight: 500;
-		line-height: 1.05;
-		letter-spacing: -0.03em;
+	.card a {
 		text-decoration: none;
 	}
-	.services a:hover {
+	.card a:hover,
+	.blog:hover {
 		color: var(--ink);
 		text-decoration: underline;
 		text-decoration-color: var(--red);
 		text-decoration-thickness: 4px;
 		text-underline-offset: 0.12em;
+	}
+	.social-and-growth {
+		background: var(--butter);
+	}
+	.due-diligence {
+		background: var(--leaf);
+	}
+	.market-research {
+		background: var(--sky);
+	}
+	.security-advisory {
+		background: var(--pink);
+	}
+	.blog {
+		text-decoration: none;
 	}
 </style>

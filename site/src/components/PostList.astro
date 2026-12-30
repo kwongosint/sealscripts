@@ -8,19 +8,19 @@ interface Props {
 	/** Shown in the placeholder when there are no posts. */
 	label?: string;
 	heading?: 'h2' | 'h3';
-	/** The six posts on the home page: one, then two, then three. */
-	front?: boolean;
+	/** Three across at one size, for the home page. */
+	row?: boolean;
 	/** True when this list is the first thing on the page. */
 	eager?: boolean;
 }
-const { posts, label = 'blog', heading: Heading = 'h2', front = false, eager = false } = Astro.props;
+const { posts, label = 'blog', heading: Heading = 'h2', row = false, eager = false } = Astro.props;
 ---
 
 {
 	posts.length === 0 ? (
 		<p class="missing">[POSTS: {label}]</p>
 	) : (
-		<ul class:list={['plain-list', 'posts', { front }]}>
+		<ul class:list={['plain-list', 'posts', { row }]}>
 			{posts.map((post, i) => (
 				<li>
 					<a href={`/blog/${post.id}`}>
@@ -28,7 +28,7 @@ const { posts, label = 'blog', heading: Heading = 'h2', front = false, eager = f
 							post={post}
 							decorative
 							eager={eager && i === 0}
-							sizes={i === 0 ? '(min-width: 90rem) 84rem, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
+							sizes={row ? '(min-width: 48rem) 30vw, 100vw' : i === 0 ? '(min-width: 90rem) 84rem, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
 						/>
 						<Heading>{post.data.title}</Heading>
 					</a>
@@ -63,7 +63,7 @@ const { posts, label = 'blog', heading: Heading = 'h2', front = false, eager = f
 		font-size: var(--fs-h3);
 		line-height: 1.15;
 	}
-	li:first-child :is(h2, h3) {
+	.posts:not(.row) li:first-child :is(h2, h3) {
 		max-width: 22ch;
 		font-size: var(--fs-h2);
 	}
@@ -72,17 +72,12 @@ const { posts, label = 'blog', heading: Heading = 'h2', front = false, eager = f
 			grid-template-columns: 1fr 1fr;
 		}
 		/* The newest post leads at full width, like a magazine front. */
-		li:first-child {
+		.posts:not(.row) li:first-child {
 			grid-column: 1 / -1;
 		}
-		.front {
-			grid-template-columns: repeat(6, 1fr);
-		}
-		.front li:nth-child(n + 2) {
-			grid-column: span 3;
-		}
-		.front li:nth-child(n + 4) {
-			grid-column: span 2;
+		.row {
+			grid-template-columns: repeat(3, 1fr);
+			gap: clamp(1.5rem, 2.5vw, 2.5rem);
 		}
 	}
 </style>

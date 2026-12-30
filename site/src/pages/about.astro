@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import mall from '../assets/site/mall.webp';
+import lauPaSat from '../assets/site/lau-pa-sat-singapore.jpg';
 import Copy from '../components/Copy.astro';
 import Base from '../layouts/Base.astro';
 import { copyText } from '../lib/content';
@@ -12,7 +12,7 @@ import { copyText } from '../lib/content';
 			<h1 class="page-title">About</h1>
 			<div class="prose"><Copy name="about body" /></div>
 		</div>
-		<Image src={mall} alt="Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor" widths={[400, 800, 1200, 1600]} sizes="(min-width: 60rem) 40rem, 100vw" loading="eager" />
+		<Image src={lauPaSat} alt="Crowds eating satay at long tables outside the Lau Pa Sat food hall at night" widths={[400, 800, 1200]} sizes="(min-width: 60rem) 40rem, 100vw" loading="eager" />
 	</div>
 </Base>
 
@@ -24,9 +24,8 @@ import { copyText } from '../lib/content';
 	}
 	img {
 		width: 100%;
-		aspect-ratio: 1;
+		aspect-ratio: 3 / 4;
 		object-fit: cover;
-		object-position: 50% 88%;
 		border-radius: calc(var(--round) * 1.5);
 	}
 	@media (min-width: 60rem) {
