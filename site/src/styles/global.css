@@ -1,0 +1,213 @@
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@fontsource-variable/hanken-grotesk/wght-italic.css';
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: var(--fs-body);
+	line-height: 1.6;
+}
+main {
+	flex: 1;
+}
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+	margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--serif);
+	font-weight: 400;
+	line-height: 1.1;
+	letter-spacing: -0.015em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+h1 {
+	font-size: var(--fs-h1);
+}
+h2 {
+	font-size: var(--fs-h2);
+}
+h3,
+h4 {
+	font-size: var(--fs-h3);
+	line-height: 1.2;
+}
+a {
+	color: inherit;
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
+a:hover {
+	color: var(--red-text);
+}
+:focus-visible {
+	outline: 2px solid var(--red-text);
+	outline-offset: 4px;
+}
+button,
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+.wrap {
+	width: 100%;
+	max-width: calc(var(--page) + 2 * var(--gutter));
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+.section {
+	padding-block: var(--section);
+}
+.section > h2:first-child {
+	margin-bottom: var(--s5);
+}
+.page-title {
+	padding-block: var(--section) var(--s5);
+}
+.plain-list {
+	list-style: none;
+	padding: 0;
+}
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.button {
+	display: inline-block;
+	padding: 0.8rem 1.75rem;
+	border: 1px solid var(--ink);
+	background: var(--ink);
+	color: var(--paper);
+	text-decoration: none;
+	cursor: pointer;
+}
+.button:hover {
+	background: transparent;
+	color: var(--ink);
+}
+.button:disabled {
+	background: transparent;
+	border-color: var(--line);
+	color: var(--muted);
+	cursor: not-allowed;
+}
+
+/* Something still to be filled in: [COPY: …], [URL: …], [IMAGE: …] */
+.missing {
+	font-family: var(--sans);
+	font-size: 1rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	line-height: 1.5;
+	color: var(--red-text);
+	overflow-wrap: anywhere;
+}
+.missing-image {
+	display: grid;
+	place-items: center;
+	padding: var(--s3);
+	background: var(--paper-deep);
+	text-align: center;
+}
+
+/* Long text: posts, about, privacy, terms */
+.prose {
+	max-width: var(--measure);
+	font-size: var(--fs-read);
+	line-height: 1.7;
+	overflow-wrap: break-word;
+}
+.prose > * + * {
+	margin-top: 1.4em;
+}
+.prose :is(h1, h2, h3, h4) {
+	margin-top: 2em;
+	margin-bottom: 0.6em;
+}
+.prose > :first-child {
+	margin-top: 0;
+}
+.prose h1,
+.prose h2 {
+	font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+}
+.prose h3,
+.prose h4 {
+	font-size: 1.4375rem;
+}
+.prose :is(ul, ol) {
+	padding-left: 1.4em;
+}
+.prose li + li {
+	margin-top: 0.4em;
+}
+.prose blockquote {
+	margin-inline: 0;
+	padding-left: var(--s4);
+	border-left: 1px solid var(--ink);
+	font-family: var(--serif);
+	font-size: 1.4375rem;
+	line-height: 1.45;
+}
+.prose :is(figure, iframe, video) {
+	margin-inline: 0;
+	max-width: 100%;
+}
+.prose :is(pre, table) {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+}
+.prose table {
+	border-collapse: collapse;
+	font-size: var(--fs-small);
+}
+.prose :is(th, td) {
+	padding: 0.6em 1em 0.6em 0;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--line);
+	margin-block: 2.5em;
+}

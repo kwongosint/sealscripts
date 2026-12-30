@@ -1,0 +1,28 @@
+---
+/** Substack's own signup form. With `deferred`, it only loads when a script copies data-src to src. */
+import { site } from '../site.config';
+
+interface Props {
+	deferred?: boolean;
+}
+const src = site.substackUrl && `${site.substackUrl.replace(/\/+$/, '')}/embed`;
+const attrs = Astro.props.deferred ? { 'data-src': src } : { src };
+---
+
+{
+	src ? (
+		<iframe {...attrs} title="Substack" loading="lazy" width="480" height="320" />
+	) : (
+		<p class="missing">[URL: Substack signup form]</p>
+	)
+}
+
+<style>
+	iframe {
+		display: block;
+		width: 100%;
+		max-width: 480px;
+		border: 1px solid var(--line);
+		background: #fff;
+	}
+</style>

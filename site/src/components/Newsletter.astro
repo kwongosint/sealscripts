@@ -1,0 +1,37 @@
+---
+import Copy from './Copy.astro';
+import SubstackForm from './SubstackForm.astro';
+---
+
+<section class="newsletter" aria-labelledby="newsletter-heading">
+	<div class="wrap">
+		<div>
+			<h2 id="newsletter-heading"><Copy name="newsletter heading" /></h2>
+			<p><Copy name="newsletter text" /></p>
+		</div>
+		<SubstackForm />
+	</div>
+</section>
+
+<style>
+	.newsletter {
+		background: var(--paper-deep);
+		padding-block: var(--section);
+	}
+	.wrap {
+		display: grid;
+		gap: var(--s5);
+	}
+	h2 {
+		margin-bottom: var(--s3);
+	}
+	p {
+		max-width: 32rem;
+	}
+	@media (min-width: 60rem) {
+		.wrap {
+			grid-template-columns: 1fr 480px;
+			align-items: center;
+		}
+	}
+</style>

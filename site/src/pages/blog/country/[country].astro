@@ -1,0 +1,13 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { getPosts } from '../../../lib/content';
+import { countries, countrySlug } from '../../../site.config';
+
+export function getStaticPaths() {
+	return countries.map((country) => ({ params: { country: countrySlug(country) }, props: { country } }));
+}
+const { country } = Astro.props;
+const posts = (await getPosts()).filter((p) => p.data.countries.includes(country));
+---
+
+<BlogIndex posts={posts} country={country} />

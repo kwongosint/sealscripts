@@ -1,0 +1,26 @@
+---
+/** A page that is a title and one block of text. */
+import Copy from '../components/Copy.astro';
+import Base from './Base.astro';
+
+interface Props {
+	title: string;
+	copy: string;
+	description?: string;
+	popup?: boolean;
+}
+const { title, copy, ...rest } = Astro.props;
+---
+
+<Base title={title} {...rest}>
+	<div class="wrap">
+		<h1 class="page-title">{title}</h1>
+		<div class="prose"><Copy name={copy} /></div>
+	</div>
+</Base>
+
+<style>
+	.wrap {
+		padding-bottom: var(--section);
+	}
+</style>

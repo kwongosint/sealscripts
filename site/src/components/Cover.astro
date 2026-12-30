@@ -1,0 +1,50 @@
+---
+/** A post's cover image, cropped to shape, or a visible placeholder if it has none. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	sizes: string;
+	banner?: boolean;
+	/** Load straight away: for the main image at the top of a page. */
+	eager?: boolean;
+	/** Inside a link that already contains the title. */
+	decorative?: boolean;
+}
+const { post, sizes, banner = false, eager = false, decorative = false } = Astro.props;
+const { cover, cover_alt } = post.data;
+---
+
+{
+	cover ? (
+		<Image
+			class:list={['cover', { banner }]}
+			src={cover}
+			alt={decorative ? '' : (cover_alt ?? '')}
+			widths={[480, 800, 1200, 1800, 2400].filter((w) => w <= cover.width).concat(cover.width < 2400 ? cover.width : [])}
+			sizes={sizes}
+			loading={eager ? 'eager' : 'lazy'}
+			fetchpriority={eager ? 'high' : 'auto'}
+		/>
+	) : (
+		<div class:list={['cover', 'missing', 'missing-image', { banner }]}>[IMAGE: cover]</div>
+	)
+}
+
+<style>
+	.cover {
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		object-fit: cover;
+		background-color: var(--paper-deep);
+	}
+	.banner {
+		aspect-ratio: 16 / 9;
+	}
+	@media (min-width: 60rem) {
+		.banner {
+			aspect-ratio: 21 / 10;
+		}
+	}
+</style>

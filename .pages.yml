@@ -1,0 +1,94 @@
+# Pages CMS (https://pagescms.org) settings: the browser editor for the main site in site/.
+# Fields here must match site/src/content.config.ts.
+media:
+  - name: blog
+    label: Blog images
+    input: site/src/assets/blog
+    output: ../../assets/blog
+    extensions: [jpg, jpeg, png, webp, gif, avif]
+    rename: safe
+    maxsize: 15MB
+  - name: guides
+    label: Guide covers
+    input: site/src/assets/guides
+    output: ../../assets/guides
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+    maxsize: 15MB
+
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: site/src/content/blog
+    # The filename is the post's address: my-post.md is /blog/my-post
+    filename:
+      template: '{primary}.md'
+      field: create
+    view:
+      fields: [title, date, countries, draft]
+      primary: title
+      sort: [date, title]
+      search: [title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: date, label: Date, type: date, required: true }
+      - name: cover
+        label: Cover image
+        type: image
+        required: true
+        options: { media: blog }
+      - { name: cover_alt, label: Cover image description, type: string, required: true }
+      - { name: excerpt, label: Excerpt, type: text }
+      - name: countries
+        label: Countries
+        type: select
+        required: true
+        options:
+          multiple: true
+          min: 1
+          values: [China, Singapore, Malaysia, Indonesia]
+      - { name: draft, label: Draft, type: boolean, default: true }
+      - name: body
+        label: Body
+        type: rich-text
+        options: { media: blog }
+
+  - name: guides
+    label: Guides
+    type: collection
+    path: site/src/content/guides
+    format: json
+    filename: '{primary}.json'
+    view:
+      fields: [title, price, order, draft]
+      primary: title
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: cover
+        label: Cover image
+        type: image
+        required: true
+        options: { media: guides }
+      - { name: cover_alt, label: Cover image description, type: string, required: true }
+      - { name: price, label: Price, type: string, required: true, description: 'With currency, for example US$29' }
+      - { name: polar_url, label: Polar checkout link, type: string, required: true, description: 'Starts with https://', pattern: { regex: '^https://\S+$', message: 'Must start with https://' } }
+      - { name: order, label: Order, type: number, default: 0, description: 'Lowest first' }
+      - { name: draft, label: Draft, type: boolean, default: true }
+
+  - name: copy
+    label: Site copy
+    type: file
+    path: site/content/copy.md
+    format: raw
+
+settings:
+  content:
+    merge: true

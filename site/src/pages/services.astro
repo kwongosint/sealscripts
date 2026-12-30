@@ -1,0 +1,40 @@
+---
+import Copy from '../components/Copy.astro';
+import Base from '../layouts/Base.astro';
+import { copyText } from '../lib/content';
+import { serviceId, services } from '../site.config';
+---
+
+<Base title="Services" description={await copyText('services description')}>
+	<div class="wrap">
+		<h1 class="page-title">Services</h1>
+		{
+			services.map((s) => (
+				<section id={serviceId(s)}>
+					<h2><Copy name={`services ${s} title`} /></h2>
+					<div class="prose">
+						<Copy name={`services ${s} body`} />
+					</div>
+				</section>
+			))
+		}
+		<a class="button" href="/contact">Contact</a>
+	</div>
+</Base>
+
+<style>
+	.wrap {
+		padding-bottom: var(--section);
+	}
+	section {
+		display: grid;
+		gap: var(--s4) var(--s6);
+		padding-block: var(--s6);
+		border-top: 1px solid var(--line);
+	}
+	@media (min-width: 60rem) {
+		section {
+			grid-template-columns: 1fr minmax(0, var(--measure));
+		}
+	}
+</style>

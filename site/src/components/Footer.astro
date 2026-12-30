@@ -1,0 +1,42 @@
+---
+import { site } from '../site.config';
+
+const social = [
+	['Substack', site.substackUrl],
+	['LinkedIn', site.linkedinUrl],
+	['Bluesky', site.blueskyUrl],
+];
+---
+
+<footer>
+	<div class="wrap">
+		<p class="disclaimer">Sealscripts provides research and analysis, not legal, tax or customs advice.</p>
+		<ul class="plain-list">
+			<li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+			{
+				social.map(([label, url]) => (
+					<li>{url ? <a href={url}>{label}</a> : <span class="missing">[URL: {label}]</span>}</li>
+				))
+			}
+			<li><a href="/privacy">Privacy</a></li>
+			<li><a href="/terms">Terms</a></li>
+		</ul>
+	</div>
+</footer>
+
+<style>
+	footer {
+		border-top: 1px solid var(--line);
+		padding-block: var(--s5);
+		font-size: var(--fs-small);
+	}
+	.disclaimer {
+		margin-bottom: var(--s4);
+		color: var(--muted);
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--s2) var(--s4);
+	}
+</style>
