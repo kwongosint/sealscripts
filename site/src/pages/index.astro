@@ -1,10 +1,10 @@
 ---
+import { Image } from 'astro:assets';
+import hike from '../assets/site/hike.webp';
 import lane from '../assets/site/lane.webp';
-import Asterisk from '../components/Asterisk.astro';
+import mall from '../assets/site/mall.webp';
 import Copy from '../components/Copy.astro';
-import Countries from '../components/Countries.astro';
 import GuideList from '../components/GuideList.astro';
-import LogoPhoto from '../components/LogoPhoto.astro';
 import Newsletter from '../components/Newsletter.astro';
 import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
@@ -13,6 +13,13 @@ import { serviceId, services } from '../site.config';
 
 const posts = (await getPosts()).slice(0, 6);
 const guides = await getGuides();
+
+// The home page photos: one wide, two below it.
+const photos = [
+	{ src: lane, alt: 'People buying vegetables from a street seller in a narrow lane hung with red lanterns', position: '60% 60%' },
+	{ src: mall, alt: 'Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor', position: '50% 88%' },
+	{ src: hike, alt: 'Woman in outdoor clothing balancing on a pipe on a green hillside', position: '50% 30%' },
+];
 ---
 
 <Base description={await copyText('home description')}>
@@ -23,11 +30,20 @@ const guides = await getGuides();
 				<p><Copy name="home hero line" /></p>
 				<a class="button" href="/contact">Contact</a>
 			</div>
-			<div class="art">
-				<div class="lane">
-					<LogoPhoto src={lane} alt="People buying vegetables from a street seller in a narrow lane hung with red lanterns" position="62% 50%" sizes="(min-width: 60rem) 44rem, 90vw" eager />
-				</div>
-				<Asterisk />
+			<div class="photos">
+				{
+					photos.map(({ src, alt, position }, i) => (
+						<Image
+							src={src}
+							alt={alt}
+							widths={[400, 800, 1200, 1600]}
+							sizes={i === 0 ? '(min-width: 60rem) 40rem, 100vw' : '(min-width: 60rem) 20rem, 50vw'}
+							loading="eager"
+							fetchpriority={i === 0 ? 'high' : 'auto'}
+							style={`object-position: ${position}`}
+						/>
+					))
+				}
 			</div>
 		</div>
 	</section>
@@ -40,7 +56,6 @@ const guides = await getGuides();
 					<li>
 						<a class="wrap" href={`/services#${serviceId(s)}`}>
 							<Copy name={`services ${s} title`} />
-							<Asterisk />
 						</a>
 					</li>
 				))
@@ -50,7 +65,6 @@ const guides = await getGuides();
 
 	<section class="wrap section">
 		<h2>Blog</h2>
-		<div class="countries"><Countries /></div>
 		<PostList posts={posts} heading="h3" front />
 	</section>
 
@@ -66,7 +80,6 @@ const guides = await getGuides();
 
 <style>
 	.hero {
-		overflow: hidden;
 		background: var(--pink);
 	}
 	.hero .wrap {
@@ -85,34 +98,20 @@ const guides = await getGuides();
 		font-size: 1.3125rem;
 		line-height: 1.5;
 	}
-	.art {
-		position: relative;
-		padding-bottom: 12%;
+	.photos {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--s2);
 	}
-	.lane {
-		width: 92%;
-		margin-left: auto;
+	.photos img {
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: var(--round);
 	}
-	.art > :global(.asterisk) {
-		position: absolute;
-		left: 0;
-		bottom: 0;
-		width: 38%;
-	}
-	/* The red logo turns as you scroll, where the browser can do it. */
-	@media (prefers-reduced-motion: no-preference) {
-		@supports (animation-timeline: scroll()) {
-			.art > :global(.asterisk) {
-				animation: turn linear;
-				animation-timeline: scroll();
-				animation-range: 0 100vh;
-			}
-		}
-	}
-	@keyframes turn {
-		to {
-			transform: rotate(180deg);
-		}
+	.photos img:first-child {
+		grid-column: 1 / -1;
+		aspect-ratio: 16 / 10;
 	}
 	@media (min-width: 60rem) {
 		.hero .wrap {
@@ -140,10 +139,7 @@ const guides = await getGuides();
 		background: var(--pink);
 	}
 	.services a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--s4);
+		display: block;
 		padding-block: clamp(1.25rem, 0.8rem + 1.6vw, 2.25rem);
 		font-family: var(--serif);
 		font-size: clamp(2rem, 1.3rem + 3vw, 4.25rem);
@@ -154,12 +150,9 @@ const guides = await getGuides();
 	}
 	.services a:hover {
 		color: var(--ink);
-	}
-	.services a :global(.asterisk) {
-		flex: none;
-		width: 1.1em;
-	}
-	.countries {
-		margin-bottom: var(--s6);
+		text-decoration: underline;
+		text-decoration-color: var(--red);
+		text-decoration-thickness: 4px;
+		text-underline-offset: 0.12em;
 	}
 </style>

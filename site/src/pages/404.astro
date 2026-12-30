@@ -1,5 +1,4 @@
 ---
-import Asterisk from '../components/Asterisk.astro';
 import Copy from '../components/Copy.astro';
 import Base from '../layouts/Base.astro';
 ---
@@ -8,13 +7,5 @@ import Base from '../layouts/Base.astro';
 	<div class="wrap">
 		<h1 class="page-title">404</h1>
 		<p><Copy name="404 message" /></p>
-		<Asterisk />
 	</div>
 </Base>
-
-<style>
-	.wrap :global(.asterisk) {
-		width: min(100%, 24rem);
-		margin-block: var(--s6) var(--section);
-	}
-</style>

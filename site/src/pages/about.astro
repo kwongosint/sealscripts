@@ -1,7 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import mall from '../assets/site/mall.webp';
 import Copy from '../components/Copy.astro';
-import LogoPhoto from '../components/LogoPhoto.astro';
 import Base from '../layouts/Base.astro';
 import { copyText } from '../lib/content';
 ---
@@ -12,7 +12,7 @@ import { copyText } from '../lib/content';
 			<h1 class="page-title">About</h1>
 			<div class="prose"><Copy name="about body" /></div>
 		</div>
-		<LogoPhoto src={mall} alt="Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor" position="50% 88%" sizes="(min-width: 60rem) 40rem, 100vw" eager />
+		<Image src={mall} alt="Multi-storey shopping mall with a glass dome and a giant rabbit figure on the ground floor" widths={[400, 800, 1200, 1600]} sizes="(min-width: 60rem) 40rem, 100vw" loading="eager" />
 	</div>
 </Base>
 
@@ -21,6 +21,13 @@ import { copyText } from '../lib/content';
 		display: grid;
 		gap: var(--s5) var(--s6);
 		padding-bottom: var(--section);
+	}
+	img {
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		object-position: 50% 88%;
+		border-radius: calc(var(--round) * 1.5);
 	}
 	@media (min-width: 60rem) {
 		.wrap {

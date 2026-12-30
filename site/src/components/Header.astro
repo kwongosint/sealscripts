@@ -39,7 +39,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
 	.wordmark {
 		display: inline-flex;
 		align-items: flex-start;
-		gap: 0.12em;
+		gap: 0.16em;
 		font-family: var(--serif);
 		font-size: 2.125rem;
 		font-weight: 500;
@@ -52,8 +52,8 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
 		color: var(--ink);
 	}
 	.wordmark :global(.asterisk) {
-		width: 0.72em;
-		margin-top: 0.1em;
+		width: 1em;
+		margin-top: 0;
 	}
 	ul {
 		display: flex;

@@ -1,13 +1,11 @@
 ---
 import Copy from './Copy.astro';
-import Asterisk from './Asterisk.astro';
 import SubstackForm from './SubstackForm.astro';
 ---
 
 <section class="newsletter" aria-labelledby="newsletter-heading">
 	<div class="wrap">
 		<div>
-			<Asterisk />
 			<h2 id="newsletter-heading"><Copy name="newsletter heading" /></h2>
 			<p><Copy name="newsletter text" /></p>
 		</div>
@@ -23,10 +21,6 @@ import SubstackForm from './SubstackForm.astro';
 	.wrap {
 		display: grid;
 		gap: var(--s5);
-	}
-	.wrap :global(.asterisk) {
-		width: 5rem;
-		margin-bottom: var(--s3);
 	}
 	h2 {
 		margin-bottom: var(--s3);
