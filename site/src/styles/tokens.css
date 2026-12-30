@@ -6,8 +6,16 @@
 	--ink: #1d1916;
 	--muted: #665c52;
 	--line: #d9cebd;
-	--red: #ff3131; /* the asterisk only: too light for text */
+	--red: #ff3131; /* the logo only: too light for text */
 	--red-text: #b81d1d;
+
+	/* Bright backgrounds. Only --ink, --muted and --red-text go on these. */
+	--pink: #ffcbd5;
+	--butter: #ffda73;
+	--leaf: #c9e5b8;
+	--sky: #c3e0f6;
+
+	--round: 1.25rem;
 
 	/* Type */
 	--cjk: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC';

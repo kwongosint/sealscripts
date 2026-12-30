@@ -1,6 +1,29 @@
 ---
-import TextPage from '../layouts/TextPage.astro';
+import Voyage from '../components/art/Voyage.astro';
+import Copy from '../components/Copy.astro';
+import Base from '../layouts/Base.astro';
 import { copyText } from '../lib/content';
 ---
 
-<TextPage title="About" copy="about body" description={await copyText('about description')} />
+<Base title="About" description={await copyText('about description')}>
+	<div class="wrap">
+		<h1 class="page-title">About</h1>
+		<div class="prose"><Copy name="about body" /></div>
+	</div>
+	<div class="scene"><Voyage /></div>
+</Base>
+
+<style>
+	.wrap {
+		padding-bottom: var(--section);
+	}
+	.scene {
+		overflow: hidden;
+		padding-top: var(--s5);
+		background: var(--butter);
+	}
+	/* The sun is the same yellow as this background, so make it white here. */
+	.scene :global(.sun) {
+		fill: var(--paper);
+	}
+</style>

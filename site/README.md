@@ -74,7 +74,7 @@ Cloudflare's dashboard now creates Workers rather than Pages projects from a rep
 
 ## 3. Connect Pages CMS
 
-1. **Check the default branch first.** On GitHub: **Settings → General → Default branch**. It was `claude/confident-gauss-osmix8` when this was written. Change it to `main`, or posts can be saved to a branch that the live site isn't built from.
+1. The repo's default branch must stay `main` (GitHub: **Settings → General → Default branch**), because the live site is built from it.
 2. Go to <https://app.pagescms.org> and sign in with GitHub.
 3. Install its GitHub app for `kwongosint/sealscripts` only.
 4. Open the repo and make sure the branch shown is `main`. **Blog**, **Guides** and **Site copy** appear in the sidebar. They come from `.pages.yml`.
@@ -95,7 +95,7 @@ Good to know:
 
 ## 4. Move the domain to Cloudflare DNS
 
-The registration stays at Squarespace. Only the nameservers change. Do this once the `*.pages.dev` site is ready.
+The registration stays at Squarespace. Only the nameservers change. Do this once the `*.workers.dev` site is ready.
 
 **A. Copy the records**
 

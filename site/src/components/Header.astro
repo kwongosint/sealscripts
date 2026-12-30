@@ -39,11 +39,12 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
 	.wordmark {
 		display: inline-flex;
 		align-items: flex-start;
-		gap: 0.12em;
+		gap: 0.16em;
 		font-family: var(--serif);
-		font-size: 1.75rem;
+		font-size: 2.125rem;
+		font-weight: 500;
 		line-height: 1.2;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.03em;
 		text-decoration: none;
 		white-space: nowrap;
 	}
@@ -51,19 +52,22 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
 		color: var(--ink);
 	}
 	.wordmark :global(.asterisk) {
-		width: 0.5em;
-		margin-top: 0.18em;
+		width: 1em;
+		margin-top: 0;
 	}
 	ul {
 		display: flex;
 		gap: clamp(1.25rem, 2.4vw, 2.25rem);
 	}
 	nav a {
+		font-weight: 500;
 		text-decoration: none;
 	}
 	nav a:hover,
 	nav a[aria-current] {
 		text-decoration: underline;
+		text-decoration-color: var(--red);
+		text-decoration-thickness: 3px;
 	}
 	.menu {
 		display: none;
@@ -92,14 +96,14 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(`${h
 			display: block;
 		}
 		nav {
-			inset: 4.75rem 0 auto 0;
+			inset: 5.55rem 0 auto 0;
 			width: 100%;
 			max-width: none;
 			margin: 0;
 			padding: var(--s3) var(--gutter) var(--s5);
 			border: 0;
 			border-block: 1px solid var(--line);
-			background: var(--paper);
+			background: var(--butter);
 			color: var(--ink);
 		}
 		ul {
