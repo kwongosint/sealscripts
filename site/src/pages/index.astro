@@ -30,10 +30,12 @@ const guides = await getGuides();
 		<PostList posts={posts} heading="h3" front />
 	</section>
 
-	<section class="wrap section">
-		<h2>Guides</h2>
-		<GuideList guides={guides} heading="h3" />
-	</section>
+	{guides.length > 0 && (
+		<section class="wrap section">
+			<h2>Guides</h2>
+			<GuideList guides={guides} heading="h3" />
+		</section>
+	)}
 
 	<Newsletter />
 </Base>

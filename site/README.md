@@ -10,7 +10,7 @@ The site at sealscripts.com: static Astro, hosted on Cloudflare Pages, with post
 | Colours, type sizes, spacing | `src/styles/tokens.css` |
 | The fields in the editor | `../.pages.yml` **and** `src/content.config.ts`, which must match |
 
-Anything not filled in shows in red as `[COPY: …]`, `[URL: …]`, `[ID: …]`, `[IMAGE: …]`, `[POSTS: …]` or `[GUIDES]`. The build log also lists the empty copy slots.
+Anything not filled in shows in red as `[COPY: …]`, `[URL: …]`, `[ID: …]`, `[IMAGE: …]` or `[POSTS: …]`. The build log also lists the empty copy slots. Guides stays out of the menu and home page until the first guide is published.
 
 ## 1. Local dev and build
 

@@ -1,12 +1,15 @@
 ---
+import { getGuides } from '../lib/content';
 import { site } from '../site.config';
 import Asterisk from './Asterisk.astro';
 
 const path = Astro.url.pathname.replace(/\.html$/, '');
+// Guides stays out of the menu until there is one to sell.
+const hasGuides = (await getGuides()).length > 0;
 const nav = [
 	['Services', '/services'],
 	['Blog', '/blog'],
-	['Guides', '/guides'],
+	...(hasGuides ? [['Guides', '/guides']] : []),
 	['About', '/about'],
 	['Signals', site.signalsUrl],
 	['Contact', '/contact'],
