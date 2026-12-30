@@ -1,6 +1,6 @@
 # Sealscripts main site
 
-The site at sealscripts.com: static Astro, hosted on Cloudflare Pages, with posts edited in the browser through Pages CMS. Signals is a separate project in `../signals` and shares no code with this one.
+The site at sealscripts.com: static Astro, hosted on Cloudflare, with posts edited in the browser through Pages CMS. Signals is a separate project in `../signals` and shares no code with this one.
 
 | To change | Edit |
 | --- | --- |
