@@ -11,7 +11,7 @@ excerpt: >-
   from it.
 countries:
   - China
-draft: true
+draft: false
 ---
 Over the past few years, it became common in Chinese cities to see people wearing technical hiking jackets to cafes and around town, not just on trails.
 
